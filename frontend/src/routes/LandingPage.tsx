@@ -6,18 +6,12 @@ import {
   Calendar,
   ChevronDown,
   CreditCard,
-  Database,
   FileSpreadsheet,
-  Lock,
-  MailCheck,
   MapPin,
   QrCode,
-  RefreshCw,
   ShieldCheck,
-  Smartphone,
   Users,
   WifiOff,
-  Zap,
 } from 'lucide-react';
 import { motion } from 'motion/react';
 import { api, getStoredUser } from '../services/api';
@@ -59,27 +53,6 @@ const CAPABILITY_CARDS = [
     arcStroke: 'rgba(52, 211, 153, 0.38)',
     icon: FileSpreadsheet,
   },
-];
-
-const FLOW_PART_A = [
-  { label: 'Event Link', sub: '/e/:slug', tone: 'core', icon: Zap },
-  { label: 'Seat Lock', sub: 'FOR UPDATE', tone: 'engine', icon: Lock },
-  { label: 'Razorpay Webhook', sub: 'HMAC-SHA256', tone: 'engine', icon: CreditCard },
-  { label: 'Signed QR Pass', sub: 'Email + PDF/PNG', tone: 'core', icon: MailCheck },
-];
-
-const FLOW_PART_B = [
-  { label: 'Cache Manifest', sub: 'IndexedDB', tone: 'core', icon: Database },
-  { label: 'Offline Scan', sub: 'Airplane Mode', tone: 'engine', icon: QrCode },
-  { label: 'Duplicate Block', sub: 'Zone + Qty Check', tone: 'engine', icon: ShieldCheck },
-  { label: 'Batch Sync', sub: '/api/gate/sync', tone: 'core', icon: RefreshCw },
-];
-
-const TRUST_ITEMS = [
-  { label: 'Razorpay', sub: 'Signed webhooks', icon: ShieldCheck },
-  { label: 'UPI & Cards', sub: 'Zero-signup checkout', icon: CreditCard },
-  { label: 'Offline PWA', sub: 'Any phone browser', icon: Smartphone },
-  { label: 'Excel Audit', sub: '1-click .xlsx sheet', icon: FileSpreadsheet },
 ];
 
 const FAQS = [
@@ -519,102 +492,6 @@ export function LandingPage() {
                 </h3>
               </div>
               <p className="px-1 text-xs leading-relaxed text-slate-600">{caption}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Part A / Part B Architecture Flow (Rein Architecture-diagram inspired) */}
-      <section className="tixlo-blueprint relative overflow-hidden rounded-3xl border border-white/10 p-6 sm:p-10 shadow-xl shadow-indigo-950/15 space-y-8">
-        <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-cyan-300">
-              System Architecture
-            </span>
-            <h2 className="mt-1 text-xl sm:text-2xl font-extrabold text-white">
-              How Tixlo handles a flash drop &amp; offline gate
-            </h2>
-          </div>
-          <span className="font-mono text-[11px] text-slate-400">
-            Zero client signing secrets · Atomic locks
-          </span>
-        </div>
-
-        {/* Part A: Drop & Payment */}
-        <div className="space-y-3">
-          <div className="font-mono text-xs font-bold uppercase tracking-wider text-slate-300">
-            Part A · Booking &amp; Payment Setup
-          </div>
-          <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:gap-2">
-            {FLOW_PART_A.map(({ label, sub, tone, icon: Icon }, idx) => (
-              <div key={label} className="flex flex-col items-center gap-2 lg:flex-1 lg:flex-row">
-                <div
-                  className={`w-full rounded-xl px-4 py-3 flex items-center gap-3 border ${
-                    tone === 'core'
-                      ? 'bg-[#4338CA]/35 border-indigo-400/45 text-white'
-                      : 'bg-[#7C3AED]/25 border-fuchsia-400/40 text-white'
-                  }`}
-                >
-                  <Icon size={17} className={tone === 'core' ? 'text-cyan-300 shrink-0' : 'text-fuchsia-300 shrink-0'} />
-                  <div className="min-w-0">
-                    <div className="text-xs font-bold truncate">{label}</div>
-                    <div className="font-mono text-[10px] text-slate-300 truncate">{sub}</div>
-                  </div>
-                </div>
-                {idx < FLOW_PART_A.length - 1 && (
-                  <>
-                    <ArrowDown size={14} className="text-slate-500 lg:hidden shrink-0" />
-                    <ArrowRight size={14} className="hidden lg:block text-slate-500 shrink-0" />
-                  </>
-                )}
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Part B: Offline Gate Runtime */}
-        <div className="space-y-3 pt-1">
-          <div className="font-mono text-xs font-bold uppercase tracking-wider text-slate-300">
-            Part B · Offline Gate Runtime
-          </div>
-          <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:gap-2">
-            {FLOW_PART_B.map(({ label, sub, tone, icon: Icon }, idx) => (
-              <div key={label} className="flex flex-col items-center gap-2 lg:flex-1 lg:flex-row">
-                <div
-                  className={`w-full rounded-xl px-4 py-3 flex items-center gap-3 border ${
-                    tone === 'core'
-                      ? 'bg-[#4338CA]/35 border-indigo-400/45 text-white'
-                      : 'bg-[#06B6D4]/20 border-cyan-400/40 text-white'
-                  }`}
-                >
-                  <Icon size={17} className={tone === 'core' ? 'text-violet-300 shrink-0' : 'text-cyan-300 shrink-0'} />
-                  <div className="min-w-0">
-                    <div className="text-xs font-bold truncate">{label}</div>
-                    <div className="font-mono text-[10px] text-slate-300 truncate">{sub}</div>
-                  </div>
-                </div>
-                {idx < FLOW_PART_B.length - 1 && (
-                  <>
-                    <ArrowDown size={14} className="text-slate-500 lg:hidden shrink-0" />
-                    <ArrowRight size={14} className="hidden lg:block text-slate-500 shrink-0" />
-                  </>
-                )}
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Trust / Platform Row (Rein Tech Stack strip inspired) */}
-        <div className="grid grid-cols-2 gap-3 border-t border-white/10 pt-6 sm:grid-cols-4">
-          {TRUST_ITEMS.map(({ label, sub, icon: Icon }) => (
-            <div key={label} className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/[0.06] ring-1 ring-white/10 text-cyan-300">
-                <Icon size={17} />
-              </div>
-              <div className="min-w-0">
-                <div className="text-xs font-bold text-white truncate">{label}</div>
-                <div className="font-mono text-[10px] text-slate-400 truncate">{sub}</div>
-              </div>
             </div>
           ))}
         </div>
