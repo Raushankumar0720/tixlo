@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="590" viewBox="0 0 1200 590" fill="none">
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#94A3B8" stroke-opacity="0.085" stroke-width="1"/>
+    </pattern>
+    <marker id="arrowViolet" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#A78BFA"/>
+    </marker>
+    <marker id="arrowCyan" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#22D3EE"/>
+    </marker>
+    <marker id="arrowEmerald" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#34D399"/>
+    </marker>
+    <clipPath id="clip"><rect width="1200" height="590" rx="24"/></clipPath>
+  </defs>
+
+  <g clip-path="url(#clip)">
+    <rect width="1200" height="590" fill="#0B0D23"/>
+    <rect width="1200" height="590" fill="url(#grid)"/>
+
+    <!-- Header -->
+    <text x="48" y="54" fill="#22D3EE" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12.5" font-weight="700" letter-spacing="1.4">SYSTEM ARCHITECTURE &amp; DATA FLOW</text>
+    <text x="48" y="84" fill="#FFFFFF" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="26" font-weight="800" letter-spacing="-0.6">Tixlo Runtime Architecture</text>
+
+    <!-- Legend -->
+    <g transform="translate(768, 58)" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="600" fill="#CBD5E1">
+      <rect x="0" y="0" width="14" height="14" rx="4" fill="#4338CA" fill-opacity="0.65" stroke="#818CF8"/>
+      <text x="21" y="11">Core Actor</text>
+      <rect x="112" y="0" width="14" height="14" rx="4" fill="#7C3AED" fill-opacity="0.55" stroke="#E879F9"/>
+      <text x="133" y="11">Engine / Queue</text>
+      <rect x="256" y="0" width="14" height="14" rx="4" fill="#06B6D4" fill-opacity="0.35" stroke="#22D3EE"/>
+      <text x="277" y="11">Edge / Offline</text>
+    </g>
+
+    <!-- PART A -->
+    <text x="48" y="136" fill="#E2E8F0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13.5" font-weight="700" letter-spacing="0.6">PART A: Booking, Atomic Locking &amp; Payment Capture</text>
+
+    <!-- Part A Row 1 -->
+    <!-- Attendee -->
+    <rect x="48" y="158" width="180" height="62" rx="14" fill="#4338CA" fill-opacity="0.45" stroke="#818CF8" stroke-width="1.4"/>
+    <text x="138" y="185" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="14.5" font-weight="800">Attendee Web</text>
+    <text x="138" y="205" text-anchor="middle" fill="#CBD5E1" font-family="ui-monospace, monospace" font-size="11">/e/:slug · /lookup</text>
+
+    <!-- Arrow 1 -->
+    <line x1="228" y1="189" x2="318" y2="189" stroke="#A78BFA" stroke-width="1.8" marker-end="url(#arrowViolet)"/>
+    <text x="273" y="179" text-anchor="middle" fill="#CBD5E1" font-family="ui-monospace, monospace" font-size="10.5">POST /bookings</text>
+
+    <!-- Express API -->
+    <rect x="322" y="158" width="210" height="62" rx="14" fill="#4338CA" fill-opacity="0.45" stroke="#818CF8" stroke-width="1.4"/>
+    <text x="427" y="185" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="14.5" font-weight="800">Express + TS API</text>
+    <text x="427" y="205" text-anchor="middle" fill="#CBD5E1" font-family="ui-monospace, monospace" font-size="11">Render · Zod · Rate Limit</text>
+
+    <!-- Arrow 2 -->
+    <line x1="532" y1="189" x2="634" y2="189" stroke="#A78BFA" stroke-width="1.8" marker-end="url(#arrowViolet)"/>
+    <text x="583" y="179" text-anchor="middle" fill="#CBD5E1" font-family="ui-monospace, monospace" font-size="10.5">FOR UPDATE</text>
+
+    <!-- PostgreSQL -->
+    <rect x="638" y="158" width="220" height="62" rx="14" fill="#7C3AED" fill-opacity="0.40" stroke="#E879F9" stroke-width="1.4"/>
+    <text x="748" y="185" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="14.5" font-weight="800">PostgreSQL 16</text>
+    <text x="748" y="205" text-anchor="middle" fill="#E9D5FF" font-family="ui-monospace, monospace" font-size="11">Prisma · 10 models</text>
+
+    <!-- Arrow 3 -->
+    <line x1="858" y1="189" x2="948" y2="189" stroke="#A78BFA" stroke-width="1.8" marker-end="url(#arrowViolet)"/>
+    <text x="903" y="179" text-anchor="middle" fill="#CBD5E1" font-family="ui-monospace, monospace" font-size="10.5">10m delay</text>
+
+    <!-- Redis / BullMQ -->
+    <rect x="952" y="158" width="200" height="62" rx="14" fill="#7C3AED" fill-opacity="0.40" stroke="#E879F9" stroke-width="1.4"/>
+    <text x="1052" y="185" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="14.5" font-weight="800">Redis + BullMQ</text>
+    <text x="1052" y="205" text-anchor="middle" fill="#E9D5FF" font-family="ui-monospace, monospace" font-size="11">holdExpiry · email · settle</text>
+
+    <!-- Part A Row 2 (Webhook & Email) -->
+    <rect x="48" y="250" width="180" height="58" rx="14" fill="#7C3AED" fill-opacity="0.40" stroke="#E879F9" stroke-width="1.4"/>
+    <text x="138" y="275" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="14" font-weight="800">Razorpay</text>
+    <text x="138" y="294" text-anchor="middle" fill="#E9D5FF" font-family="ui-monospace, monospace" font-size="10.5">Orders · UPI · Refunds</text>
+
+    <line x1="228" y1="279" x2="318" y2="279" stroke="#A78BFA" stroke-width="1.8" marker-end="url(#arrowViolet)"/>
+    <text x="273" y="269" text-anchor="middle" fill="#CBD5E1" font-family="ui-monospace, monospace" font-size="10.5">HMAC raw body</text>
+
+    <!-- Express verifies webhook -->
+    <line x1="427" y1="220" x2="427" y2="246" stroke="#A78BFA" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <rect x="322" y="250" width="210" height="58" rx="14" fill="#7C3AED" fill-opacity="0.28" stroke="#A78BFA" stroke-width="1.2"/>
+    <text x="427" y="275" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="13.5" font-weight="800">qrSigner (HMAC-SHA256)</text>
+    <text x="427" y="294" text-anchor="middle" fill="#CBD5E1" font-family="ui-monospace, monospace" font-size="10.5">timingSafeEqual · server-only</text>
+
+    <line x1="532" y1="279" x2="634" y2="279" stroke="#34D399" stroke-width="1.8" marker-end="url(#arrowEmerald)"/>
+    <text x="583" y="269" text-anchor="middle" fill="#A7F3D0" font-family="ui-monospace, monospace" font-size="10.5">confirmed</text>
+
+    <rect x="638" y="250" width="220" height="58" rx="14" fill="#06B6D4" fill-opacity="0.22" stroke="#22D3EE" stroke-width="1.4"/>
+    <text x="748" y="275" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="13.5" font-weight="800">Multi-Provider Email</text>
+    <text x="748" y="294" text-anchor="middle" fill="#CFFAFE" font-family="ui-monospace, monospace" font-size="9.6">Webhook · Brevo · Resend · SMTP</text>
+
+    <line x1="858" y1="279" x2="948" y2="279" stroke="#34D399" stroke-width="1.8" marker-end="url(#arrowEmerald)"/>
+    <text x="903" y="269" text-anchor="middle" fill="#A7F3D0" font-family="ui-monospace, monospace" font-size="10.5">cid:tixlo-qr</text>
+
+    <rect x="952" y="250" width="200" height="58" rx="14" fill="#10B981" fill-opacity="0.22" stroke="#34D399" stroke-width="1.4"/>
+    <text x="1052" y="275" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="13.5" font-weight="800">Attendee QR Pass</text>
+    <text x="1052" y="294" text-anchor="middle" fill="#A7F3D0" font-family="ui-monospace, monospace" font-size="10.5">Email · PNG · PDF</text>
+
+    <!-- Divider -->
+    <line x1="48" y1="342" x2="1152" y2="342" stroke="#FFFFFF" stroke-opacity="0.10" stroke-width="1"/>
+
+    <!-- PART B -->
+    <text x="48" y="380" fill="#E2E8F0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13.5" font-weight="700" letter-spacing="0.6">PART B: Offline Gate Runtime &amp; Live Organizer Ops</text>
+
+    <!-- Gate Device Container -->
+    <rect x="48" y="400" width="528" height="142" rx="18" fill="#06B6D4" fill-opacity="0.06" stroke="#22D3EE" stroke-opacity="0.38" stroke-dasharray="6 4" stroke-width="1.4"/>
+    <text x="72" y="424" fill="#67E8F9" font-family="ui-monospace, monospace" font-size="11" font-weight="700">VOLUNTEER PHONE (/gate · AIRPLANE MODE SAFE)</text>
+
+    <rect x="72" y="442" width="144" height="72" rx="13" fill="#06B6D4" fill-opacity="0.22" stroke="#22D3EE" stroke-width="1.3"/>
+    <text x="144" y="473" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="13" font-weight="800">IndexedDB Cache</text>
+    <text x="144" y="494" text-anchor="middle" fill="#CFFAFE" font-family="ui-monospace, monospace" font-size="10">Signed Manifest</text>
+
+    <line x1="216" y1="478" x2="246" y2="478" stroke="#22D3EE" stroke-width="1.8" marker-end="url(#arrowCyan)"/>
+
+    <rect x="250" y="442" width="144" height="72" rx="13" fill="#06B6D4" fill-opacity="0.22" stroke="#22D3EE" stroke-width="1.3"/>
+    <text x="322" y="473" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="13" font-weight="800">QR Camera Scan</text>
+    <text x="322" y="494" text-anchor="middle" fill="#CFFAFE" font-family="ui-monospace, monospace" font-size="10">Zone + Qty Check</text>
+
+    <line x1="394" y1="478" x2="424" y2="478" stroke="#22D3EE" stroke-width="1.8" marker-end="url(#arrowCyan)"/>
+
+    <rect x="428" y="442" width="124" height="72" rx="13" fill="#10B981" fill-opacity="0.22" stroke="#34D399" stroke-width="1.3"/>
+    <text x="490" y="473" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="13" font-weight="800">Scan Queue</text>
+    <text x="490" y="494" text-anchor="middle" fill="#A7F3D0" font-family="ui-monospace, monospace" font-size="10">No Duplicates</text>
+
+    <!-- Sync arrow from Phone to Backend -->
+    <line x1="576" y1="478" x2="664" y2="478" stroke="#22D3EE" stroke-width="1.8" marker-end="url(#arrowCyan)"/>
+    <text x="620" y="466" text-anchor="middle" fill="#67E8F9" font-family="ui-monospace, monospace" font-size="9.5">/api/gate/sync</text>
+    <text x="620" y="496" text-anchor="middle" fill="#94A3B8" font-family="ui-monospace, monospace" font-size="9.5">on reconnect</text>
+
+    <!-- Conflict Resolver -->
+    <rect x="668" y="442" width="192" height="72" rx="14" fill="#7C3AED" fill-opacity="0.40" stroke="#E879F9" stroke-width="1.4"/>
+    <text x="764" y="473" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="13.5" font-weight="800">Batch Sync Engine</text>
+    <text x="764" y="494" text-anchor="middle" fill="#E9D5FF" font-family="ui-monospace, monospace" font-size="10">No N+1 · conflict flag</text>
+
+    <!-- SSE Stream arrow to Dashboard -->
+    <line x1="860" y1="478" x2="948" y2="478" stroke="#34D399" stroke-width="1.8" marker-end="url(#arrowEmerald)"/>
+    <text x="904" y="466" text-anchor="middle" fill="#A7F3D0" font-family="ui-monospace, monospace" font-size="10">SSE 8s stream</text>
+    <text x="904" y="496" text-anchor="middle" fill="#94A3B8" font-family="ui-monospace, monospace" font-size="9.5">+ keep-alive</text>
+
+    <!-- Organizer Dashboard -->
+    <rect x="952" y="442" width="200" height="72" rx="14" fill="#4338CA" fill-opacity="0.45" stroke="#818CF8" stroke-width="1.4"/>
+    <text x="1052" y="473" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="14" font-weight="800">Organizer Dashboard</text>
+    <text x="1052" y="494" text-anchor="middle" fill="#CBD5E1" font-family="ui-monospace, monospace" font-size="10">Live Stats · .xlsx Audit</text>
+
+    <!-- Outer Border -->
+    <rect x="0.75" y="0.75" width="1198.5" height="588.5" rx="23.25" stroke="#FFFFFF" stroke-opacity="0.10" stroke-width="1.5"/>
+  </g>
+</svg>

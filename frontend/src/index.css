@@ -161,3 +161,27 @@ html.dark .text-purple-700,
 html.dark .text-purple-600 {
   color: #d8b4fe !important;
 }
+
+/* Blueprint dark centerpiece surfaces (consistent in both Light & Dark themes) */
+.tixlo-blueprint {
+  background-color: #0b0d23;
+  background-image:
+    linear-gradient(to right, rgba(148, 163, 184, 0.075) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.075) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.tixlo-feature-card {
+  position: relative;
+  overflow: hidden;
+  background-color: #0b0d23;
+  border: 1px solid rgba(148, 163, 184, 0.16);
+}
+
+.tixlo-cta-light-btn {
+  background-color: #ffffff !important;
+  color: #0b0d23 !important;
+}
+.tixlo-cta-light-btn:hover {
+  background-color: #f1f5f9 !important;
+}

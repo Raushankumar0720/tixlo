@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="440" viewBox="0 0 1280 440" fill="none">
+  <defs>
+    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M 48 0 L 0 0 0 48" fill="none" stroke="#94A3B8" stroke-opacity="0.09" stroke-width="1"/>
+    </pattern>
+
+    <radialGradient id="topGlow" cx="76%" cy="18%" r="48%">
+      <stop offset="0%" stop-color="#7C3AED" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#0B0D23" stop-opacity="0"/>
+    </radialGradient>
+
+    <radialGradient id="leftGlow" cx="10%" cy="88%" r="42%">
+      <stop offset="0%" stop-color="#4338CA" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#0B0D23" stop-opacity="0"/>
+    </radialGradient>
+
+    <linearGradient id="cornerBL" x1="0" y1="440" x2="280" y2="200" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4338CA" stop-opacity="0.58"/>
+      <stop offset="100%" stop-color="#7C3AED" stop-opacity="0.12"/>
+    </linearGradient>
+
+    <linearGradient id="cornerTR" x1="1280" y1="0" x2="1000" y2="210" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7C3AED" stop-opacity="0.48"/>
+      <stop offset="100%" stop-color="#06B6D4" stop-opacity="0.08"/>
+    </linearGradient>
+
+    <linearGradient id="spline" x1="0" y1="260" x2="1280" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7C3AED" stop-opacity="0.2"/>
+      <stop offset="30%" stop-color="#A78BFA" stop-opacity="0.88"/>
+      <stop offset="72%" stop-color="#22D3EE" stop-opacity="0.82"/>
+      <stop offset="100%" stop-color="#D946EF" stop-opacity="0.25"/>
+    </linearGradient>
+
+    <linearGradient id="stubA" x1="10" y1="54" x2="54" y2="10" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4338CA"/>
+      <stop offset="55%" stop-color="#7C3AED"/>
+      <stop offset="100%" stop-color="#D946EF"/>
+    </linearGradient>
+
+    <linearGradient id="stubB" x1="10" y1="10" x2="54" y2="54" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4338CA"/>
+      <stop offset="50%" stop-color="#06B6D4"/>
+      <stop offset="100%" stop-color="#7C3AED"/>
+    </linearGradient>
+
+    <linearGradient id="subGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#C4B5FD"/>
+      <stop offset="55%" stop-color="#67E8F9"/>
+      <stop offset="100%" stop-color="#E879F9"/>
+    </linearGradient>
+
+    <clipPath id="clip">
+      <rect width="1280" height="440" rx="28"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#clip)">
+    <!-- Base Obsidian Blueprint Canvas -->
+    <rect width="1280" height="440" fill="#0B0D23"/>
+    <rect width="1280" height="440" fill="url(#grid)"/>
+    <rect width="1280" height="440" fill="url(#topGlow)"/>
+    <rect width="1280" height="440" fill="url(#leftGlow)"/>
+
+    <!-- Decorative Corner Blocks & Circles (Rein-inspired depth geometry) -->
+    <rect x="-70" y="230" width="290" height="290" rx="52" fill="url(#cornerBL)" stroke="#A78BFA" stroke-opacity="0.22" stroke-width="1"/>
+    <rect x="1065" y="-120" width="280" height="260" rx="52" fill="url(#cornerTR)" stroke="#67E8F9" stroke-opacity="0.20" stroke-width="1"/>
+    <circle cx="430" cy="-10" r="68" fill="#FFFFFF" fill-opacity="0.025" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="1"/>
+    <circle cx="910" cy="438" r="96" fill="#FFFFFF" fill-opacity="0.02" stroke="#FFFFFF" stroke-opacity="0.07" stroke-width="1"/>
+
+    <!-- Registration Crosshairs -->
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="18" font-weight="600">
+      <text x="86" y="156" fill="#A78BFA" opacity="0.85">+</text>
+      <text x="372" y="114" fill="#94A3B8" opacity="0.35">+</text>
+      <text x="488" y="344" fill="#94A3B8" opacity="0.35">+</text>
+      <text x="898" y="138" fill="#22D3EE" opacity="0.55">+</text>
+      <text x="1028" y="346" fill="#94A3B8" opacity="0.35">+</text>
+    </g>
+
+    <!-- Single Sweeping Spline Curve with Glowing Nodes -->
+    <path d="M -20 265 C 210 215, 340 420, 610 398 C 890 374, 1020 185, 1300 92" stroke="url(#spline)" stroke-width="1.8" fill="none"/>
+    <circle cx="292" cy="340" r="11" fill="#A78BFA" opacity="0.22"/>
+    <circle cx="292" cy="340" r="4.8" fill="#C4B5FD"/>
+    <circle cx="1174" cy="144" r="10" fill="#22D3EE" opacity="0.22"/>
+    <circle cx="1174" cy="144" r="4.2" fill="#67E8F9"/>
+
+    <!-- Centerpiece Logo Lockup: Real Crossed-Ticket-Stub X Mark -->
+    <g transform="translate(570, 56) scale(2.18)">
+      <path d="M11 45 L45 11 L53 19 L19 53 Z" fill="url(#stubA)" opacity="0.92"/>
+      <path d="M19 11 L53 45 L45 53 L11 19 Z" fill="url(#stubB)" opacity="0.90"/>
+      <circle cx="14.5" cy="14.5" r="3.2" fill="#0B0D23"/>
+      <circle cx="49.5" cy="14.5" r="3.2" fill="#0B0D23"/>
+      <circle cx="14.5" cy="49.5" r="3.2" fill="#0B0D23"/>
+      <circle cx="49.5" cy="49.5" r="3.2" fill="#0B0D23"/>
+      <path d="M32 23 L41 32 L32 41 L23 32 Z" fill="#06B6D4" opacity="0.58"/>
+      <path d="M32 26 L38 32 L32 38 L26 32 Z" fill="#FFFFFF"/>
+    </g>
+
+    <!-- Title & Monospace Tagline -->
+    <text x="640" y="274" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="74" font-weight="800" letter-spacing="-2">Tixlo</text>
+    <text x="640" y="320" text-anchor="middle" fill="url(#subGrad)" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="22" font-weight="600" letter-spacing="0.4">Zero-Oversell Event Ticketing  ·  Offline QR Gate</text>
+
+    <!-- Subtle Bottom Pill Metadata -->
+    <rect x="404" y="348" width="472" height="32" rx="16" fill="#FFFFFF" fill-opacity="0.06" stroke="#FFFFFF" stroke-opacity="0.14"/>
+    <text x="640" y="369" text-anchor="middle" fill="#CBD5E1" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600" letter-spacing="0.8">FOR UPDATE LOCKS  ·  RAZORPAY  ·  INDEXEDDB PWA</text>
+
+    <!-- Crisp Outer Border -->
+    <rect x="0.75" y="0.75" width="1278.5" height="438.5" rx="27.25" stroke="#FFFFFF" stroke-opacity="0.10" stroke-width="1.5"/>
+  </g>
+</svg>
