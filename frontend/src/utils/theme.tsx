@@ -11,8 +11,8 @@ interface ThemeContextValue {
 
 const STORAGE_KEY = 'tf_theme';
 const ThemeContext = createContext<ThemeContextValue>({
-  mode: 'light',
-  resolvedTheme: 'light',
+  mode: 'dark',
+  resolvedTheme: 'dark',
   setMode: () => {},
 });
 
@@ -24,7 +24,7 @@ function getSystemPrefersDark(): boolean {
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [mode, setModeState] = useState<ThemeMode>(() => {
     const saved = typeof window !== 'undefined' ? localStorage.getItem(STORAGE_KEY) : null;
-    return saved === 'light' || saved === 'dark' || saved === 'system' ? saved : 'light';
+    return saved === 'light' || saved === 'dark' || saved === 'system' ? saved : 'dark';
   });
 
   const [systemDark, setSystemDark] = useState<boolean>(getSystemPrefersDark);
