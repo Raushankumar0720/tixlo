@@ -176,6 +176,17 @@ router.post(
         throw new AppError(400, 'Reset link is invalid or has expired. Please request a new one.');
       }
 
+      const existing = await prisma.user.findUnique({
+        where: { id: userId },
+        select: { id: true, passwordHash: true },
+      });
+      if (!existing) {
+        throw new AppError(404, 'Account not found.');
+      }
+      if (await bcrypt.compare(password, existing.passwordHash)) {
+        throw new AppError(400, 'New password must be different from your current password.');
+      }
+
       const passwordHash = await bcrypt.hash(password, 10);
       const user = await prisma.user.update({
         where: { id: userId },
