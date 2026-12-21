@@ -70,38 +70,88 @@ export interface PasswordResetEmailJob {
   resetUrl: string;
 }
 
+import { logger } from './logger';
+
+function useEmailQueue(): boolean {
+  return process.env.RUN_WORKERS_IN_PROCESS === 'true' || process.env.USE_EMAIL_QUEUE === 'true';
+}
+
 export async function enqueueTicketEmail(payload: TicketEmailJob) {
-  await emailQueue.add('send-ticket', payload, {
-    attempts: 3,
-    backoff: { type: 'exponential', delay: 2000 },
-    removeOnComplete: true,
-    removeOnFail: 100,
-  });
+  if (useEmailQueue()) {
+    try {
+      await emailQueue.add('send-ticket', payload, {
+        attempts: 3,
+        backoff: { type: 'exponential', delay: 2000 },
+        removeOnComplete: true,
+        removeOnFail: 100,
+      });
+      return;
+    } catch (err: any) {
+      logger.warn({ err: err?.message }, 'Email queue unavailable; sending ticket email directly');
+    }
+  }
+  const { sendTicketEmailDirect } = await import('../workers/email');
+  sendTicketEmailDirect(payload).catch((err: any) =>
+    logger.error({ err: err?.message, bookingId: payload.bookingId }, 'Direct ticket email failed'),
+  );
 }
 
 export async function enqueueBroadcastEmail(payload: BroadcastEmailJob) {
-  await emailQueue.add('send-broadcast', payload, {
-    attempts: 3,
-    backoff: { type: 'exponential', delay: 2000 },
-    removeOnComplete: true,
-    removeOnFail: 100,
-  });
+  if (useEmailQueue()) {
+    try {
+      await emailQueue.add('send-broadcast', payload, {
+        attempts: 3,
+        backoff: { type: 'exponential', delay: 2000 },
+        removeOnComplete: true,
+        removeOnFail: 100,
+      });
+      return;
+    } catch (err: any) {
+      logger.warn({ err: err?.message }, 'Email queue unavailable; sending broadcast directly');
+    }
+  }
+  const { sendBroadcastEmailDirect } = await import('../workers/email');
+  sendBroadcastEmailDirect(payload).catch((err: any) =>
+    logger.error({ err: err?.message, to: payload.to }, 'Direct broadcast email failed'),
+  );
 }
 
 export async function enqueueWaitlistEmail(payload: WaitlistEmailJob) {
-  await emailQueue.add('send-waitlist', payload, {
-    attempts: 3,
-    backoff: { type: 'exponential', delay: 2000 },
-    removeOnComplete: true,
-    removeOnFail: 100,
-  });
+  if (useEmailQueue()) {
+    try {
+      await emailQueue.add('send-waitlist', payload, {
+        attempts: 3,
+        backoff: { type: 'exponential', delay: 2000 },
+        removeOnComplete: true,
+        removeOnFail: 100,
+      });
+      return;
+    } catch (err: any) {
+      logger.warn({ err: err?.message }, 'Email queue unavailable; sending waitlist email directly');
+    }
+  }
+  const { sendWaitlistEmailDirect } = await import('../workers/email');
+  sendWaitlistEmailDirect(payload).catch((err: any) =>
+    logger.error({ err: err?.message, to: payload.to }, 'Direct waitlist email failed'),
+  );
 }
 
 export async function enqueuePasswordResetEmail(payload: PasswordResetEmailJob) {
-  await emailQueue.add('send-password-reset', payload, {
-    attempts: 3,
-    backoff: { type: 'exponential', delay: 2000 },
-    removeOnComplete: true,
-    removeOnFail: 100,
-  });
+  if (useEmailQueue()) {
+    try {
+      await emailQueue.add('send-password-reset', payload, {
+        attempts: 3,
+        backoff: { type: 'exponential', delay: 2000 },
+        removeOnComplete: true,
+        removeOnFail: 100,
+      });
+      return;
+    } catch (err: any) {
+      logger.warn({ err: err?.message }, 'Email queue unavailable; sending reset email directly');
+    }
+  }
+  const { sendPasswordResetEmailDirect } = await import('../workers/email');
+  sendPasswordResetEmailDirect(payload).catch((err: any) =>
+    logger.error({ err: err?.message, to: payload.to }, 'Direct password reset email failed'),
+  );
 }

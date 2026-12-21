@@ -189,134 +189,148 @@ async function getTransporter(): Promise<Transporter | null> {
   }
 }
 
+export async function sendPasswordResetEmailDirect(data: PasswordResetEmailJob) {
+  const { to, name, resetUrl } = data;
+  const result = await deliverMail({
+    to,
+    subject: 'Reset your Tixlo password',
+    text: `Hi ${name},\n\nClick the link below to reset your Tixlo password (valid for 1 hour):\n${resetUrl}\n\nIf you didn't request this, you can safely ignore this email.`,
+    html: `
+      <div style="font-family:sans-serif;max-width:520px;margin:0 auto;padding:20px;border:1px solid #e2e8f0;border-radius:12px;">
+        <h2 style="margin-top:0;color:#4f46e5;">Reset your Tixlo password</h2>
+        <p>Hi <strong>${name}</strong>,</p>
+        <p>We received a request to reset the password for your organiser account. This link is valid for <strong>1 hour</strong>.</p>
+        <p style="margin:20px 0;"><a href="${resetUrl}" style="display:inline-block;background:#7c3aed;color:#fff;padding:11px 20px;border-radius:8px;text-decoration:none;font-weight:600;">Reset Password</a></p>
+        <p style="font-size:12px;color:#64748b;">If you didn't request this, you can safely ignore this email.</p>
+      </div>
+    `,
+  });
+  logger.info({ to, deliveredVia: result.deliveredVia }, 'Sent password reset email');
+  return result;
+}
+
+export async function sendWaitlistEmailDirect(data: WaitlistEmailJob) {
+  const { to, buyerName, eventTitle, tierName, eventSlug } = data;
+  if (!to.includes('@')) {
+    logger.info({ to, eventTitle, tierName, eventSlug }, '📧 [Console Waitlist Alert] Spot opened');
+    return { deliveredVia: 'console' };
+  }
+  const link = `${process.env.FRONTEND_URL || 'http://localhost:5173'}/e/${eventSlug}?waitlist=true`;
+  return deliverMail({
+    to,
+    subject: `A spot opened for ${eventTitle} (${tierName})!`,
+    text: `Hi ${buyerName},\n\nGood news! A ticket spot just opened up for ${eventTitle} — ${tierName}.\n\nBook now before it sells out: ${link}`,
+    html: `
+      <div style="font-family:sans-serif;max-width:520px;margin:0 auto;padding:20px;border:1px solid #e2e8f0;border-radius:12px;">
+        <h2 style="margin-top:0;color:#4f46e5;">Spot Available — ${eventTitle}</h2>
+        <p>Hi <strong>${buyerName}</strong>,</p>
+        <p>A ticket just became available for <strong>${tierName}</strong>.</p>
+        <p><a href="${link}" style="display:inline-block;background:#7c3aed;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:600;">Book Ticket Now</a></p>
+      </div>
+    `,
+  });
+}
+
+export async function sendBroadcastEmailDirect(data: BroadcastEmailJob) {
+  const { to, buyerName, eventTitle, subject, message } = data;
+  if (!to.includes('@')) {
+    logger.info({ to, eventTitle, subject }, '📧 [Console Broadcast] Event update');
+    return { deliveredVia: 'console' };
+  }
+  return deliverMail({
+    to,
+    subject: `[${eventTitle}] ${subject}`,
+    text: `Hi ${buyerName},\n\n${message}\n\n— ${eventTitle} Team via Tixlo`,
+    html: `
+      <div style="font-family:sans-serif;max-width:520px;margin:0 auto;padding:20px;border:1px solid #e2e8f0;border-radius:12px;">
+        <h2 style="margin-top:0;color:#4f46e5;">${eventTitle} — Update</h2>
+        <p>Hi <strong>${buyerName}</strong>,</p>
+        <p style="white-space:pre-line;color:#334155;font-size:14px;">${message.replace(/</g, '&lt;')}</p>
+        <p style="font-size:12px;color:#64748b;margin-top:16px;">Sent by the event organizer via Tixlo.</p>
+      </div>
+    `,
+  });
+}
+
+export async function sendTicketEmailDirect(data: TicketEmailJob) {
+  const { bookingId, buyerName, buyerContact, eventTitle, ticketName, quantity = 1, amount, qrPayload } = data;
+
+  if (!buyerContact.includes('@')) {
+    logger.info(
+      { bookingId, buyerContact, eventTitle, ticketName, quantity, amount, qrPayload },
+      '📧 [Console Ticket Delivery] Ticket confirmed',
+    );
+    return { deliveredVia: 'console' };
+  }
+
+  let qrPngBuffer: Buffer | null = null;
+  try {
+    qrPngBuffer = await QRCode.toBuffer(qrPayload, {
+      width: 260,
+      margin: 2,
+      color: { dark: '#0f172a', light: '#ffffff' },
+    });
+  } catch {
+    qrPngBuffer = null;
+  }
+
+  const result = await deliverMail({
+    to: buyerContact,
+    subject: `Your Ticket for ${eventTitle} (${ticketName} x${quantity})`,
+    text: `Hi ${buyerName},\n\nYour booking (${bookingId}) for ${eventTitle} - ${ticketName} (Quantity: ${quantity}, Total: ₹${amount}) is confirmed!\n\nOffline QR Token:\n${qrPayload}\n\nShow this QR at the gate.`,
+    html: `
+      <div style="font-family:sans-serif;max-width:520px;margin:0 auto;padding:20px;border:1px solid #e2e8f0;border-radius:12px;">
+        <h2 style="margin-top:0;color:#4f46e5;">Tixlo — Ticket Confirmed</h2>
+        <p>Hi <strong>${buyerName}</strong>,</p>
+        <p>Your booking for <strong>${eventTitle}</strong> is confirmed:</p>
+        <ul style="padding-left:18px;color:#334155;font-size:14px;">
+          <li><strong>Tier:</strong> ${ticketName}</li>
+          <li><strong>Quantity:</strong> ${quantity} ticket${quantity > 1 ? 's' : ''}</li>
+          <li><strong>Total Paid:</strong> ₹${amount}</li>
+          <li><strong>Booking ID:</strong> <code>${bookingId}</code></li>
+        </ul>
+        ${
+          qrPngBuffer
+            ? `<div style="text-align:center;margin:16px 0;"><img src="cid:tixlo-qr" alt="Gate QR Pass" style="width:200px;height:200px;border-radius:10px;border:1px solid #e2e8f0;" /></div>`
+            : ''
+        }
+        <div style="background:#f8fafc;padding:12px;border-radius:8px;word-break:break-all;font-family:monospace;font-size:12px;margin-top:12px;">
+          ${qrPayload}
+        </div>
+        <p style="font-size:12px;color:#64748b;margin-top:16px;">Show your QR code or token at the event gate.</p>
+      </div>
+    `,
+    qrPngBuffer,
+    qrFilename: `ticket-${bookingId.slice(0, 8)}.png`,
+  });
+
+  logger.info(
+    {
+      bookingId,
+      to: buyerContact,
+      deliveredVia: result.deliveredVia,
+      messageId: result.messageId,
+      previewUrl: result.previewUrl,
+    },
+    'Sent ticket confirmation email',
+  );
+  return result;
+}
+
 export function startEmailWorker() {
   const worker = new Worker<TicketEmailJob | BroadcastEmailJob | WaitlistEmailJob | PasswordResetEmailJob>(
     EMAIL_QUEUE,
     async (job: Job<TicketEmailJob | BroadcastEmailJob | WaitlistEmailJob | PasswordResetEmailJob>) => {
       if (job.name === 'send-password-reset') {
-        const { to, name, resetUrl } = job.data as PasswordResetEmailJob;
-        return deliverMail({
-          to,
-          subject: 'Reset your Tixlo password',
-          text: `Hi ${name},\n\nClick the link below to reset your Tixlo password (valid for 1 hour):\n${resetUrl}\n\nIf you didn't request this, you can safely ignore this email.`,
-          html: `
-            <div style="font-family:sans-serif;max-width:520px;margin:0 auto;padding:20px;border:1px solid #e2e8f0;border-radius:12px;">
-              <h2 style="margin-top:0;color:#4f46e5;">Reset your Tixlo password</h2>
-              <p>Hi <strong>${name}</strong>,</p>
-              <p>We received a request to reset the password for your organiser account. This link is valid for <strong>1 hour</strong>.</p>
-              <p style="margin:20px 0;"><a href="${resetUrl}" style="display:inline-block;background:#7c3aed;color:#fff;padding:11px 20px;border-radius:8px;text-decoration:none;font-weight:600;">Reset Password</a></p>
-              <p style="font-size:12px;color:#64748b;">If you didn't request this, you can safely ignore this email.</p>
-            </div>
-          `,
-        });
+        return sendPasswordResetEmailDirect(job.data as PasswordResetEmailJob);
       }
-
       if (job.name === 'send-waitlist') {
-        const { to, buyerName, eventTitle, tierName, eventSlug } = job.data as WaitlistEmailJob;
-        if (!to.includes('@')) {
-          logger.info({ to, eventTitle, tierName, eventSlug }, '📧 [Console Waitlist Alert] Spot opened');
-          return { deliveredVia: 'console' };
-        }
-        const link = `${process.env.FRONTEND_URL || 'http://localhost:5173'}/e/${eventSlug}?waitlist=true`;
-        return deliverMail({
-          to,
-          subject: `A spot opened for ${eventTitle} (${tierName})!`,
-          text: `Hi ${buyerName},\n\nGood news! A ticket spot just opened up for ${eventTitle} — ${tierName}.\n\nBook now before it sells out: ${link}`,
-          html: `
-            <div style="font-family:sans-serif;max-width:520px;margin:0 auto;padding:20px;border:1px solid #e2e8f0;border-radius:12px;">
-              <h2 style="margin-top:0;color:#4f46e5;">Spot Available — ${eventTitle}</h2>
-              <p>Hi <strong>${buyerName}</strong>,</p>
-              <p>A ticket just became available for <strong>${tierName}</strong>.</p>
-              <p><a href="${link}" style="display:inline-block;background:#7c3aed;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:600;">Book Ticket Now</a></p>
-            </div>
-          `,
-        });
+        return sendWaitlistEmailDirect(job.data as WaitlistEmailJob);
       }
-
       if (job.name === 'send-broadcast') {
-        const { to, buyerName, eventTitle, subject, message } = job.data as BroadcastEmailJob;
-        if (!to.includes('@')) {
-          logger.info({ to, eventTitle, subject }, '📧 [Console Broadcast] Event update');
-          return { deliveredVia: 'console' };
-        }
-        return deliverMail({
-          to,
-          subject: `[${eventTitle}] ${subject}`,
-          text: `Hi ${buyerName},\n\n${message}\n\n— ${eventTitle} Team via Tixlo`,
-          html: `
-            <div style="font-family:sans-serif;max-width:520px;margin:0 auto;padding:20px;border:1px solid #e2e8f0;border-radius:12px;">
-              <h2 style="margin-top:0;color:#4f46e5;">${eventTitle} — Update</h2>
-              <p>Hi <strong>${buyerName}</strong>,</p>
-              <p style="white-space:pre-line;color:#334155;font-size:14px;">${message.replace(/</g, '&lt;')}</p>
-              <p style="font-size:12px;color:#64748b;margin-top:16px;">Sent by the event organizer via Tixlo.</p>
-            </div>
-          `,
-        });
+        return sendBroadcastEmailDirect(job.data as BroadcastEmailJob);
       }
-
-      const { bookingId, buyerName, buyerContact, eventTitle, ticketName, quantity = 1, amount, qrPayload } =
-        job.data as TicketEmailJob;
-
-      if (!buyerContact.includes('@')) {
-        logger.info(
-          { bookingId, buyerContact, eventTitle, ticketName, quantity, amount, qrPayload },
-          '📧 [Console Ticket Delivery] Ticket confirmed',
-        );
-        return { deliveredVia: 'console' };
-      }
-
-      let qrPngBuffer: Buffer | null = null;
-      try {
-        qrPngBuffer = await QRCode.toBuffer(qrPayload, {
-          width: 260,
-          margin: 2,
-          color: { dark: '#0f172a', light: '#ffffff' },
-        });
-      } catch {
-        qrPngBuffer = null;
-      }
-
-      const result = await deliverMail({
-        to: buyerContact,
-        subject: `Your Ticket for ${eventTitle} (${ticketName} x${quantity})`,
-        text: `Hi ${buyerName},\n\nYour booking (${bookingId}) for ${eventTitle} - ${ticketName} (Quantity: ${quantity}, Total: ₹${amount}) is confirmed!\n\nOffline QR Token:\n${qrPayload}\n\nShow this QR at the gate.`,
-        html: `
-          <div style="font-family:sans-serif;max-width:520px;margin:0 auto;padding:20px;border:1px solid #e2e8f0;border-radius:12px;">
-            <h2 style="margin-top:0;color:#4f46e5;">Tixlo — Ticket Confirmed</h2>
-            <p>Hi <strong>${buyerName}</strong>,</p>
-            <p>Your booking for <strong>${eventTitle}</strong> is confirmed:</p>
-            <ul style="padding-left:18px;color:#334155;font-size:14px;">
-              <li><strong>Tier:</strong> ${ticketName}</li>
-              <li><strong>Quantity:</strong> ${quantity} ticket${quantity > 1 ? 's' : ''}</li>
-              <li><strong>Total Paid:</strong> ₹${amount}</li>
-              <li><strong>Booking ID:</strong> <code>${bookingId}</code></li>
-            </ul>
-            ${
-              qrPngBuffer
-                ? `<div style="text-align:center;margin:16px 0;"><img src="cid:tixlo-qr" alt="Gate QR Pass" style="width:200px;height:200px;border-radius:10px;border:1px solid #e2e8f0;" /></div>`
-                : ''
-            }
-            <div style="background:#f8fafc;padding:12px;border-radius:8px;word-break:break-all;font-family:monospace;font-size:12px;margin-top:12px;">
-              ${qrPayload}
-            </div>
-            <p style="font-size:12px;color:#64748b;margin-top:16px;">Show your QR code or token at the event gate.</p>
-          </div>
-        `,
-        qrPngBuffer,
-        qrFilename: `ticket-${bookingId.slice(0, 8)}.png`,
-      });
-
-      logger.info(
-        {
-          bookingId,
-          to: buyerContact,
-          deliveredVia: result.deliveredVia,
-          messageId: result.messageId,
-          previewUrl: result.previewUrl,
-        },
-        'Sent ticket confirmation email',
-      );
-      return result;
+      return sendTicketEmailDirect(job.data as TicketEmailJob);
     },
     {
       connection: redis,
