@@ -66,21 +66,18 @@ export function Footer() {
               <h3 className="text-xs font-bold uppercase tracking-wider text-slate-900">Organizers</h3>
               <ul className="space-y-2.5 text-sm text-slate-600">
                 <li>
-                  <Link
-                    to={user ? (user.role === 'volunteer' ? '/gate' : '/dashboard') : '/auth'}
-                    className="transition hover:text-violet-600"
-                  >
-                    {user ? (user.role === 'volunteer' ? 'Gate Scanner' : 'Organizer Dashboard') : 'Organizer Login'}
+                  <Link to="/events/new" className="transition hover:text-violet-600">
+                    Create Event
                   </Link>
                 </li>
                 <li>
                   <Link to="/dashboard" className="transition hover:text-violet-600">
-                    Dashboard
+                    Organiser Dashboard
                   </Link>
                 </li>
                 <li>
-                  <Link to="/events/new" className="transition hover:text-violet-600">
-                    Create Event
+                  <Link to="/gate" className="transition hover:text-violet-600">
+                    Gate Scanner
                   </Link>
                 </li>
                 <li>

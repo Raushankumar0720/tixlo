@@ -318,11 +318,11 @@ export function Navbar() {
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-2.5">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-rose-200 bg-rose-50">
-                    <LogOut size={18} className="text-rose-600" />
+                  <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-violet-200 bg-violet-50">
+                    <LogOut size={18} className="text-violet-600" />
                   </div>
                   <h3 id="logout-dialog-title" className="text-base font-bold text-slate-900">
-                    Confirm Logout
+                    Sign out?
                   </h3>
                 </div>
                 <button
@@ -336,8 +336,9 @@ export function Navbar() {
               </div>
 
               <p className="mt-3 text-sm text-slate-600">
-                Are you sure you want to sign out of{' '}
-                <span className="font-semibold text-slate-900 break-all">{user?.email}</span>?
+                You&apos;ll be signed out of{' '}
+                <span className="font-semibold text-slate-900 whitespace-nowrap">{user?.email}</span>. You can sign back
+                in anytime.
               </p>
 
               <div className="mt-5 flex justify-end gap-2.5">
@@ -351,9 +352,9 @@ export function Navbar() {
                 <button
                   type="button"
                   onClick={handleConfirmLogout}
-                  className="rounded-xl bg-rose-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-rose-500"
+                  className="rounded-xl bg-violet-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-violet-500"
                 >
-                  Yes, Logout
+                  Sign Out
                 </button>
               </div>
             </motion.div>

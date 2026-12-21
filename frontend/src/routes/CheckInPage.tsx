@@ -89,7 +89,7 @@ export function CheckInPage() {
     };
     const onOffline = () => {
       setOnline(false);
-      toast.warning('Offline mode — verifying locally with IndexedDB');
+      toast.warning('Offline mode — verifying against saved guest list');
     };
     window.addEventListener('online', onOnline);
     window.addEventListener('offline', onOffline);
@@ -244,7 +244,7 @@ export function CheckInPage() {
       setManifestCount(res.attendees.length);
       const used = await getUsedMap(eventId);
       setCheckedInCount(Object.keys(used).length);
-      toast.success(`Cached ${res.attendees.length} confirmed tickets in IndexedDB`);
+      toast.success(`Saved ${res.attendees.length} confirmed passes for offline scanning`);
     } catch (err: any) {
       toast.error(err.message || 'Failed to download manifest');
     }
@@ -284,9 +284,10 @@ export function CheckInPage() {
       <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-xl font-bold text-slate-900">Offline Gate Scanner (FR-4)</h2>
+            <h2 className="text-xl font-bold text-slate-900">Gate Scanner</h2>
             <p className="text-xs text-slate-500 tabular-nums mt-0.5">
-              Checked In: <span className="font-semibold text-emerald-600">{checkedInCount}</span> / {manifestCount} cached passes
+              Checked in: <span className="font-semibold text-emerald-600">{checkedInCount}</span> / {manifestCount}{' '}
+              saved passes
             </p>
           </div>
           <span
@@ -297,7 +298,7 @@ export function CheckInPage() {
             }`}
           >
             {!online && <WifiOff size={12} />}
-            {online ? 'Online' : 'Offline Mode (IndexedDB)'}
+            {online ? 'Online' : 'Offline Mode — ready to scan'}
           </span>
         </div>
 
@@ -501,7 +502,7 @@ export function CheckInPage() {
           <h3 className="flex items-center gap-2 text-base font-bold text-slate-900">
             <Search size={16} className="text-violet-600" /> Search Attendee (Offline Fallback)
           </h3>
-          <span className="text-[11px] text-slate-500">{manifestCount} cached</span>
+          <span className="text-[11px] text-slate-500">{manifestCount} saved</span>
         </div>
         <input
           value={attendeeSearch}
@@ -512,7 +513,7 @@ export function CheckInPage() {
         {attendeeSearch.trim().length >= 2 && (
           <div className="space-y-2 pt-1">
             {searchResults.length === 0 ? (
-              <p className="text-xs text-slate-500">No cached attendees match &ldquo;{attendeeSearch.trim()}&rdquo;.</p>
+              <p className="text-xs text-slate-500">No saved attendees match &ldquo;{attendeeSearch.trim()}&rdquo;.</p>
             ) : (
               searchResults.map((a) => (
                 <div

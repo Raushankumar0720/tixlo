@@ -1,12 +1,13 @@
 import { FormEvent, useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import QRCode from 'qrcode';
-import { Calendar, Check, Copy, Download, MapPin, Share2, ShieldCheck, Sparkles, Ticket } from 'lucide-react';
+import { Calendar, Check, Copy, Download, MapPin, Minus, Plus, Share2, ShieldCheck, Sparkles, Ticket } from 'lucide-react';
 import { motion } from 'motion/react';
 import { toast } from 'sonner';
 import { ApiError, api } from '../services/api';
 import { FieldErrors, validateBooking } from '../utils/validation';
 import { downloadTicketPdf, downloadTicketPng } from '../utils/ticketPng';
+import { formatInr } from '../utils/format';
 
 declare global {
   interface Window {
@@ -46,16 +47,40 @@ export function TicketPurchasePage() {
 
   useEffect(() => {
     if (!slug) return;
+    let saved: { selectedTierId?: string; buyerName?: string; buyerContact?: string; quantity?: string } = {};
+    try {
+      const raw = sessionStorage.getItem(`tixlo_checkout_${slug}`);
+      if (raw) saved = JSON.parse(raw);
+    } catch {
+      // Ignore storage read errors
+    }
+    if (saved.buyerName) setBuyerName(saved.buyerName);
+    if (saved.buyerContact) setBuyerContact(saved.buyerContact);
+    if (saved.quantity) setQuantity(saved.quantity);
+
     api
       .getPublicEvent(slug)
       .then((res) => {
         setEvent(res.event);
         if (res.event.ticketTypes?.length) {
-          setSelectedTierId(res.event.ticketTypes[0].id);
+          const matched = saved.selectedTierId && res.event.ticketTypes.some((t: any) => t.id === saved.selectedTierId);
+          setSelectedTierId(matched ? saved.selectedTierId! : res.event.ticketTypes[0].id);
         }
       })
       .catch((err) => setError(err.message));
   }, [slug]);
+
+  useEffect(() => {
+    if (!slug || result) return;
+    try {
+      sessionStorage.setItem(
+        `tixlo_checkout_${slug}`,
+        JSON.stringify({ selectedTierId, buyerName, buyerContact, quantity }),
+      );
+    } catch {
+      // Ignore storage write errors
+    }
+  }, [slug, selectedTierId, buyerName, buyerContact, quantity, result]);
 
   useEffect(() => {
     if (result?.booking?.qrPayload) {
@@ -65,7 +90,12 @@ export function TicketPurchasePage() {
 
   const selectedTier = event?.ticketTypes?.find((t: any) => t.id === selectedTierId);
   const maxPerUser = selectedTier?.maxPerUser ?? 10;
+  const tierRemaining = selectedTier?.remaining ?? 0;
+  const effectiveMax = Math.max(0, Math.min(maxPerUser, tierRemaining > 0 ? tierRemaining : maxPerUser));
   const numericQty = Math.max(0, Number(quantity || 0));
+  const isQtyOverMax = quantity !== '' && numericQty > maxPerUser;
+  const isQtyOverStock = Boolean(selectedTier && tierRemaining > 0 && quantity !== '' && numericQty > tierRemaining);
+  const isQtyInvalid = quantity === '' || numericQty < 1 || isQtyOverMax || isQtyOverStock;
   const unitPrice = Number(selectedTier?.price ?? 0);
   const basePrice = unitPrice * numericQty;
   const discountAmount = appliedPromo
@@ -198,7 +228,7 @@ export function TicketPurchasePage() {
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.25 }}
-      className="mx-auto max-w-2xl px-4 py-8 space-y-5"
+      className="mx-auto max-w-5xl px-4 py-8 space-y-5"
     >
       {fromWaitlist && (
         <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs sm:text-sm font-semibold text-emerald-800 flex items-center gap-2">
@@ -206,8 +236,9 @@ export function TicketPurchasePage() {
           Waitlist spot opened! Complete your booking below before it sells out.
         </div>
       )}
-      {/* Luma-style Event Hero Card */}
-      <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
+      {/* Event Hero Card */}
+      <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm lg:col-span-6">
         {event.bannerUrl ? (
           <img
             src={event.bannerUrl}
@@ -275,18 +306,32 @@ export function TicketPurchasePage() {
           <div className="mt-4 flex flex-wrap gap-3 text-xs sm:text-sm text-slate-600">
             <div className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5">
               <Calendar size={14} className="text-violet-600" />
-              <span>{eventDateObj.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}</span>
+              <span>
+                {eventDateObj.toLocaleString('en-IN', {
+                  day: 'numeric',
+                  month: 'short',
+                  year: 'numeric',
+                  hour: 'numeric',
+                  minute: '2-digit',
+                  hour12: true,
+                })}{' '}
+                IST
+              </span>
             </div>
             <div className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5">
               <MapPin size={14} className="text-violet-600" />
               <span>{event.venue}</span>
             </div>
           </div>
+          <div className="mt-5 border-t border-slate-100 pt-4 text-xs text-slate-500 space-y-1">
+            <div><strong className="text-slate-700">Entry:</strong> Show your QR pass on your phone at the gate (works offline).</div>
+            <div><strong className="text-slate-700">Transfers &amp; refunds:</strong> Self-service ticket transfer &amp; refund requests available from Find Ticket before check-in.</div>
+          </div>
         </div>
       </div>
 
       {!result ? (
-        <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm">
+        <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm lg:col-span-6 lg:sticky lg:top-20">
           <div className="flex items-center justify-between mb-4">
             <h3 className="flex items-center gap-2 text-base font-bold text-slate-900">
               <Ticket size={18} className="text-violet-600" /> Choose Your Pass
@@ -402,7 +447,7 @@ export function TicketPurchasePage() {
                           FREE
                         </span>
                       ) : (
-                        `₹${tt.price}`
+                        formatInr(tt.price)
                       )}
                     </div>
                   </label>
@@ -412,56 +457,114 @@ export function TicketPurchasePage() {
 
             <div className="pt-2 border-t border-slate-200/80 space-y-4">
               <label>
-                Full Name
-                <input className="mt-1" value={buyerName} onChange={(e) => setBuyerName(e.target.value)} required placeholder="Rohan Verma" />
+                Full Name <span className="text-rose-500">*</span>
+                <input
+                  className="mt-1 min-h-[44px]"
+                  value={buyerName}
+                  onChange={(e) => setBuyerName(e.target.value)}
+                  required
+                  placeholder="e.g. Rohan Verma"
+                />
                 {fieldErrors.buyerName && <p className="mt-1 text-xs text-rose-600">{fieldErrors.buyerName}</p>}
               </label>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <label>
-                  Email or Phone (for ticket recovery)
+                  Email or Phone <span className="text-rose-500">*</span>
                   <input
-                    className="mt-1"
+                    className="mt-1 min-h-[44px]"
                     value={buyerContact}
                     onChange={(e) => setBuyerContact(e.target.value)}
                     required
-                    placeholder="rohan@college.edu or 9876543210"
+                    placeholder="e.g. rohan@college.edu or 9876543210"
                   />
+                  <span className="mt-1 block text-[11px] text-slate-500">Used to send &amp; recover your QR pass.</span>
                   {fieldErrors.buyerContact && <p className="mt-1 text-xs text-rose-600">{fieldErrors.buyerContact}</p>}
                 </label>
-                <label>
-                  Quantity (max {maxPerUser})
-                  <input
-                    className="mt-1 tabular-nums"
-                    type="text"
-                    inputMode="numeric"
-                    value={quantity}
-                    onChange={(e) => {
-                      const val = e.target.value.replace(/[^0-9]/g, '').replace(/^0+(\d)/, '$1');
-                      setQuantity(val);
-                      const n = Number(val);
-                      if (val !== '' && n > maxPerUser) {
-                        setFieldErrors((prev) => ({
-                          ...prev,
-                          quantity: `Maximum ${maxPerUser} ticket${maxPerUser > 1 ? 's' : ''} allowed per user for this tier`,
-                        }));
-                      } else if (val !== '' && n < 1) {
-                        setFieldErrors((prev) => ({ ...prev, quantity: 'Minimum 1 ticket required' }));
-                      } else {
+                <div>
+                  <label htmlFor="ticket-qty-input">
+                    Quantity <span className="text-rose-500">*</span>{' '}
+                    <span className="text-slate-400">(max {effectiveMax})</span>
+                  </label>
+                  <div className="mt-1 flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      aria-label="Decrease quantity"
+                      disabled={numericQty <= 1}
+                      onClick={() => {
+                        const next = Math.max(1, numericQty - 1);
+                        setQuantity(String(next));
                         setFieldErrors((prev) => {
-                          const { quantity: _removed, ...rest } = prev;
+                          const { quantity: _r, ...rest } = prev;
                           return rest;
                         });
-                      }
-                    }}
-                    onBlur={() => {
-                      if (quantity === '' || quantity === '0') setQuantity('1');
-                    }}
-                    placeholder="1"
-                    required
-                  />
-                  {fieldErrors.quantity && <p className="mt-1 text-xs text-rose-600">{fieldErrors.quantity}</p>}
-                </label>
+                      }}
+                      className="inline-flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 disabled:opacity-40"
+                    >
+                      <Minus size={16} />
+                    </button>
+                    <input
+                      id="ticket-qty-input"
+                      className="min-h-[44px] text-center tabular-nums font-semibold"
+                      type="text"
+                      inputMode="numeric"
+                      aria-invalid={isQtyInvalid}
+                      value={quantity}
+                      onChange={(e) => {
+                        const val = e.target.value.replace(/[^0-9]/g, '').replace(/^0+(\d)/, '$1');
+                        setQuantity(val);
+                        const n = Number(val);
+                        if (val !== '' && n > maxPerUser) {
+                          setFieldErrors((prev) => ({
+                            ...prev,
+                            quantity: `Maximum ${maxPerUser} ticket${maxPerUser > 1 ? 's' : ''} per booking.`,
+                          }));
+                        } else if (val !== '' && tierRemaining > 0 && n > tierRemaining) {
+                          setFieldErrors((prev) => ({
+                            ...prev,
+                            quantity: `Only ${tierRemaining} ticket${tierRemaining > 1 ? 's' : ''} left in this tier.`,
+                          }));
+                        } else if (val !== '' && n < 1) {
+                          setFieldErrors((prev) => ({ ...prev, quantity: 'Minimum 1 ticket required.' }));
+                        } else {
+                          setFieldErrors((prev) => {
+                            const { quantity: _removed, ...rest } = prev;
+                            return rest;
+                          });
+                        }
+                      }}
+                      onBlur={() => {
+                        if (quantity === '' || quantity === '0') setQuantity('1');
+                      }}
+                      placeholder="1"
+                      required
+                    />
+                    <button
+                      type="button"
+                      aria-label="Increase quantity"
+                      disabled={numericQty >= effectiveMax}
+                      onClick={() => {
+                        const next = Math.min(effectiveMax, numericQty + 1);
+                        setQuantity(String(next));
+                        setFieldErrors((prev) => {
+                          const { quantity: _r, ...rest } = prev;
+                          return rest;
+                        });
+                      }}
+                      className="inline-flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 disabled:opacity-40"
+                    >
+                      <Plus size={16} />
+                    </button>
+                  </div>
+                  {(fieldErrors.quantity || isQtyOverMax || isQtyOverStock) && (
+                    <p className="mt-1 text-xs text-rose-600">
+                      {fieldErrors.quantity ||
+                        (isQtyOverMax
+                          ? `Maximum ${maxPerUser} ticket${maxPerUser > 1 ? 's' : ''} per booking.`
+                          : `Only ${tierRemaining} ticket${tierRemaining > 1 ? 's' : ''} remaining.`)}
+                    </p>
+                  )}
+                </div>
               </div>
 
               {Array.isArray(event.customQuestions) && event.customQuestions.length > 0 && (
@@ -488,15 +591,17 @@ export function TicketPurchasePage() {
             {/* Promo / Ambassador Code */}
             {selectedTier && unitPrice > 0 && (
               <div className="space-y-1.5">
+                <label htmlFor="promo-code-input">Promo / Ambassador Code (optional)</label>
                 <div className="flex gap-2">
                   <input
+                    id="promo-code-input"
                     value={promoInput}
                     onChange={(e) => {
                       setPromoInput(e.target.value.toUpperCase());
                       if (promoError) setPromoError('');
                     }}
-                    placeholder="Promo / Ambassador code (optional)"
-                    className="font-mono text-xs uppercase"
+                    placeholder="e.g. FEST20"
+                    className="font-mono text-xs uppercase min-h-[44px]"
                     disabled={Boolean(appliedPromo)}
                   />
                   {appliedPromo ? (
@@ -507,7 +612,7 @@ export function TicketPurchasePage() {
                         setPromoInput('');
                         setPromoError('');
                       }}
-                      className="shrink-0 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                      className="shrink-0 min-h-[44px] rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
                     >
                       Remove
                     </button>
@@ -516,7 +621,7 @@ export function TicketPurchasePage() {
                       type="button"
                       onClick={handleApplyPromo}
                       disabled={promoLoading || !promoInput.trim()}
-                      className="shrink-0 rounded-xl border border-violet-200 bg-violet-50 px-4 py-2 text-xs font-semibold text-violet-700 hover:bg-violet-100 disabled:opacity-50"
+                      className="shrink-0 min-h-[44px] rounded-xl border border-violet-200 bg-violet-50 px-4 py-2 text-xs font-semibold text-violet-700 hover:bg-violet-100 disabled:opacity-45 disabled:cursor-not-allowed"
                     >
                       {promoLoading ? 'Checking...' : 'Apply'}
                     </button>
@@ -528,7 +633,7 @@ export function TicketPurchasePage() {
                     Code <strong>{appliedPromo.code}</strong> applied (
                     {appliedPromo.discountType === 'percent'
                       ? `${appliedPromo.discountValue}% off`
-                      : `₹${appliedPromo.discountValue} off`}
+                      : `${formatInr(appliedPromo.discountValue)} off`}
                     {appliedPromo.ambassadorName ? ` · via ${appliedPromo.ambassadorName}` : ''})
                   </p>
                 )}
@@ -543,21 +648,25 @@ export function TicketPurchasePage() {
                     {selectedTier.name} × {numericQty || 1}
                   </span>
                   <span className="font-semibold tabular-nums text-slate-700">
-                    {basePrice === 0 ? 'FREE' : `₹${basePrice}`}
+                    {basePrice === 0 ? 'FREE' : formatInr(basePrice)}
                   </span>
                 </div>
                 {discountAmount > 0 && (
                   <div className="flex items-center justify-between text-xs text-emerald-700 font-semibold">
                     <span>Promo ({appliedPromo?.code})</span>
-                    <span className="tabular-nums">-₹{discountAmount}</span>
+                    <span className="tabular-nums">-{formatInr(discountAmount)}</span>
                   </div>
                 )}
                 <div className="flex items-center justify-between border-t border-slate-200/80 pt-1.5">
-                  <span className="font-bold text-slate-900">Total</span>
+                  <span className="font-bold text-slate-900">Total payable</span>
                   <span className="text-lg font-extrabold tabular-nums text-slate-900">
-                    {totalPrice === 0 ? 'FREE' : `₹${totalPrice}`}
+                    {totalPrice === 0 ? 'FREE' : formatInr(totalPrice)}
                   </span>
                 </div>
+                <p className="text-[11px] text-slate-500 pt-0.5">
+                  No account needed — QR pass is sent to your email/phone.{' '}
+                  {totalPrice > 0 ? 'Secured by Razorpay.' : '₹0 Tixlo fee.'}
+                </p>
               </div>
             )}
 
@@ -604,15 +713,19 @@ export function TicketPurchasePage() {
               </div>
             ) : (
               <button
-                className="w-full rounded-xl bg-violet-600 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-violet-500 disabled:opacity-50"
+                className="w-full min-h-[48px] rounded-xl bg-violet-600 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-violet-500 disabled:opacity-45 disabled:cursor-not-allowed"
                 type="submit"
-                disabled={loading || !selectedTierId || event.status !== 'live'}
+                disabled={loading || !selectedTierId || event.status !== 'live' || isQtyInvalid}
               >
                 {loading
                   ? 'Reserving Ticket...'
-                  : totalPrice === 0
-                    ? `Get ${numericQty || 1} Free Ticket${(numericQty || 1) > 1 ? 's' : ''}`
-                    : `Reserve & Pay ₹${totalPrice}`}
+                  : isQtyOverMax
+                    ? `Maximum ${maxPerUser} tickets per booking`
+                    : isQtyOverStock
+                      ? `Only ${tierRemaining} tickets available`
+                      : totalPrice === 0
+                        ? `Get ${numericQty || 1} Free Ticket${(numericQty || 1) > 1 ? 's' : ''}`
+                        : `Reserve & Pay ${formatInr(totalPrice)}`}
               </button>
             )}
           </form>
@@ -622,7 +735,7 @@ export function TicketPurchasePage() {
         <motion.div
           initial={{ scale: 0.97, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
-          className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm"
+          className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm lg:col-span-6"
         >
           <div className="p-6 text-center">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-xs font-semibold text-emerald-700">
@@ -768,7 +881,7 @@ export function TicketPurchasePage() {
                       rzp.open();
                     }}
                   >
-                    Pay ₹{(result.payment?.amount || 0) / 100} with Razorpay
+                    Pay {formatInr((result.payment?.amount || 0) / 100)} with Razorpay
                   </button>
                 )}
               </div>
@@ -776,6 +889,7 @@ export function TicketPurchasePage() {
           </div>
         </motion.div>
       )}
+      </div>
     </motion.div>
   );
 }

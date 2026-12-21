@@ -1,6 +1,7 @@
 import { FormEvent, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ThemeToggle, useTheme } from '../utils/theme';
+import { formatInr } from '../utils/format';
 import {
   Download,
   ExternalLink,
@@ -71,7 +72,7 @@ export function DashboardPage() {
   const [reconciliation, setReconciliation] = useState<any>(null);
   const [settlement, setSettlement] = useState<{ settledToday: number; pendingSettlement: number; totalSettled: number } | null>(null);
   const [activeTab, setActiveTab] = useState<'overview' | 'tiers' | 'team'>('overview');
-  const [leftOpen, setLeftOpen] = useState(() => (typeof window !== 'undefined' ? window.innerWidth >= 1024 : true));
+  const [leftOpen, setLeftOpen] = useState(() => (typeof window !== 'undefined' ? window.innerWidth >= 1280 : true));
   const [rightOpen, setRightOpen] = useState(() => (typeof window !== 'undefined' ? window.innerWidth >= 1280 : true));
   const [logoutOpen, setLogoutOpen] = useState(false);
 
@@ -432,7 +433,7 @@ export function DashboardPage() {
             animate={{ width: 224, opacity: 1 }}
             exit={{ width: 0, opacity: 0 }}
             transition={{ duration: 0.2 }}
-            className="fixed inset-y-0 left-0 z-40 flex w-56 shrink-0 flex-col justify-between overflow-y-auto border-r border-slate-200/80 bg-white p-4 shadow-lg lg:static lg:h-full lg:shadow-none"
+            className="fixed inset-y-0 left-0 z-40 flex w-56 shrink-0 flex-col justify-between overflow-y-auto border-r border-slate-200/80 bg-white p-4 shadow-lg xl:static xl:h-full xl:shadow-none"
           >
             <div className="space-y-6">
               <div className="flex items-center justify-between px-1">
@@ -651,7 +652,7 @@ export function DashboardPage() {
                     {totalSold} <span className="text-sm font-normal text-slate-400">/ {totalCap}</span>
                   </div>
                   <div className="mt-1 text-xs font-medium text-violet-600 tabular-nums">
-                    ₹{reconciliation.summary.receivedRevenue} collected
+                    {formatInr(reconciliation.summary.receivedRevenue)} collected
                   </div>
                 </div>
                 <ProgressRing percent={soldPct} color="#7C3AED" />
@@ -664,7 +665,7 @@ export function DashboardPage() {
                     {reconciliation.summary.matched}
                   </div>
                   <div className="mt-1 text-xs font-medium text-amber-600 tabular-nums">
-                    {reconciliation.flaggedRows.length} flagged · {reconciliation.summary.refundRequests ?? 0} req
+                    {reconciliation.flaggedRows.length} flagged · {reconciliation.summary.refundRequests ?? 0} pending
                   </div>
                 </div>
                 <ProgressRing percent={matchPct} color="#F59E0B" />
@@ -1402,23 +1403,40 @@ export function DashboardPage() {
                 </Link>
               </div>
 
-              {events.map((ev, idx) => {
-                const isViolet = idx % 2 === 0;
+              {events.map((ev) => {
                 const isLive = ev.status === 'live';
+                const isSelected = selectedEventId === ev.id;
                 return (
                   <div
                     key={ev.id}
                     onClick={() => setSelectedEventId(ev.id)}
-                    className={`cursor-pointer rounded-2xl p-3.5 text-white shadow-sm transition ${
-                      isViolet
-                        ? 'bg-gradient-to-r from-violet-600 to-indigo-600'
-                        : 'bg-gradient-to-r from-orange-400 to-rose-400'
-                    } ${selectedEventId === ev.id ? 'ring-2 ring-offset-2 ring-violet-500' : 'opacity-90 hover:opacity-100'}`}
+                    className={`cursor-pointer rounded-2xl border p-3.5 transition ${
+                      isLive
+                        ? 'border-violet-500/40 bg-gradient-to-r from-violet-600 to-indigo-600 text-white'
+                        : 'border-slate-300 bg-slate-100 text-slate-800'
+                    } ${isSelected ? 'ring-2 ring-offset-2 ring-cyan-400' : 'opacity-90 hover:opacity-100'}`}
                   >
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="min-w-0">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0 space-y-0.5">
+                        <div className="flex items-center gap-1.5">
+                          <span
+                            className={`inline-flex items-center rounded-full px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide ${
+                              isLive ? 'bg-emerald-400/25 text-emerald-100' : 'bg-amber-200 text-amber-900'
+                            }`}
+                          >
+                            {isLive ? 'Live' : 'Paused'}
+                          </span>
+                          <span className={`text-[11px] truncate ${isLive ? 'text-white/80' : 'text-slate-500'}`}>
+                            {new Date(ev.eventDate).toLocaleDateString('en-IN', {
+                              day: 'numeric',
+                              month: 'short',
+                            })}
+                          </span>
+                        </div>
                         <div className="font-bold text-sm truncate">{ev.title}</div>
-                        <div className="text-[11px] text-white/80 truncate">{ev.venue}</div>
+                        <div className={`text-[11px] truncate ${isLive ? 'text-white/80' : 'text-slate-500'}`}>
+                          {ev.venue}
+                        </div>
                       </div>
                       <button
                         type="button"
