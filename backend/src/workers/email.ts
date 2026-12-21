@@ -2,7 +2,13 @@ import { Worker, Job } from 'bullmq';
 import nodemailer, { type Transporter } from 'nodemailer';
 import QRCode from 'qrcode';
 import { redis } from '../config/redis';
-import { BroadcastEmailJob, EMAIL_QUEUE, TicketEmailJob, WaitlistEmailJob } from '../config/queue';
+import {
+  BroadcastEmailJob,
+  EMAIL_QUEUE,
+  PasswordResetEmailJob,
+  TicketEmailJob,
+  WaitlistEmailJob,
+} from '../config/queue';
 import { logger } from '../config/logger';
 
 let cachedTransporter: Transporter | null = null;
@@ -184,9 +190,27 @@ async function getTransporter(): Promise<Transporter | null> {
 }
 
 export function startEmailWorker() {
-  const worker = new Worker<TicketEmailJob | BroadcastEmailJob | WaitlistEmailJob>(
+  const worker = new Worker<TicketEmailJob | BroadcastEmailJob | WaitlistEmailJob | PasswordResetEmailJob>(
     EMAIL_QUEUE,
-    async (job: Job<TicketEmailJob | BroadcastEmailJob | WaitlistEmailJob>) => {
+    async (job: Job<TicketEmailJob | BroadcastEmailJob | WaitlistEmailJob | PasswordResetEmailJob>) => {
+      if (job.name === 'send-password-reset') {
+        const { to, name, resetUrl } = job.data as PasswordResetEmailJob;
+        return deliverMail({
+          to,
+          subject: 'Reset your Tixlo password',
+          text: `Hi ${name},\n\nClick the link below to reset your Tixlo password (valid for 1 hour):\n${resetUrl}\n\nIf you didn't request this, you can safely ignore this email.`,
+          html: `
+            <div style="font-family:sans-serif;max-width:520px;margin:0 auto;padding:20px;border:1px solid #e2e8f0;border-radius:12px;">
+              <h2 style="margin-top:0;color:#4f46e5;">Reset your Tixlo password</h2>
+              <p>Hi <strong>${name}</strong>,</p>
+              <p>We received a request to reset the password for your organiser account. This link is valid for <strong>1 hour</strong>.</p>
+              <p style="margin:20px 0;"><a href="${resetUrl}" style="display:inline-block;background:#7c3aed;color:#fff;padding:11px 20px;border-radius:8px;text-decoration:none;font-weight:600;">Reset Password</a></p>
+              <p style="font-size:12px;color:#64748b;">If you didn't request this, you can safely ignore this email.</p>
+            </div>
+          `,
+        });
+      }
+
       if (job.name === 'send-waitlist') {
         const { to, buyerName, eventTitle, tierName, eventSlug } = job.data as WaitlistEmailJob;
         if (!to.includes('@')) {

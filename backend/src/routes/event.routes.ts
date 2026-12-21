@@ -24,7 +24,15 @@ const createEventSchema = z.object({
   title: z.string().trim().min(2, 'Event title must be at least 2 characters').max(150),
   venue: z.string().trim().min(2, 'Venue must be at least 2 characters').max(200),
   description: z.string().trim().max(2000).optional(),
-  bannerUrl: z.string().trim().url('Enter a valid image URL').max(500).optional().or(z.literal('')),
+  bannerUrl: z
+    .string()
+    .trim()
+    .max(95_000, 'Poster image is too large — use a smaller image or URL')
+    .refine(
+      (v) => v === '' || /^https?:\/\//i.test(v) || /^data:image\/(png|jpeg|webp);base64,/i.test(v),
+      'Enter a valid image URL or upload PNG/JPG/WebP',
+    )
+    .optional(),
   eventDate: z.coerce.date({ invalid_type_error: 'Please choose a valid event date and time' }),
   customQuestions: z
     .array(

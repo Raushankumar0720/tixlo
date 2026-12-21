@@ -1,9 +1,12 @@
 import { Router, Request, Response, NextFunction } from 'express';
+import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { z } from 'zod';
 import { prisma } from '../lib/prisma';
 import { env } from '../config/env';
+import { redis } from '../config/redis';
+import { enqueuePasswordResetEmail } from '../config/queue';
 import { validate } from '../middleware/validate';
 import { authenticate, requireRole } from '../middleware/auth';
 import { authLimiter } from '../middleware/rateLimiter';
@@ -23,6 +26,15 @@ const registerSchema = z.object({
 const loginSchema = z.object({
   email: z.string().trim().toLowerCase().email(),
   password: z.string().min(1),
+});
+
+const forgotPasswordSchema = z.object({
+  email: z.string().trim().toLowerCase().email(),
+});
+
+const resetPasswordSchema = z.object({
+  token: z.string().min(16),
+  password: z.string().min(6).max(100),
 });
 
 const createVolunteerSchema = z.object({
@@ -113,6 +125,80 @@ router.post('/login', authLimiter, validate(loginSchema), async (req: Request, r
     next(err);
   }
 });
+
+// Self-serve password reset using hashed 1-hour Redis tokens (zero DB migration required)
+router.post(
+  '/forgot-password',
+  authLimiter,
+  validate(forgotPasswordSchema),
+  async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const { email } = req.body as z.infer<typeof forgotPasswordSchema>;
+      const user = await prisma.user.findUnique({ where: { email } });
+
+      if (user) {
+        const rawToken = crypto.randomBytes(32).toString('hex');
+        const tokenHash = crypto.createHash('sha256').update(rawToken).digest('hex');
+        await redis.set(`pwdreset:${tokenHash}`, user.id, 'EX', 3600);
+
+        const primaryOrigin = env.FRONTEND_URL.split(',').map((o) => o.trim()).filter(Boolean)[0] || 'http://localhost:5173';
+        const resetUrl = `${primaryOrigin}/auth?reset=${encodeURIComponent(rawToken)}`;
+
+        await enqueuePasswordResetEmail({
+          to: user.email,
+          name: user.name,
+          resetUrl,
+        });
+      }
+
+      // Always return the same neutral response to prevent account enumeration
+      res.json({
+        message: 'If an account exists with that email, a password reset link has been sent (valid for 1 hour).',
+      });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+router.post(
+  '/reset-password',
+  authLimiter,
+  validate(resetPasswordSchema),
+  async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const { token, password } = req.body as z.infer<typeof resetPasswordSchema>;
+      const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
+      const key = `pwdreset:${tokenHash}`;
+      const userId = await redis.get(key);
+
+      if (!userId) {
+        throw new AppError(400, 'Reset link is invalid or has expired. Please request a new one.');
+      }
+
+      const passwordHash = await bcrypt.hash(password, 10);
+      const user = await prisma.user.update({
+        where: { id: userId },
+        data: { passwordHash },
+        select: { id: true, email: true, orgId: true },
+      });
+
+      await Promise.allSettled([redis.del(key), redis.del(`auth:user:${userId}`)]);
+      await logAudit({
+        orgId: user.orgId,
+        actor: user.id,
+        action: 'auth.password_reset',
+        entity: 'User',
+        entityId: user.id,
+        metadata: { email: user.email },
+      });
+
+      res.json({ message: 'Password updated successfully. You can now sign in.' });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
 
 router.get('/me', authenticate, async (req: Request, res: Response, next: NextFunction) => {
   try {

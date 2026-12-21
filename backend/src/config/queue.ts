@@ -64,6 +64,12 @@ export interface WaitlistEmailJob {
   eventSlug: string;
 }
 
+export interface PasswordResetEmailJob {
+  to: string;
+  name: string;
+  resetUrl: string;
+}
+
 export async function enqueueTicketEmail(payload: TicketEmailJob) {
   await emailQueue.add('send-ticket', payload, {
     attempts: 3,
@@ -84,6 +90,15 @@ export async function enqueueBroadcastEmail(payload: BroadcastEmailJob) {
 
 export async function enqueueWaitlistEmail(payload: WaitlistEmailJob) {
   await emailQueue.add('send-waitlist', payload, {
+    attempts: 3,
+    backoff: { type: 'exponential', delay: 2000 },
+    removeOnComplete: true,
+    removeOnFail: 100,
+  });
+}
+
+export async function enqueuePasswordResetEmail(payload: PasswordResetEmailJob) {
+  await emailQueue.add('send-password-reset', payload, {
     attempts: 3,
     backoff: { type: 'exponential', delay: 2000 },
     removeOnComplete: true,

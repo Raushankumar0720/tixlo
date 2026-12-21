@@ -1,10 +1,11 @@
-import { FormEvent, useState } from 'react';
+import { ChangeEvent, FormEvent, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Calendar, Clock, Plus, Trash2 } from 'lucide-react';
+import { Calendar, Clock, Copy, Eye, EyeOff, ImagePlus, Plus, Trash2, X } from 'lucide-react';
 import { motion } from 'motion/react';
 import { toast } from 'sonner';
 import { ApiError, api } from '../services/api';
 import { FieldErrors, validateEvent } from '../utils/validation';
+import { formatInr } from '../utils/format';
 
 interface TierDraft {
   name: string;
@@ -22,22 +23,60 @@ const MONTHS = [
 export function EventCreatePage() {
   const navigate = useNavigate();
   const today = new Date();
+  const defaultEvent = new Date(today.getTime() + 7 * 24 * 60 * 60 * 1000);
   const [title, setTitle] = useState('');
   const [venue, setVenue] = useState('');
   const [description, setDescription] = useState('');
   const [bannerUrl, setBannerUrl] = useState('');
   const [customQuestions, setCustomQuestions] = useState<Array<{ label: string; required: boolean }>>([]);
-  const [day, setDay] = useState(String(today.getDate()).padStart(2, '0'));
-  const [month, setMonth] = useState(String(today.getMonth() + 1).padStart(2, '0'));
-  const [year, setYear] = useState(String(today.getFullYear()));
+  const [day, setDay] = useState(String(defaultEvent.getDate()).padStart(2, '0'));
+  const [month, setMonth] = useState(String(defaultEvent.getMonth() + 1).padStart(2, '0'));
+  const [year, setYear] = useState(String(defaultEvent.getFullYear()));
   const [hour12, setHour12] = useState('06');
   const [minute, setMinute] = useState('00');
   const [meridiem, setMeridiem] = useState<'AM' | 'PM'>('PM');
   const [tiers, setTiers] = useState<TierDraft[]>([
     { name: 'Day 1 Pass', price: '199', quantityCap: '200', maxPerUser: '10' },
   ]);
+  const [revealedCodes, setRevealedCodes] = useState<Record<number, boolean>>({});
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [saving, setSaving] = useState(false);
+
+  const handleBannerUpload = (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
+      toast.error('Please upload a PNG, JPG, or WebP image');
+      return;
+    }
+    if (file.size > 4 * 1024 * 1024) {
+      toast.error('Poster image must be under 4 MB');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const maxWidth = 960;
+        const scale = img.width > maxWidth ? maxWidth / img.width : 1;
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        const compressed = canvas.toDataURL('image/jpeg', 0.72);
+        if (compressed.length > 92_000) {
+          toast.error('Compressed poster is still too large — try a simpler image or paste an image URL');
+          return;
+        }
+        setBannerUrl(compressed);
+        toast.success('Poster compressed & ready for preview');
+      };
+      if (typeof reader.result === 'string') img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  };
 
   const addTier = () => setTiers([...tiers, { name: '', price: '0', quantityCap: '100', maxPerUser: '10' }]);
   const removeTier = (idx: number) => setTiers(tiers.filter((_, i) => i !== idx));
@@ -63,9 +102,12 @@ export function EventCreatePage() {
     return new Date(`${datePart}T${hh}:${mm}:00`).toISOString();
   };
 
-  const handleSubmit = async (e: FormEvent) => {
-    e.preventDefault();
+  const submitEvent = async (status: 'live' | 'draft') => {
     const localErrors = validateEvent({ title, venue, datePart, tiers });
+    const eventIso = buildEventIsoDate();
+    if (status === 'live' && new Date(eventIso).getTime() <= Date.now()) {
+      localErrors.eventDate = 'Event date & time must be in the future.';
+    }
     if (Object.keys(localErrors).length > 0) {
       setFieldErrors(localErrors);
       toast.error('Please fix the highlighted fields');
@@ -80,11 +122,11 @@ export function EventCreatePage() {
         venue,
         description: description.trim() || undefined,
         bannerUrl: bannerUrl.trim() || undefined,
-        eventDate: buildEventIsoDate(),
+        eventDate: eventIso,
         customQuestions: customQuestions
           .map((q) => ({ label: q.label.trim(), required: q.required }))
           .filter((q) => q.label.length > 0),
-        status: 'live',
+        status,
         ticketTypes: tiers.map((t) => ({
           name: t.name,
           price: Number(t.price || 0),
@@ -93,8 +135,13 @@ export function EventCreatePage() {
           unlockCode: t.unlockCode?.trim() ? t.unlockCode.trim().toUpperCase() : undefined,
         })),
       });
-      toast.success('Event published! Share link is ready.');
-      navigate(`/e/${event.slug}`);
+      if (status === 'draft') {
+        toast.success('Event saved as draft.');
+        navigate('/dashboard');
+      } else {
+        toast.success('Event published! Share link is ready.');
+        navigate(`/e/${event.slug}`);
+      }
     } catch (err: any) {
       if (err instanceof ApiError && err.fieldErrors) {
         setFieldErrors(err.fieldErrors);
@@ -104,6 +151,15 @@ export function EventCreatePage() {
       setSaving(false);
     }
   };
+
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    await submitEvent('live');
+  };
+
+  const hasPaidTier = tiers.some((t) => Number(t.price || 0) > 0);
+  const samplePaidPrice = Math.max(0, ...tiers.map((t) => Number(t.price || 0)));
+  const sampleGatewayFee = Math.round(samplePaidPrice * 0.02 * 1.18 * 100) / 100;
 
   const days = Array.from({ length: daysInMonth }, (_, i) => String(i + 1).padStart(2, '0'));
   const years = Array.from({ length: 5 }, (_, i) => String(today.getFullYear() + i));
@@ -141,17 +197,39 @@ export function EventCreatePage() {
                 maxLength={2000}
               />
             </label>
-            <label>
-              Banner / Poster Image URL (Optional)
-              <input
-                className="mt-1"
-                type="url"
-                value={bannerUrl}
-                onChange={(e) => setBannerUrl(e.target.value)}
-                placeholder="https://images.unsplash.com/..."
-              />
+            <div className="space-y-2">
+              <label>
+                Poster Image (Upload or URL — Optional)
+                <input
+                  className="mt-1"
+                  type="url"
+                  value={bannerUrl.startsWith('data:') ? '' : bannerUrl}
+                  onChange={(e) => setBannerUrl(e.target.value)}
+                  placeholder="https://images.unsplash.com/..."
+                />
+              </label>
+              <div className="flex flex-wrap items-center gap-2">
+                <label className="!inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100">
+                  <ImagePlus size={14} /> Upload Image
+                  <input type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={handleBannerUpload} />
+                </label>
+                <span className="text-[11px] text-slate-500">PNG/JPG/WebP, max 2 MB (16:9 recommended)</span>
+              </div>
+              {bannerUrl && (
+                <div className="relative overflow-hidden rounded-xl border border-slate-200">
+                  <img src={bannerUrl} alt="Poster preview" className="h-28 w-full object-cover" />
+                  <button
+                    type="button"
+                    aria-label="Remove poster image"
+                    onClick={() => setBannerUrl('')}
+                    className="absolute right-2 top-2 rounded-full bg-slate-900/75 p-1 text-white hover:bg-slate-900"
+                  >
+                    <X size={13} />
+                  </button>
+                </div>
+              )}
               {fieldErrors.bannerUrl && <p className="mt-1 text-xs text-rose-600">{fieldErrors.bannerUrl}</p>}
-            </label>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -348,15 +426,42 @@ export function EventCreatePage() {
                   </div>
                 </div>
                 <div className="mt-2.5">
-                  <label>
+                  <label htmlFor={`tier-unlock-${idx}`}>
                     Secret Unlock Code (Optional — hides tier until entered)
+                  </label>
+                  <div className="mt-1 flex items-center gap-1.5">
                     <input
-                      className="mt-1 font-mono text-xs uppercase"
+                      id={`tier-unlock-${idx}`}
+                      type={revealedCodes[idx] ? 'text' : 'password'}
+                      className="flex-1 font-mono text-xs uppercase"
                       value={tier.unlockCode || ''}
                       onChange={(e) => updateTier(idx, 'unlockCode' as keyof TierDraft, e.target.value.toUpperCase())}
                       placeholder="e.g. VIP2026 (leave blank for public tier)"
                     />
-                  </label>
+                    {tier.unlockCode && (
+                      <>
+                        <button
+                          type="button"
+                          aria-label={revealedCodes[idx] ? 'Hide unlock code' : 'Reveal unlock code'}
+                          onClick={() => setRevealedCodes((prev) => ({ ...prev, [idx]: !prev[idx] }))}
+                          className="inline-flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                        >
+                          {revealedCodes[idx] ? <EyeOff size={15} /> : <Eye size={15} />}
+                        </button>
+                        <button
+                          type="button"
+                          aria-label="Copy unlock code"
+                          onClick={async () => {
+                            await navigator.clipboard.writeText(tier.unlockCode || '');
+                            toast.success('Unlock code copied!');
+                          }}
+                          className="inline-flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                        >
+                          <Copy size={15} />
+                        </button>
+                      </>
+                    )}
+                  </div>
                 </div>
               </div>
             ))}
@@ -424,13 +529,34 @@ export function EventCreatePage() {
             ))}
           </div>
 
-          <button
-            className="w-full rounded-xl bg-violet-600 py-3 text-sm font-semibold text-white shadow-sm shadow-violet-600/20 transition hover:bg-violet-500 disabled:opacity-50"
-            type="submit"
-            disabled={saving}
-          >
-            {saving ? 'Publishing...' : 'Publish Event & Get Share Link'}
-          </button>
+          {hasPaidTier && (
+            <div className="rounded-xl border border-violet-200 bg-violet-50 p-3.5 text-xs text-slate-700 space-y-1">
+              <div className="font-semibold text-violet-800">Paid event fee preview</div>
+              <p>
+                On a {formatInr(samplePaidPrice)} ticket: Razorpay fee is ~{formatInr(sampleGatewayFee)} (2.36%
+                effective including GST). Tixlo charges <strong>₹0</strong> platform fee. Ensure your payout account is
+                verified (college activity fund, society, or vendor account) before going live with paid sales.
+              </p>
+            </div>
+          )}
+
+          <div className="flex flex-col sm:flex-row gap-2.5 pt-1">
+            <button
+              type="button"
+              disabled={saving}
+              onClick={() => submitEvent('draft')}
+              className="sm:w-44 min-h-[46px] rounded-xl border border-slate-200 bg-slate-50 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-100 disabled:opacity-50"
+            >
+              Save as Draft
+            </button>
+            <button
+              className="flex-1 min-h-[46px] rounded-xl bg-violet-600 py-3 text-sm font-semibold text-white shadow-sm shadow-violet-600/20 transition hover:bg-violet-500 disabled:opacity-50"
+              type="submit"
+              disabled={saving}
+            >
+              {saving ? 'Publishing...' : 'Publish Event & Get Share Link'}
+            </button>
+          </div>
         </form>
       </div>
     </motion.div>

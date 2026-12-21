@@ -1,5 +1,5 @@
 import { FormEvent, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { CheckCircle2, ChevronDown, Eye, EyeOff, KeyRound } from 'lucide-react';
 import { motion } from 'motion/react';
 import { toast } from 'sonner';
@@ -35,18 +35,69 @@ const ACCOUNT_GUIDES = {
 
 export function AuthPage() {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const resetToken = searchParams.get('reset') || '';
   const currentUser = getStoredUser();
   const [mode, setMode] = useState<'login' | 'register'>('login');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmNewPassword, setConfirmNewPassword] = useState('');
   const [organizationName, setOrganizationName] = useState('');
   const [accountType, setAccountType] = useState<'activity_fund' | 'society' | 'vendor_route'>('activity_fund');
   const [showPassword, setShowPassword] = useState(false);
   const [showForgotHelp, setShowForgotHelp] = useState(false);
+  const [forgotEmail, setForgotEmail] = useState('');
+  const [forgotSending, setForgotSending] = useState(false);
+  const [forgotMessage, setForgotMessage] = useState('');
   const [showPayoutGuide, setShowPayoutGuide] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [loading, setLoading] = useState(false);
+
+  const handleForgotSubmit = async () => {
+    const targetEmail = (forgotEmail || email).trim();
+    if (!targetEmail || !targetEmail.includes('@')) {
+      toast.error('Enter a valid email address first');
+      return;
+    }
+    setForgotSending(true);
+    setForgotMessage('');
+    try {
+      const res = await api.forgotPassword(targetEmail);
+      setForgotMessage(res.message);
+      toast.success('Check your inbox for the reset link');
+    } catch (err: any) {
+      toast.error(err.message || 'Could not send reset link');
+    } finally {
+      setForgotSending(false);
+    }
+  };
+
+  const handleResetSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (newPassword.length < 6) {
+      toast.error('Password must be at least 6 characters');
+      return;
+    }
+    if (newPassword !== confirmNewPassword) {
+      toast.error('Passwords do not match');
+      return;
+    }
+    setLoading(true);
+    try {
+      const res = await api.resetPassword({ token: resetToken, password: newPassword });
+      toast.success(res.message);
+      setNewPassword('');
+      setConfirmNewPassword('');
+      setSearchParams({});
+      setMode('login');
+    } catch (err: any) {
+      toast.error(err.message || 'Could not reset password');
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -104,6 +155,54 @@ export function AuthPage() {
         </div>
       )}
       <div className="mx-auto max-w-md space-y-4">
+        {resetToken ? (
+          <div className="rounded-2xl border border-slate-200/80 bg-white p-6 sm:p-7 shadow-sm space-y-4">
+            <div>
+              <h1 className="text-xl font-extrabold tracking-tight text-slate-900">Set New Password</h1>
+              <p className="mt-1 text-xs text-slate-500">Choose a new password (at least 6 characters) for your organiser account.</p>
+            </div>
+            <form onSubmit={handleResetSubmit} className="space-y-4">
+              <label>
+                New Password <span className="text-rose-500">*</span>
+                <input
+                  className="mt-1"
+                  type={showPassword ? 'text' : 'password'}
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  required
+                  minLength={6}
+                  placeholder="Enter new password"
+                />
+              </label>
+              <label>
+                Confirm New Password <span className="text-rose-500">*</span>
+                <input
+                  className="mt-1"
+                  type={showPassword ? 'text' : 'password'}
+                  value={confirmNewPassword}
+                  onChange={(e) => setConfirmNewPassword(e.target.value)}
+                  required
+                  minLength={6}
+                  placeholder="Re-enter new password"
+                />
+              </label>
+              <button
+                type="submit"
+                disabled={loading}
+                className="w-full min-h-[44px] rounded-xl bg-violet-600 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-violet-500 disabled:opacity-50"
+              >
+                {loading ? 'Updating...' : 'Update Password'}
+              </button>
+              <button
+                type="button"
+                onClick={() => setSearchParams({})}
+                className="w-full text-xs font-medium text-slate-500 hover:text-slate-700"
+              >
+                Back to login
+              </button>
+            </form>
+          </div>
+        ) : (
         <div className="rounded-2xl border border-slate-200/80 bg-white p-6 sm:p-7 shadow-sm">
           <div className="mb-5">
             <h1 className="text-xl font-extrabold tracking-tight text-slate-900">
@@ -215,20 +314,30 @@ export function AuthPage() {
             </div>
 
             {showForgotHelp && mode === 'login' && (
-              <div className="rounded-xl border border-violet-200 bg-violet-50 p-3 text-xs text-slate-700 space-y-1.5">
+              <div className="rounded-xl border border-violet-200 bg-violet-50 p-3.5 text-xs text-slate-700 space-y-2.5">
                 <div className="flex items-center gap-1.5 font-semibold text-violet-800">
-                  <KeyRound size={13} /> Need a password reset?
+                  <KeyRound size={13} /> Reset your password
                 </div>
-                <p>
-                  Self-serve reset links are rolling out shortly. For immediate access, email{' '}
-                  <a
-                    href={`mailto:team.coreops@gmail.com?subject=${encodeURIComponent('Tixlo Password Reset Request')}&body=${encodeURIComponent(`Hi Tixlo team,\n\nPlease help reset the password for my organiser account: ${email || '(your email)'}\n`)}`}
-                    className="font-semibold text-violet-700 underline"
+                <div className="flex gap-2">
+                  <input
+                    type="email"
+                    value={forgotEmail || email}
+                    onChange={(e) => setForgotEmail(e.target.value)}
+                    placeholder="Enter your account email"
+                    className="flex-1 text-xs"
+                  />
+                  <button
+                    type="button"
+                    disabled={forgotSending}
+                    onClick={handleForgotSubmit}
+                    className="shrink-0 rounded-xl bg-violet-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-violet-500 disabled:opacity-50"
                   >
-                    team.coreops@gmail.com
-                  </a>{' '}
-                  from your registered address.
-                </p>
+                    {forgotSending ? 'Sending...' : 'Send Link'}
+                  </button>
+                </div>
+                {forgotMessage && (
+                  <p className="font-medium text-emerald-700">{forgotMessage}</p>
+                )}
               </div>
             )}
 
@@ -255,6 +364,7 @@ export function AuthPage() {
             )}
           </form>
         </div>
+        )}
 
         {/* Compact Collapsible Payout Guide (deferred friction — doesn't dominate login) */}
         <div className="rounded-2xl border border-slate-200/80 bg-white shadow-sm overflow-hidden">

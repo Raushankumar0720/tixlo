@@ -75,6 +75,12 @@ export const api = {
   login: (body: { email: string; password: string }) =>
     request<{ token: string; user: any; organization: any }>('/auth/login', { method: 'POST', body: JSON.stringify(body) }),
 
+  forgotPassword: (email: string) =>
+    request<{ message: string }>('/auth/forgot-password', { method: 'POST', body: JSON.stringify({ email }) }),
+
+  resetPassword: (body: { token: string; password: string }) =>
+    request<{ message: string }>('/auth/reset-password', { method: 'POST', body: JSON.stringify(body) }),
+
   createVolunteer: (body: { name: string; email: string; password: string }) =>
     request<{ volunteer: any }>('/auth/volunteers', { method: 'POST', body: JSON.stringify(body) }),
 
