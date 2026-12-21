@@ -19,38 +19,34 @@ import { api, getStoredUser } from '../services/api';
 const CAPABILITY_CARDS = [
   {
     id: 'locks',
-    title: 'Zero-Oversell Locks',
-    caption: 'PostgreSQL FOR UPDATE locks + 10-min seat holds stop double bookings.',
-    accent: 'from-violet-500 via-indigo-400 to-cyan-300',
-    glow: 'radial-gradient(circle at 85% 90%, rgba(124, 58, 237, 0.42), transparent 58%), radial-gradient(circle at 12% 14%, rgba(67, 56, 202, 0.30), transparent 52%)',
-    arcStroke: 'rgba(139, 92, 246, 0.42)',
+    title: 'Zero Double Bookings',
+    caption: 'Seats lock for 10 minutes at checkout so you never oversell a drop.',
+    glow: 'radial-gradient(circle at 90% 10%, rgba(124, 58, 237, 0.24), transparent 58%)',
+    iconTone: 'text-violet-300 bg-violet-500/15 ring-violet-400/25',
     icon: ShieldCheck,
   },
   {
     id: 'payments',
-    title: 'UPI & Webhooks',
-    caption: 'Idempotent Razorpay verification with instant signed QR delivery.',
-    accent: 'from-fuchsia-400 via-violet-400 to-indigo-300',
-    glow: 'radial-gradient(circle at 85% 88%, rgba(217, 70, 239, 0.34), transparent 58%), radial-gradient(circle at 12% 14%, rgba(124, 58, 237, 0.28), transparent 52%)',
-    arcStroke: 'rgba(217, 70, 239, 0.40)',
+    title: 'Instant UPI Tickets',
+    caption: 'Payments verify automatically via Razorpay and email a QR pass in seconds.',
+    glow: 'radial-gradient(circle at 90% 10%, rgba(6, 182, 212, 0.20), transparent 58%)',
+    iconTone: 'text-cyan-300 bg-cyan-500/15 ring-cyan-400/25',
     icon: CreditCard,
   },
   {
     id: 'offline',
-    title: 'Offline QR Gate',
-    caption: 'IndexedDB-cached manifest works in Airplane Mode with duplicate alerts.',
-    accent: 'from-cyan-300 via-sky-400 to-indigo-400',
-    glow: 'radial-gradient(circle at 85% 88%, rgba(6, 182, 212, 0.38), transparent 58%), radial-gradient(circle at 12% 14%, rgba(67, 56, 202, 0.28), transparent 52%)',
-    arcStroke: 'rgba(34, 211, 238, 0.40)',
+    title: 'Works Without Signal',
+    caption: 'Cache the guest list once and scan passes in Airplane Mode at the gate.',
+    glow: 'radial-gradient(circle at 90% 10%, rgba(124, 58, 237, 0.22), transparent 58%)',
+    iconTone: 'text-violet-300 bg-violet-500/15 ring-violet-400/25',
     icon: WifiOff,
   },
   {
     id: 'audit',
-    title: 'Live Ops & Audit',
-    caption: 'Real-time SSE sales stats, volunteer counts, and 1-click Excel export.',
-    accent: 'from-emerald-300 via-cyan-300 to-violet-400',
-    glow: 'radial-gradient(circle at 85% 88%, rgba(16, 185, 129, 0.32), transparent 58%), radial-gradient(circle at 12% 14%, rgba(6, 182, 212, 0.24), transparent 52%)',
-    arcStroke: 'rgba(52, 211, 153, 0.38)',
+    title: '1-Click Excel Reports',
+    caption: 'Track live ticket sales, gate check-ins, and download clean audit sheets.',
+    glow: 'radial-gradient(circle at 90% 10%, rgba(6, 182, 212, 0.20), transparent 58%)',
+    iconTone: 'text-cyan-300 bg-cyan-500/15 ring-cyan-400/25',
     icon: FileSpreadsheet,
   },
 ];
@@ -58,23 +54,23 @@ const CAPABILITY_CARDS = [
 const FAQS = [
   {
     q: 'What if venue Wi-Fi drops at the gate?',
-    a: 'Volunteers cache the ticket list in IndexedDB once before doors open. QR scanning keeps working completely offline and syncs automatically later.',
+    a: 'Volunteers download the guest list onto their phone before doors open so scanning works even without signal. Once devices reconnect, scans sync automatically to the dashboard.',
   },
   {
-    q: 'Can someone reuse a screenshot of a QR code?',
-    a: 'No. Every pass uses an HMAC-SHA256 signed token. The first scan admits the guest; every repeat scan flashes a red DUPLICATE alert.',
+    q: 'What happens if the same QR screenshot is used twice?',
+    a: 'Every pass is uniquely signed. On the same device, any repeat scan immediately flashes a red DUPLICATE alert. If two offline devices scan the same ticket before syncing, the second entry is flagged as a conflict as soon as both devices reconnect.',
   },
   {
     q: 'Does it cost anything to set up?',
-    a: '₹0 setup and ₹0 for free events. Paid tickets only carry standard Razorpay gateway fees (typically ~2% + GST).',
+    a: '₹0 setup fee, ₹0 monthly fee, and ₹0 on free events. Paid tickets carry only Razorpay’s standard 2.36% effective gateway fee (2% + 18% GST included).',
   },
   {
-    q: 'What happens if two buyers click checkout on the last ticket?',
-    a: 'PostgreSQL row-level locks reserve inventory atomically and hold the ticket for 10 minutes while payment completes—preventing overselling.',
+    q: 'What happens if two buyers check out on the last ticket?',
+    a: 'Each pending checkout locks the seat and holds it for 10 minutes while payment completes, preventing double bookings during normal ticket drops.',
   },
   {
     q: 'How do attendees receive their QR tickets?',
-    a: 'Passes appear immediately after payment with 1-click Save PNG and Save PDF buttons, arrive via email with an inline QR image, and can be recovered anytime on /lookup.',
+    a: 'Passes appear immediately after payment with 1-click Save PNG and Save PDF buttons, arrive via email with an embedded QR image, and can be recovered anytime from Find Ticket.',
   },
   {
     q: 'Do buyers need to create an account or password?',
@@ -82,11 +78,11 @@ const FAQS = [
   },
   {
     q: 'Can tickets be transferred or refunded?',
-    a: 'Yes. On /lookup, attendees can transfer a pass to a friend (which invalidates the old QR immediately) or submit a refund request for organizer approval.',
+    a: 'Yes. From Find Ticket, attendees can transfer a pass to a friend (immediately invalidating the old QR) or submit a refund request for organizer approval.',
   },
   {
-    q: 'How do organizer payouts & RBI KYC compliance work?',
-    a: 'Ticket collections route through verified College Activity Funds, Registered Societies, or Official Vendor Accounts—never personal savings or UPI accounts.',
+    q: 'How do organizer payouts work?',
+    a: 'Tixlo settles paid ticket collections to verified college activity funds, registered societies, or official vendor accounts rather than personal savings or UPI accounts.',
   },
 ];
 
@@ -145,30 +141,69 @@ function BlueprintDecor({ variant = 'hero' }: { variant?: 'hero' | 'cta' }) {
   );
 }
 
-function HeroBrandMark() {
+function EventBanner({
+  bannerUrl,
+  title,
+  eventDate,
+  lowestPrice,
+  soldOut,
+}: {
+  bannerUrl: string | null;
+  title: string;
+  eventDate: string;
+  lowestPrice: number;
+  soldOut: boolean;
+}) {
+  const [failed, setFailed] = useState(false);
+  const dateObj = new Date(eventDate);
+  const month = dateObj.toLocaleDateString('en-IN', { month: 'short' }).toUpperCase();
+  const day = dateObj.getDate();
+
   return (
-    <svg width="26" height="26" viewBox="0 0 64 64" fill="none" aria-hidden="true" className="shrink-0">
-      <defs>
-        <linearGradient id="heroStubA" x1="10" y1="54" x2="54" y2="10" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#4338CA" />
-          <stop offset="55%" stopColor="#7C3AED" />
-          <stop offset="100%" stopColor="#D946EF" />
-        </linearGradient>
-        <linearGradient id="heroStubB" x1="10" y1="10" x2="54" y2="54" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#4338CA" />
-          <stop offset="50%" stopColor="#06B6D4" />
-          <stop offset="100%" stopColor="#7C3AED" />
-        </linearGradient>
-      </defs>
-      <path d="M11 45 L45 11 L53 19 L19 53 Z" fill="url(#heroStubA)" opacity="0.92" />
-      <path d="M19 11 L53 45 L45 53 L11 19 Z" fill="url(#heroStubB)" opacity="0.90" />
-      <circle cx="14.5" cy="14.5" r="3.2" fill="#0B0D23" />
-      <circle cx="49.5" cy="14.5" r="3.2" fill="#0B0D23" />
-      <circle cx="14.5" cy="49.5" r="3.2" fill="#0B0D23" />
-      <circle cx="49.5" cy="49.5" r="3.2" fill="#0B0D23" />
-      <path d="M32 23 L41 32 L32 41 L23 32 Z" fill="#06B6D4" opacity="0.55" />
-      <path d="M32 26 L38 32 L32 38 L26 32 Z" fill="#FFFFFF" />
-    </svg>
+    <div className="relative h-40 w-full overflow-hidden bg-gradient-to-br from-[#0B0D23] via-[#1E1B4B] to-[#0F172A]">
+      {bannerUrl && !failed ? (
+        <img
+          src={bannerUrl}
+          alt={title}
+          loading="lazy"
+          onError={() => setFailed(true)}
+          className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
+        />
+      ) : (
+        <div className="flex h-full w-full items-center justify-center bg-[radial-gradient(circle_at_80%_20%,rgba(6,182,212,0.28),transparent_55%),radial-gradient(circle_at_20%_80%,rgba(124,58,237,0.38),transparent_55%)]">
+          <QrCode size={36} className="text-white/30" />
+        </div>
+      )}
+
+      {/* Subtle top/bottom vignette for badge legibility over any image */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-black/25"
+      />
+
+      {/* Date stamp badge */}
+      <div className="absolute left-3 top-3 flex min-w-[44px] flex-col items-center rounded-xl bg-[#0B0D23]/85 px-2 py-1 text-center backdrop-blur-sm ring-1 ring-white/15">
+        <span className="font-mono text-[9px] font-bold tracking-wider text-cyan-300 leading-none">{month}</span>
+        <span className="text-sm font-extrabold text-white leading-tight mt-0.5 tabular-nums">{day}</span>
+      </div>
+
+      {/* Price / Sold out badge */}
+      <div className="absolute right-3 top-3">
+        {soldOut ? (
+          <span className="inline-flex items-center rounded-full bg-amber-500/90 px-2.5 py-1 text-[11px] font-bold text-[#0B0D23] shadow-sm backdrop-blur-sm">
+            Sold out
+          </span>
+        ) : lowestPrice === 0 ? (
+          <span className="inline-flex items-center rounded-full bg-emerald-500/90 px-2.5 py-1 text-[11px] font-bold text-[#052e16] shadow-sm backdrop-blur-sm">
+            Free
+          </span>
+        ) : (
+          <span className="inline-flex items-center rounded-full bg-[#0B0D23]/85 px-2.5 py-1 text-[11px] font-bold text-white shadow-sm ring-1 ring-white/15 backdrop-blur-sm tabular-nums">
+            From ₹{lowestPrice}
+          </span>
+        )}
+      </div>
+    </div>
   );
 }
 
@@ -216,7 +251,7 @@ export function LandingPage() {
     ? user.role === 'volunteer'
       ? 'Open Gate Scanner'
       : 'Go to Dashboard'
-    : 'Launch an event free';
+    : 'Organize an event';
 
   return (
     <motion.div
@@ -225,50 +260,51 @@ export function LandingPage() {
       transition={{ duration: 0.22 }}
       className="mx-auto max-w-6xl px-4 py-8 sm:py-10 space-y-12"
     >
-      {/* Blueprint Hero Banner (Rein-inspired dark #0B0D23 centerpiece) */}
-      <section className="tixlo-blueprint relative overflow-hidden rounded-3xl border border-white/10 p-7 sm:p-12 shadow-2xl shadow-indigo-950/20">
+      {/* Blueprint Hero Banner (consistent high-contrast centerpiece in all themes) */}
+      <section className="tixlo-blueprint tixlo-hero-surface relative overflow-hidden rounded-3xl p-6 sm:p-11 lg:p-12">
         <BlueprintDecor variant="hero" />
 
-        <div className="relative grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center">
+        <div className="relative grid grid-cols-1 gap-9 lg:grid-cols-12 lg:items-center lg:gap-10">
           {/* Left Copy */}
           <div className="lg:col-span-6 space-y-5">
             <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-3.5 py-1.5 backdrop-blur-sm">
-              <HeroBrandMark />
-              <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-200">
+              <span className="h-1.5 w-1.5 rounded-full bg-cyan-300 shrink-0" />
+              <span className="font-mono text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-slate-200 whitespace-nowrap">
                 College Fests · Workshops · Live Shows
               </span>
             </div>
 
-            <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-white leading-[1.06]">
+            <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-[1.08]">
               Sell out faster.{' '}
-              <span className="bg-gradient-to-r from-violet-300 via-cyan-300 to-fuchsia-300 bg-clip-text text-transparent">
-                Scan offline.
-              </span>
+              <span className="text-cyan-300">Scan offline.</span>
             </h1>
 
-            <p className="text-base text-slate-300 leading-relaxed max-w-md">
-              Launch your event page in 60 seconds with zero-oversell checkout, instant signed QR passes, and live gate
-              stats.
+            <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-md">
+              Launch your event page in 60 seconds with seat-locked checkout, instant QR passes, and live gate stats.
             </p>
 
-            <div className="flex flex-wrap items-center gap-3 pt-1">
+            <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 pt-1">
               <Link
                 to={primaryHref}
-                className="inline-flex items-center gap-2 rounded-xl bg-violet-600 px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-violet-600/35 transition hover:bg-violet-500"
+                className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-violet-600 px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-violet-600/30 transition hover:bg-violet-500"
               >
                 {primaryLabel} <ArrowRight size={16} />
               </Link>
-              {liveEvents[0] ? (
-                <Link
-                  to={`/e/${liveEvents[0].slug}`}
-                  className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/[0.07] px-5 py-3.5 text-sm font-semibold text-white backdrop-blur-sm transition hover:bg-white/[0.14]"
+              {liveEvents.length > 0 ? (
+                <a
+                  href="#events"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    document.getElementById('events')?.scrollIntoView({ behavior: 'smooth' });
+                  }}
+                  className="inline-flex w-full sm:w-auto items-center justify-center rounded-xl border border-white/20 bg-white/[0.07] px-5 py-3.5 text-sm font-semibold text-white backdrop-blur-sm transition hover:bg-white/[0.14]"
                 >
-                  Try Live Event <ArrowRight size={15} />
-                </Link>
+                  Find an event
+                </a>
               ) : (
                 <Link
                   to="/lookup"
-                  className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/[0.07] px-5 py-3.5 text-sm font-semibold text-white backdrop-blur-sm transition hover:bg-white/[0.14]"
+                  className="inline-flex w-full sm:w-auto items-center justify-center rounded-xl border border-white/20 bg-white/[0.07] px-5 py-3.5 text-sm font-semibold text-white backdrop-blur-sm transition hover:bg-white/[0.14]"
                 >
                   Find My Ticket
                 </Link>
@@ -281,44 +317,63 @@ export function LandingPage() {
 
             <div className="grid grid-cols-3 gap-4 border-t border-white/10 pt-5 max-w-md">
               <div>
-                <div className="text-lg font-extrabold text-white">0%</div>
-                <div className="font-mono text-[11px] text-slate-400">Oversell risk</div>
+                <div className="text-lg font-extrabold text-white">60s</div>
+                <div className="font-mono text-[11px] text-slate-400">Event launch</div>
               </div>
               <div>
-                <div className="text-lg font-extrabold text-cyan-300">Offline</div>
-                <div className="font-mono text-[11px] text-slate-400">Gate scanner</div>
+                <div className="text-lg font-extrabold text-cyan-300">10 min</div>
+                <div className="font-mono text-[11px] text-slate-400">Seat hold lock</div>
               </div>
               <div>
-                <div className="text-lg font-extrabold text-violet-300">₹0</div>
-                <div className="font-mono text-[11px] text-slate-400">Setup fee</div>
+                <div className="text-lg font-extrabold text-violet-300">2.36%</div>
+                <div className="font-mono text-[11px] text-slate-400">Paid gateway fee</div>
               </div>
             </div>
           </div>
 
-          {/* Right: Dark Glass 3-Step Live Fest Workflow */}
+          {/* Right: Live Fest Workflow Card (wired to real liveEvents[0] when available) */}
           <div className="lg:col-span-6">
-            <div className="mx-auto max-w-md rounded-2xl border border-white/15 bg-[#111536]/80 p-4 sm:p-5 shadow-2xl shadow-black/40 backdrop-blur-md">
+            <div className="mx-auto max-w-md rounded-2xl border border-white/15 bg-[#111536]/85 p-4 sm:p-5 shadow-2xl shadow-black/40 backdrop-blur-md">
               <div className="flex items-center justify-between mb-3 px-0.5">
                 <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-300">
                   Live Fest Workflow
                 </span>
                 <span className="inline-flex items-center gap-1.5 rounded-md border border-cyan-400/25 bg-cyan-400/10 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-cyan-200">
                   <span className="h-1.5 w-1.5 rounded-full bg-cyan-300" />
-                  Preview
+                  {liveEvents[0] ? 'Live' : 'Preview'}
                 </span>
               </div>
 
-              <div className="rounded-xl border border-white/10 bg-white/[0.05] p-3.5 flex items-center justify-between gap-3">
-                <div>
-                  <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-violet-300">
-                    01 · Publish Event
+              {liveEvents[0] ? (
+                <Link
+                  to={`/e/${liveEvents[0].slug}`}
+                  className="group rounded-xl border border-white/10 bg-white/[0.05] p-3.5 flex items-center justify-between gap-3 transition hover:border-violet-400/50 hover:bg-white/[0.08]"
+                >
+                  <div className="min-w-0">
+                    <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-violet-300">
+                      01 · Live Event
+                    </div>
+                    <div className="text-sm font-bold text-white mt-0.5 truncate group-hover:text-cyan-200 transition">
+                      {liveEvents[0].title}
+                    </div>
                   </div>
-                  <div className="text-sm font-bold text-white mt-0.5">Synapse Fest 2026</div>
+                  <span className="rounded-lg border border-violet-400/35 bg-violet-500/20 px-2.5 py-1 text-xs font-bold text-violet-200 shrink-0">
+                    {liveEvents[0].lowestPrice === 0 ? 'Free' : `₹${liveEvents[0].lowestPrice}`}
+                  </span>
+                </Link>
+              ) : (
+                <div className="rounded-xl border border-white/10 bg-white/[0.05] p-3.5 flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-violet-300">
+                      01 · Publish Event
+                    </div>
+                    <div className="text-sm font-bold text-white mt-0.5 truncate">Annual Fest 2026</div>
+                  </div>
+                  <span className="rounded-lg border border-violet-400/35 bg-violet-500/20 px-2.5 py-1 text-xs font-bold text-violet-200 shrink-0">
+                    ₹299
+                  </span>
                 </div>
-                <span className="rounded-lg bg-violet-600 px-3 py-1.5 text-xs font-bold text-white shrink-0">
-                  ₹299 · Buy
-                </span>
-              </div>
+              )}
 
               <div className="flex justify-center py-1.5 text-slate-500">
                 <ArrowDown size={15} />
@@ -351,7 +406,7 @@ export function LandingPage() {
                   <div className="min-w-0">
                     <div className="text-xs font-extrabold text-emerald-200 truncate">03 · ADMITTED AT GATE</div>
                     <div className="font-mono text-[10px] text-emerald-100/80 truncate">
-                      Verified offline · No duplicates
+                      Verified offline · Syncs on reconnect
                     </div>
                   </div>
                 </div>
@@ -365,188 +420,193 @@ export function LandingPage() {
       {/* Live Upcoming Events Directory */}
       {(eventsLoading || liveEvents.length > 0) && (
         <section id="events" className="space-y-4 scroll-mt-20">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-end justify-between gap-2">
             <div>
               <h2 className="text-xl font-extrabold text-slate-900">Upcoming Live Events</h2>
-              <p className="text-xs text-slate-500 mt-0.5">Browse published events and test instant QR checkout</p>
+              <p className="text-xs text-slate-500 mt-0.5">
+                Published events accepting instant QR bookings
+              </p>
             </div>
-            <Link to="/lookup" className="text-xs font-semibold text-violet-600 hover:underline">
+            <Link
+              to="/lookup"
+              className="text-xs font-semibold text-violet-600 hover:underline whitespace-nowrap"
+            >
               Find existing pass →
             </Link>
           </div>
           {eventsLoading ? (
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 animate-pulse">
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 animate-pulse">
               {[0, 1, 2].map((i) => (
                 <div
                   key={i}
-                  className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm flex flex-col justify-between gap-4"
+                  className="tixlo-event-card overflow-hidden rounded-2xl flex flex-col"
                 >
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="h-3.5 w-24 rounded bg-slate-200" />
-                      <div className="h-5 w-16 rounded-full bg-slate-100" />
-                    </div>
-                    <div className="h-5 w-3/4 rounded bg-slate-200" />
+                  <div className="tixlo-skeleton-strong h-40 w-full" />
+                  <div className="p-5 space-y-3">
+                    <div className="tixlo-skeleton-soft h-3 w-24 rounded" />
+                    <div className="tixlo-skeleton-strong h-5 w-3/4 rounded" />
                     <div className="space-y-1.5">
-                      <div className="h-3.5 w-32 rounded bg-slate-100" />
-                      <div className="h-3.5 w-44 rounded bg-slate-100" />
+                      <div className="tixlo-skeleton-soft h-3.5 w-32 rounded" />
+                      <div className="tixlo-skeleton-soft h-3.5 w-44 rounded" />
                     </div>
-                  </div>
-                  <div className="flex items-center justify-between border-t border-slate-100 pt-3">
-                    <div className="h-3.5 w-20 rounded bg-slate-100" />
-                    <div className="h-3.5 w-12 rounded bg-slate-200" />
+                    <div className="tixlo-event-divider flex items-center justify-between pt-3">
+                      <div className="tixlo-skeleton-soft h-3.5 w-20 rounded" />
+                      <div className="tixlo-skeleton-strong h-3.5 w-14 rounded" />
+                    </div>
                   </div>
                 </div>
               ))}
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {liveEvents.slice(0, 6).map((ev) => (
-                <Link
-                  key={ev.id}
-                  to={`/e/${ev.slug}`}
-                  className="group rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-violet-300 hover:shadow-md flex flex-col justify-between gap-4"
-                >
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-[11px] font-semibold uppercase tracking-wider text-violet-600 truncate">
-                        {ev.orgName}
-                      </span>
-                      <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 shrink-0">
-                        {ev.lowestPrice === 0 ? 'Free' : `From ₹${ev.lowestPrice}`}
-                      </span>
-                    </div>
-                    <h3 className="text-base font-bold text-slate-900 group-hover:text-violet-700 transition line-clamp-1">
-                      {ev.title}
-                    </h3>
-                    <div className="space-y-1 text-xs text-slate-500">
-                      <div className="flex items-center gap-1.5 truncate">
-                        <Calendar size={12} className="shrink-0 text-slate-400" />
-                        {new Date(ev.eventDate).toLocaleDateString('en-IN', {
-                          day: 'numeric',
-                          month: 'short',
-                          year: 'numeric',
-                        })}
+            <div
+              className={`grid grid-cols-1 gap-5 ${
+                liveEvents.length === 1
+                  ? 'max-w-md'
+                  : liveEvents.length === 2
+                    ? 'sm:grid-cols-2'
+                    : 'sm:grid-cols-2 lg:grid-cols-3'
+              }`}
+            >
+              {liveEvents.slice(0, 6).map((ev) => {
+                const soldOut = ev.totalRemaining <= 0;
+                return (
+                  <Link
+                    key={ev.id}
+                    to={`/e/${ev.slug}`}
+                    className="tixlo-event-card group overflow-hidden rounded-2xl flex flex-col"
+                  >
+                    <EventBanner
+                      bannerUrl={ev.bannerUrl}
+                      title={ev.title}
+                      eventDate={ev.eventDate}
+                      lowestPrice={ev.lowestPrice}
+                      soldOut={soldOut}
+                    />
+                    <div className="flex flex-1 flex-col justify-between gap-4 p-5">
+                      <div className="space-y-2">
+                        <span className="block font-mono text-[10px] font-semibold uppercase tracking-wider text-violet-600 truncate">
+                          {ev.orgName}
+                        </span>
+                        <h3 className="tixlo-event-title text-base font-extrabold line-clamp-1">
+                          {ev.title}
+                        </h3>
+                        <div className="space-y-1 text-xs text-slate-500">
+                          <div className="flex items-center gap-1.5 truncate">
+                            <Calendar size={12} className="shrink-0 text-slate-400" />
+                            {new Date(ev.eventDate).toLocaleDateString('en-IN', {
+                              day: 'numeric',
+                              month: 'short',
+                              year: 'numeric',
+                            })}
+                          </div>
+                          <div className="flex items-center gap-1.5 truncate">
+                            <MapPin size={12} className="shrink-0 text-slate-400" />
+                            {ev.venue}
+                          </div>
+                        </div>
                       </div>
-                      <div className="flex items-center gap-1.5 truncate">
-                        <MapPin size={12} className="shrink-0 text-slate-400" />
-                        {ev.venue}
+                      <div className="tixlo-event-divider flex items-center justify-between pt-3 text-xs">
+                        <span className="text-slate-500 tabular-nums">
+                          {soldOut ? 'Waitlist open' : `${ev.totalRemaining} passes left`}
+                        </span>
+                        <span
+                          className={`font-semibold inline-flex items-center gap-1 ${
+                            soldOut ? 'text-amber-600' : 'text-violet-600'
+                          }`}
+                        >
+                          {soldOut ? 'Join waitlist' : 'Book'} <ArrowRight size={13} />
+                        </span>
                       </div>
                     </div>
-                  </div>
-                  <div className="flex items-center justify-between border-t border-slate-100 pt-3 text-xs">
-                    <span className="text-slate-500 tabular-nums">{ev.totalRemaining} passes left</span>
-                    <span className="font-semibold text-violet-600 inline-flex items-center gap-1">
-                      Book <ArrowRight size={13} />
-                    </span>
-                  </div>
-                </Link>
-              ))}
+                  </Link>
+                );
+              })}
             </div>
           )}
         </section>
       )}
 
-      {/* 4-Card Dark Blueprint Capability Strip (Rein Input-strip inspired) */}
+      {/* 4-Card Capability Strip (self-contained, plain organizer copy, restrained palette) */}
       <section className="space-y-5">
-        <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900">
-              Built for real event chaos
-            </h2>
-            <p className="text-sm text-slate-500 mt-0.5">
-              Four core guarantees covering drops, payments, entry gates, and post-event audits.
-            </p>
-          </div>
-          <span className="font-mono text-[11px] uppercase tracking-wider text-slate-400">
-            Core Platform Guarantees
-          </span>
+        <div>
+          <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900">
+            Built for real event chaos
+          </h2>
+          <p className="text-sm text-slate-500 mt-0.5">
+            Everything you need for ticket drops, entry gates, and post-event accounts.
+          </p>
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {CAPABILITY_CARDS.map(({ id, title, caption, accent, glow, arcStroke, icon: Icon }) => (
-            <div key={id} className="flex flex-col gap-2.5">
-              <div
-                className="tixlo-feature-card group rounded-2xl p-6 h-44 flex flex-col items-center justify-between shadow-lg shadow-indigo-950/15 transition hover:-translate-y-0.5"
-                style={{ backgroundImage: glow }}
-              >
-                {/* Decorative corner arcs */}
-                <svg
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 h-full w-full"
-                  viewBox="0 0 240 176"
-                  fill="none"
-                >
-                  <circle cx="226" cy="18" r="56" stroke={arcStroke} strokeWidth="1" fill="none" />
-                  <circle cx="14" cy="166" r="52" stroke={arcStroke} strokeWidth="1" fill="none" opacity="0.65" />
-                </svg>
-
-                <div
-                  className={`relative mt-2 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br ${accent} text-[#0B0D23] shadow-lg transition group-hover:scale-105`}
-                >
-                  <Icon size={28} strokeWidth={2.2} />
-                </div>
-
-                <h3 className="relative text-center text-base font-extrabold tracking-tight text-white">
-                  {title}
-                </h3>
+          {CAPABILITY_CARDS.map(({ id, title, caption, glow, iconTone, icon: Icon }) => (
+            <div
+              key={id}
+              className="tixlo-feature-card rounded-2xl p-5 flex flex-col gap-4 shadow-lg shadow-indigo-950/10"
+              style={{ backgroundImage: glow }}
+            >
+              <div className={`flex h-11 w-11 items-center justify-center rounded-xl ring-1 ${iconTone}`}>
+                <Icon size={21} strokeWidth={2.1} />
               </div>
-              <p className="px-1 text-xs leading-relaxed text-slate-600">{caption}</p>
+              <div className="space-y-1.5">
+                <h3 className="text-base font-bold tracking-tight text-white">{title}</h3>
+                <p className="text-xs leading-relaxed text-slate-300">{caption}</p>
+              </div>
             </div>
           ))}
         </div>
       </section>
 
       {/* Compact FAQ */}
-      <section className="rounded-2xl border border-slate-200/80 bg-white p-6 sm:p-8 shadow-sm space-y-3">
-        <div className="flex items-center justify-between mb-1">
+      <section className="tixlo-faq-card rounded-2xl p-6 sm:p-8 shadow-sm space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
           <h2 className="text-lg font-bold text-slate-900">Quick Answers</h2>
-          <Link to="/pricing" className="text-xs font-semibold text-violet-600 hover:underline">
+          <Link to="/pricing" className="text-xs font-semibold text-violet-600 hover:underline whitespace-nowrap">
             See pricing &amp; calculator →
           </Link>
         </div>
         {FAQS.map((item, idx) => {
           const isOpen = openFaq === idx;
           return (
-            <div key={item.q} className="rounded-xl border border-slate-200/80 overflow-hidden">
+            <div key={item.q} className="tixlo-faq-item rounded-xl overflow-hidden">
               <button
                 type="button"
+                aria-expanded={isOpen}
                 onClick={() => setOpenFaq(isOpen ? null : idx)}
-                className="flex w-full items-center justify-between gap-3 bg-slate-50/60 px-4 py-3 text-left text-sm font-semibold text-slate-900 hover:bg-slate-50"
+                className="tixlo-faq-trigger flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left text-sm font-semibold"
               >
                 <span>{item.q}</span>
                 <ChevronDown size={16} className={`shrink-0 text-slate-400 transition ${isOpen ? 'rotate-180' : ''}`} />
               </button>
-              {isOpen && <div className="px-4 py-3 text-xs sm:text-sm text-slate-600 bg-white">{item.a}</div>}
+              {isOpen && <div className="tixlo-faq-body px-4 py-3.5 text-xs sm:text-sm leading-relaxed">{item.a}</div>}
             </div>
           );
         })}
       </section>
 
       {/* Final Action Band (Matching dark blueprint finish) */}
-      <section className="tixlo-blueprint relative overflow-hidden rounded-3xl border border-white/10 p-7 sm:p-10 text-white shadow-xl shadow-indigo-950/15 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+      <section className="tixlo-blueprint tixlo-hero-surface relative overflow-hidden rounded-3xl p-6 sm:p-10 text-white flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
         <BlueprintDecor variant="cta" />
         <div className="relative">
-          <div className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-cyan-300">
-            <Users size={13} /> Built for fast campus &amp; community launches
+          <div className="inline-flex items-center gap-1.5 font-mono text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-cyan-300">
+            <Users size={13} className="shrink-0" /> For campus fests &amp; community events
           </div>
           <h2 className="mt-1.5 text-xl sm:text-2xl font-extrabold text-white">
             Ready to host your next event?
           </h2>
           <p className="mt-1 text-xs sm:text-sm text-slate-300">
-            Go live in 60 seconds with ₹0 setup and offline-ready QR passes.
+            Publish your first free or paid event in under a minute — no card required.
           </p>
         </div>
-        <div className="relative flex flex-wrap gap-3 shrink-0">
+        <div className="relative flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
           <Link
             to={primaryHref}
-            className="tixlo-cta-light-btn inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-bold shadow-sm transition"
+            className="tixlo-cta-light-btn inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-bold shadow-sm transition"
           >
             {primaryLabel} <ArrowRight size={15} />
           </Link>
           <Link
             to="/pricing"
-            className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/[0.08] px-5 py-3 text-sm font-semibold text-white hover:bg-white/[0.15] transition"
+            className="inline-flex w-full sm:w-auto items-center justify-center rounded-xl border border-white/20 bg-white/[0.08] px-5 py-3 text-sm font-semibold text-white hover:bg-white/[0.15] transition"
           >
             Pricing
           </Link>

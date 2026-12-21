@@ -210,9 +210,10 @@ export function AuthPage() {
           <div className="mt-3 flex gap-3 rounded-xl border border-amber-300 bg-amber-100 p-3.5 text-xs text-slate-900">
             <AlertTriangle size={18} className="shrink-0 text-amber-700 mt-0.5" />
             <div className="text-slate-900">
-              <strong className="font-bold text-amber-900">Compliance rule:</strong> Personal savings/UPI accounts are{' '}
-              <strong className="font-bold">NOT</strong> supported for ticket collections (RBI KYC rules). Pick one of
-              the 3 valid routes below.
+              <strong className="font-bold text-amber-900">Payout requirement:</strong> Tixlo routes paid ticket
+              collections to verified college activity funds, registered societies, or official vendor accounts rather
+              than personal savings/UPI accounts. Pick the option that fits your event—or message us if you&apos;re
+              unsure.
             </div>
           </div>
 

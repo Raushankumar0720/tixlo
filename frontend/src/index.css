@@ -171,6 +171,20 @@ html.dark .text-purple-600 {
   background-size: 48px 48px;
 }
 
+.tixlo-hero-surface {
+  border: 1px solid rgba(15, 23, 42, 0.14);
+  box-shadow:
+    0 24px 60px -24px rgba(15, 23, 42, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+html.dark .tixlo-hero-surface {
+  border-color: rgba(167, 139, 250, 0.24);
+  box-shadow:
+    0 28px 70px -24px rgba(2, 6, 23, 0.85),
+    0 0 0 1px rgba(255, 255, 255, 0.04),
+    inset 0 1px 0 rgba(255, 255, 255, 0.10);
+}
+
 .tixlo-feature-card {
   position: relative;
   overflow: hidden;
@@ -185,3 +199,137 @@ html.dark .text-purple-600 {
 .tixlo-cta-light-btn:hover {
   background-color: #f1f5f9 !important;
 }
+
+/* Navbar & popover translucent glass (matching #0B0D23 hero in dark mode) */
+.tixlo-navbar {
+  background-color: rgba(255, 255, 255, 0.84);
+  border-bottom: 1px solid rgba(226, 232, 240, 0.85);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+html.dark .tixlo-navbar {
+  background-color: rgba(11, 13, 35, 0.78);
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+}
+
+.tixlo-drawer {
+  background-color: rgba(255, 255, 255, 0.97);
+  border-top: 1px solid rgba(226, 232, 240, 0.85);
+}
+html.dark .tixlo-drawer {
+  background-color: rgba(11, 13, 35, 0.97);
+  border-top-color: rgba(255, 255, 255, 0.08);
+}
+
+.tixlo-surface-menu {
+  background-color: #ffffff;
+  border: 1px solid rgba(226, 232, 240, 0.95);
+}
+html.dark .tixlo-surface-menu {
+  background-color: #111536;
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+html.dark .tixlo-nav-link:hover {
+  background-color: rgba(255, 255, 255, 0.07) !important;
+  color: #f8fafc !important;
+}
+
+/* Event directory cards & skeletons (clean contrast in Light & Dark modes) */
+.tixlo-event-card {
+  background-color: #ffffff;
+  border: 1px solid rgba(226, 232, 240, 0.9);
+  transition: transform 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+}
+.tixlo-event-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(139, 92, 246, 0.45);
+  box-shadow: 0 14px 32px -18px rgba(15, 23, 42, 0.22);
+}
+html.dark .tixlo-event-card {
+  background-color: #111536;
+  border-color: rgba(255, 255, 255, 0.1);
+}
+html.dark .tixlo-event-card:hover {
+  border-color: rgba(34, 211, 238, 0.45);
+  box-shadow: 0 16px 36px -18px rgba(2, 6, 23, 0.85);
+}
+
+.tixlo-event-title {
+  color: #0f172a;
+  transition: color 150ms ease;
+}
+.tixlo-event-card:hover .tixlo-event-title {
+  color: #6d28d9;
+}
+html.dark .tixlo-event-title {
+  color: #f8fafc;
+}
+html.dark .tixlo-event-card:hover .tixlo-event-title {
+  color: #67e8f9;
+}
+
+.tixlo-event-divider {
+  border-top: 1px solid rgba(226, 232, 240, 0.85);
+}
+html.dark .tixlo-event-divider {
+  border-top-color: rgba(255, 255, 255, 0.08);
+}
+
+.tixlo-skeleton-strong {
+  background-color: #e2e8f0;
+}
+.tixlo-skeleton-soft {
+  background-color: #f1f5f9;
+}
+html.dark .tixlo-skeleton-strong {
+  background-color: rgba(148, 163, 184, 0.24);
+}
+html.dark .tixlo-skeleton-soft {
+  background-color: rgba(148, 163, 184, 0.12);
+}
+
+/* FAQ accordion surface matching dark blueprint family with real hover states */
+.tixlo-faq-card {
+  background-color: #ffffff;
+  border: 1px solid rgba(226, 232, 240, 0.9);
+}
+html.dark .tixlo-faq-card {
+  background-color: #111536;
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.tixlo-faq-item {
+  border: 1px solid rgba(226, 232, 240, 0.85);
+}
+html.dark .tixlo-faq-item {
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.tixlo-faq-trigger {
+  background-color: #f8fafc;
+  color: #0f172a;
+  transition: background-color 150ms ease;
+}
+.tixlo-faq-trigger:hover {
+  background-color: #f1f5f9;
+}
+html.dark .tixlo-faq-trigger {
+  background-color: rgba(255, 255, 255, 0.03);
+  color: #f8fafc;
+}
+html.dark .tixlo-faq-trigger:hover {
+  background-color: rgba(255, 255, 255, 0.07);
+}
+
+.tixlo-faq-body {
+  background-color: #ffffff;
+  color: #475569;
+  border-top: 1px solid rgba(226, 232, 240, 0.8);
+}
+html.dark .tixlo-faq-body {
+  background-color: rgba(11, 13, 35, 0.6);
+  color: #cbd5e1;
+  border-top-color: rgba(255, 255, 255, 0.08);
+}
+

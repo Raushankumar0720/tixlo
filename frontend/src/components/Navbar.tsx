@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { LogOut, ShieldCheck, LayoutDashboard, PlusCircle, Search, X, Menu, Calendar } from 'lucide-react';
-import { TixloLogo } from './TixloLogo';
+import { ChevronDown, LayoutDashboard, LogOut, Menu, PlusCircle, ShieldCheck, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { toast } from 'sonner';
+import { TixloLogo } from './TixloLogo';
 import { clearAuth, getStoredUser } from '../services/api';
 import { ThemeToggle } from '../utils/theme';
 
@@ -15,28 +15,44 @@ function prefetchRoute(path: string) {
   else if (path === '/gate') import('../routes/CheckInPage');
   else if (path === '/events/new') import('../routes/EventCreatePage');
   else if (path === '/lookup') import('../routes/LookupPage');
+  else if (path === '/pricing') import('../routes/PricingPage');
   else if (path === '/auth') import('../routes/AuthPage');
 }
 
 export function Navbar() {
   const user = getStoredUser();
   const navigate = useNavigate();
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
+  const accountRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setMobileOpen(false);
-  }, [pathname]);
+    setAccountOpen(false);
+  }, [pathname, hash]);
 
   useEffect(() => {
-    if (!confirmOpen) return;
+    if (!confirmOpen && !accountOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setConfirmOpen(false);
+      if (e.key === 'Escape') {
+        setConfirmOpen(false);
+        setAccountOpen(false);
+      }
+    };
+    const onClickOutside = (e: MouseEvent) => {
+      if (accountRef.current && !accountRef.current.contains(e.target as Node)) {
+        setAccountOpen(false);
+      }
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [confirmOpen]);
+    if (accountOpen) document.addEventListener('mousedown', onClickOutside);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('mousedown', onClickOutside);
+    };
+  }, [confirmOpen, accountOpen]);
 
   const handleConfirmLogout = () => {
     clearAuth();
@@ -45,103 +61,170 @@ export function Navbar() {
     navigate('/auth');
   };
 
-  const navLinkClass = (path: string, fullWidth = false) =>
-    `inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium transition ${
-      fullWidth ? 'w-full' : ''
+  const handleEventsClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    setMobileOpen(false);
+    if (pathname === '/') {
+      e.preventDefault();
+      document.getElementById('events')?.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
+  const isEventsActive = pathname === '/' && hash === '#events';
+
+  const navLinkClass = (active: boolean, mobile = false) =>
+    `tixlo-nav-link inline-flex items-center rounded-xl border px-3 text-sm transition whitespace-nowrap ${
+      mobile ? 'w-full min-h-[44px] py-2.5' : 'h-9 py-1.5'
     } ${
-      pathname === path
-        ? 'bg-violet-50 text-violet-700 font-semibold border border-violet-200'
-        : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+      active
+        ? 'bg-violet-50 text-violet-700 font-semibold border-violet-200'
+        : 'border-transparent text-slate-600 font-medium hover:bg-slate-100/80 hover:text-slate-900'
     }`;
+
+  const avatarInitial = (user?.email?.[0] || 'U').toUpperCase();
+  const shortEmail = user?.email?.split('@')[0] || 'Account';
 
   return (
     <>
-      <nav className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
-          <Link to="/" className="flex items-center">
+      <nav className="tixlo-navbar sticky top-0 z-30">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4">
+          <Link to="/" className="flex shrink-0 items-center">
             <TixloLogo />
           </Link>
 
-          {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center gap-2">
+          {/* Desktop Center Navigation (clean text links, zero icon clutter) */}
+          <div className="hidden md:flex items-center gap-1">
+            <Link to="/#events" className={navLinkClass(isEventsActive)} onClick={handleEventsClick}>
+              Events
+            </Link>
             <Link
-              to="/#events"
-              className={navLinkClass('/#events')}
-              onClick={(e) => {
-                if (pathname === '/') {
-                  e.preventDefault();
-                  document.getElementById('events')?.scrollIntoView({ behavior: 'smooth' });
-                }
-              }}
+              to="/pricing"
+              className={navLinkClass(pathname === '/pricing')}
+              onMouseEnter={() => prefetchRoute('/pricing')}
+              onFocus={() => prefetchRoute('/pricing')}
             >
-              <Calendar size={15} /> Browse Events
+              Pricing
             </Link>
             <Link
               to="/lookup"
-              className={navLinkClass('/lookup')}
+              className={navLinkClass(pathname === '/lookup')}
               onMouseEnter={() => prefetchRoute('/lookup')}
               onFocus={() => prefetchRoute('/lookup')}
             >
-              <Search size={15} /> Find Ticket
+              Find Ticket
             </Link>
+          </div>
+
+          {/* Desktop Right Actions */}
+          <div className="hidden md:flex shrink-0 items-center gap-2">
             {user ? (
               <>
-                {user.role === 'owner' && (
-                  <>
-                    <Link
-                      to="/dashboard"
-                      className={navLinkClass('/dashboard')}
-                      onMouseEnter={() => prefetchRoute('/dashboard')}
-                      onFocus={() => prefetchRoute('/dashboard')}
-                    >
-                      <LayoutDashboard size={15} /> Dashboard
-                    </Link>
-                    <Link
-                      to="/events/new"
-                      className={navLinkClass('/events/new')}
-                      onMouseEnter={() => prefetchRoute('/events/new')}
-                      onFocus={() => prefetchRoute('/events/new')}
-                    >
-                      <PlusCircle size={15} /> New Event
-                    </Link>
-                  </>
-                )}
                 <Link
-                  to="/gate"
-                  className={navLinkClass('/gate')}
-                  onMouseEnter={() => prefetchRoute('/gate')}
-                  onFocus={() => prefetchRoute('/gate')}
+                  to={user.role === 'owner' ? '/dashboard' : '/gate'}
+                  onMouseEnter={() => prefetchRoute(user.role === 'owner' ? '/dashboard' : '/gate')}
+                  onFocus={() => prefetchRoute(user.role === 'owner' ? '/dashboard' : '/gate')}
+                  className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-violet-600 px-3.5 text-sm font-semibold text-white shadow-sm shadow-violet-600/25 transition hover:bg-violet-500 whitespace-nowrap"
                 >
-                  <ShieldCheck size={15} /> Gate Scanner
+                  {user.role === 'owner' ? 'Dashboard' : 'Gate Scanner'}
                 </Link>
-                <button
-                  type="button"
-                  onClick={() => setConfirmOpen(true)}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-rose-600 transition hover:bg-rose-50"
-                >
-                  <LogOut size={15} /> Logout
-                </button>
+
+                <div ref={accountRef} className="relative">
+                  <button
+                    type="button"
+                    onClick={() => setAccountOpen((v) => !v)}
+                    aria-haspopup="menu"
+                    aria-expanded={accountOpen}
+                    className="inline-flex h-9 items-center gap-2 rounded-xl border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+                  >
+                    <span className="flex h-5 w-5 items-center justify-center rounded-md bg-violet-600 text-[11px] font-bold text-white">
+                      {avatarInitial}
+                    </span>
+                    <span className="hidden lg:inline max-w-[110px] truncate">{shortEmail}</span>
+                    <ChevronDown size={13} className={`text-slate-400 transition ${accountOpen ? 'rotate-180' : ''}`} />
+                  </button>
+
+                  <AnimatePresence>
+                    {accountOpen && (
+                      <motion.div
+                        initial={{ opacity: 0, y: 4, scale: 0.98 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: 4, scale: 0.98 }}
+                        transition={{ duration: 0.14 }}
+                        role="menu"
+                        className="tixlo-surface-menu absolute right-0 z-50 mt-2 w-56 overflow-hidden rounded-xl p-1.5 shadow-xl shadow-black/20"
+                      >
+                        <div className="border-b border-slate-100 px-2.5 py-2 mb-1">
+                          <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                            {user.role === 'owner' ? 'Organizer' : 'Gate Volunteer'}
+                          </div>
+                          <div className="truncate text-xs font-semibold text-slate-900">{user.email}</div>
+                        </div>
+
+                        {user.role === 'owner' && (
+                          <>
+                            <Link
+                              to="/dashboard"
+                              role="menuitem"
+                              onMouseEnter={() => prefetchRoute('/dashboard')}
+                              className="tixlo-nav-link flex items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                            >
+                              <LayoutDashboard size={14} className="text-slate-400" /> Dashboard
+                            </Link>
+                            <Link
+                              to="/events/new"
+                              role="menuitem"
+                              onMouseEnter={() => prefetchRoute('/events/new')}
+                              className="tixlo-nav-link flex items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                            >
+                              <PlusCircle size={14} className="text-slate-400" /> New Event
+                            </Link>
+                          </>
+                        )}
+                        <Link
+                          to="/gate"
+                          role="menuitem"
+                          onMouseEnter={() => prefetchRoute('/gate')}
+                          className="tixlo-nav-link flex items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                        >
+                          <ShieldCheck size={14} className="text-slate-400" /> Gate Scanner
+                        </Link>
+
+                        <div className="my-1 border-t border-slate-100" />
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onClick={() => {
+                            setAccountOpen(false);
+                            setConfirmOpen(true);
+                          }}
+                          className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-semibold text-rose-600 transition hover:bg-rose-50"
+                        >
+                          <LogOut size={14} /> Logout
+                        </button>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
               </>
             ) : (
               <Link
                 to="/auth"
                 onMouseEnter={() => prefetchRoute('/auth')}
                 onFocus={() => prefetchRoute('/auth')}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-violet-600 px-4 py-2 text-sm font-semibold text-white shadow-sm shadow-violet-600/20 transition hover:bg-violet-500"
+                className="inline-flex h-9 items-center rounded-xl bg-violet-600 px-4 text-sm font-semibold text-white shadow-sm shadow-violet-600/25 transition hover:bg-violet-500 whitespace-nowrap"
               >
                 Organizer Login
               </Link>
             )}
-            <ThemeToggle />
+            <ThemeToggle compact />
           </div>
 
-          {/* Mobile Hamburger Button */}
+          {/* Mobile Actions */}
           <div className="flex md:hidden items-center gap-2">
             <ThemeToggle compact />
             <button
               type="button"
               onClick={() => setMobileOpen((v) => !v)}
-              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-slate-200 bg-white p-2 text-slate-700 hover:bg-slate-50"
+              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-slate-200 bg-white p-2 text-slate-700 transition hover:bg-slate-50"
               aria-label="Toggle navigation menu"
               aria-expanded={mobileOpen}
             >
@@ -150,7 +233,7 @@ export function Navbar() {
           </div>
         </div>
 
-        {/* Mobile Drawer */}
+        {/* Mobile Drawer (full parity with desktop + 44px touch targets) */}
         <AnimatePresence>
           {mobileOpen && (
             <motion.div
@@ -158,26 +241,35 @@ export function Navbar() {
               animate={{ height: 'auto', opacity: 1 }}
               exit={{ height: 0, opacity: 0 }}
               transition={{ duration: 0.18 }}
-              className="overflow-hidden border-t border-slate-200/80 bg-white md:hidden"
+              className="tixlo-drawer overflow-hidden md:hidden"
             >
-              <div className="space-y-1.5 px-4 py-3">
-                <Link to="/lookup" className={navLinkClass('/lookup', true)}>
-                  <Search size={16} /> Find Ticket
+              <div className="space-y-1 px-4 py-3">
+                <Link to="/#events" className={navLinkClass(isEventsActive, true)} onClick={handleEventsClick}>
+                  Events
                 </Link>
+                <Link to="/pricing" className={navLinkClass(pathname === '/pricing', true)}>
+                  Pricing
+                </Link>
+                <Link to="/lookup" className={navLinkClass(pathname === '/lookup', true)}>
+                  Find Ticket
+                </Link>
+
+                <div className="my-2 border-t border-slate-200/70" />
+
                 {user ? (
                   <>
                     {user.role === 'owner' && (
                       <>
-                        <Link to="/dashboard" className={navLinkClass('/dashboard', true)}>
-                          <LayoutDashboard size={16} /> Dashboard
+                        <Link to="/dashboard" className={navLinkClass(pathname === '/dashboard', true)}>
+                          Dashboard
                         </Link>
-                        <Link to="/events/new" className={navLinkClass('/events/new', true)}>
-                          <PlusCircle size={16} /> New Event
+                        <Link to="/events/new" className={navLinkClass(pathname === '/events/new', true)}>
+                          New Event
                         </Link>
                       </>
                     )}
-                    <Link to="/gate" className={navLinkClass('/gate', true)}>
-                      <ShieldCheck size={16} /> Gate Scanner
+                    <Link to="/gate" className={navLinkClass(pathname === '/gate', true)}>
+                      Gate Scanner
                     </Link>
                     <button
                       type="button"
@@ -185,7 +277,7 @@ export function Navbar() {
                         setMobileOpen(false);
                         setConfirmOpen(true);
                       }}
-                      className="flex w-full items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-sm font-medium text-rose-600 hover:bg-rose-100"
+                      className="flex w-full min-h-[44px] items-center justify-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2.5 mt-1 text-sm font-semibold text-rose-600 transition hover:bg-rose-100"
                     >
                       <LogOut size={16} /> Logout
                     </button>
@@ -193,7 +285,7 @@ export function Navbar() {
                 ) : (
                   <Link
                     to="/auth"
-                    className="flex w-full items-center justify-center rounded-xl bg-violet-600 px-3.5 py-2.5 text-sm font-semibold text-white"
+                    className="flex w-full min-h-[44px] items-center justify-center rounded-xl bg-violet-600 px-3.5 py-2.5 text-sm font-semibold text-white transition hover:bg-violet-500"
                   >
                     Organizer Login
                   </Link>
@@ -210,7 +302,7 @@ export function Navbar() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 px-4 backdrop-blur-sm"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 px-4 backdrop-blur-sm"
             onClick={() => setConfirmOpen(false)}
           >
             <motion.div
@@ -219,14 +311,14 @@ export function Navbar() {
               exit={{ scale: 0.95, opacity: 0 }}
               transition={{ duration: 0.15 }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-2xl text-slate-900"
+              className="tixlo-surface-menu w-full max-w-sm rounded-2xl p-6 shadow-2xl text-slate-900"
               role="dialog"
               aria-modal="true"
               aria-labelledby="logout-dialog-title"
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-2.5">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-rose-50 border border-rose-200">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-rose-200 bg-rose-50">
                     <LogOut size={18} className="text-rose-600" />
                   </div>
                   <h3 id="logout-dialog-title" className="text-base font-bold text-slate-900">
@@ -244,7 +336,8 @@ export function Navbar() {
               </div>
 
               <p className="mt-3 text-sm text-slate-600">
-                Are you sure you want to sign out of <span className="text-slate-900 font-semibold break-all">{user?.email}</span>?
+                Are you sure you want to sign out of{' '}
+                <span className="font-semibold text-slate-900 break-all">{user?.email}</span>?
               </p>
 
               <div className="mt-5 flex justify-end gap-2.5">

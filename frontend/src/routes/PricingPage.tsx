@@ -45,7 +45,7 @@ export function PricingPage() {
                 <Check size={15} className="text-emerald-600 shrink-0" /> Instant signed QR pass + PNG download
               </li>
               <li className="flex items-center gap-2">
-                <Check size={15} className="text-emerald-600 shrink-0" /> Offline Gate Scanner (IndexedDB)
+                <Check size={15} className="text-emerald-600 shrink-0" /> Offline gate scanner (works in Airplane Mode)
               </li>
               <li className="flex items-center gap-2">
                 <Check size={15} className="text-emerald-600 shrink-0" /> Volunteer accounts &amp; scan tracking
@@ -65,12 +65,13 @@ export function PricingPage() {
             <span className="inline-block rounded-full border border-violet-200 bg-violet-50 px-3 py-0.5 text-xs font-semibold text-violet-700">
               Paid Events
             </span>
-            <div className="mt-4 flex items-baseline gap-1">
-              <span className="text-3xl font-extrabold text-slate-900">2%</span>
-              <span className="text-xs text-slate-500">+ 18% GST on gateway fee</span>
+            <div className="mt-4 flex flex-wrap items-baseline gap-1.5">
+              <span className="text-3xl font-extrabold text-slate-900">2.36%</span>
+              <span className="text-xs text-slate-500">effective gateway fee (2% + 18% GST included)</span>
             </div>
             <p className="mt-2 text-sm text-slate-600">
-              Standard Razorpay domestic payment gateway charge (UPI, Cards, Netbanking, Wallets).
+              ₹0 Tixlo platform fee. Paid tickets only pass through Razorpay&apos;s standard domestic fee (UPI, Cards,
+              Netbanking, Wallets).
             </p>
             <ul className="mt-5 space-y-2.5 text-sm text-slate-700">
               <li className="flex items-center gap-2">
@@ -99,7 +100,7 @@ export function PricingPage() {
           <Calculator size={18} className="text-violet-600" /> Event Payout Calculator
         </div>
         <p className="mt-1 text-xs text-slate-500">
-          Estimate your exact settlement after Razorpay&apos;s 2% + 18% GST domestic fee.
+          Estimate your payout after Razorpay&apos;s 2.36% effective fee (2% + 18% GST included). Tixlo charges ₹0 extra.
         </p>
 
         <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">

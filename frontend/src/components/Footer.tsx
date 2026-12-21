@@ -17,15 +17,17 @@ export function Footer() {
             </Link>
 
             <p className="max-w-xs text-sm leading-relaxed text-slate-600">
-              Zero-oversell event ticketing and offline-first QR gate verification for college fests, workshops, and
-              live shows.
+              Seat-locked event ticketing and offline-ready QR gate scanning for college fests, workshops, and live
+              shows.
             </p>
 
             <div className="flex flex-wrap items-center gap-2.5 pt-1">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-[11px] font-semibold text-emerald-700">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                All Systems Operational
-              </span>
+              <Link
+                to="/contact"
+                className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-[11px] font-semibold text-slate-700 transition hover:border-violet-300 hover:text-violet-600"
+              >
+                Direct Email &amp; WhatsApp Support
+              </Link>
               <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-[11px] font-medium text-slate-600">
                 <ShieldCheck size={12} className="text-violet-600" /> Secured by Razorpay
               </span>
