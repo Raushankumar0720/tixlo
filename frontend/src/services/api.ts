@@ -188,6 +188,11 @@ export const api = {
       body: JSON.stringify({ status }),
     }),
 
+  deleteEvent: (eventId: string) =>
+    request<{ deleted: boolean; id: string }>(`/events/${eventId}`, {
+      method: 'DELETE',
+    }),
+
   updateEvent: (
     eventId: string,
     body: { title?: string; venue?: string; description?: string | null; bannerUrl?: string | null },

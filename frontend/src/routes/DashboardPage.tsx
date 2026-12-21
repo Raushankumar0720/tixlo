@@ -1,7 +1,7 @@
-import { FormEvent, useEffect, useState } from 'react';
+import { FormEvent, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ThemeToggle, useTheme } from '../utils/theme';
-import { formatInr } from '../utils/format';
+import { formatBookingStatus, formatInr } from '../utils/format';
 import {
   Download,
   ExternalLink,
@@ -112,6 +112,9 @@ export function DashboardPage() {
     bannerUrl: string;
   } | null>(null);
   const [editEventSaving, setEditEventSaving] = useState(false);
+  const [deleteEventTarget, setDeleteEventTarget] = useState<any>(null);
+  const [deletingEvent, setDeletingEvent] = useState(false);
+  const loadSeqRef = useRef(0);
   const [analytics, setAnalytics] = useState<{
     hourlyEntries: Array<{ hour: string; count: number }>;
     gateBreakdown?: Array<{ gateLabel: string; count: number }>;
@@ -142,6 +145,7 @@ export function DashboardPage() {
 
   const loadEventDetails = async (eventId: string, showToast = false) => {
     if (!eventId) return;
+    const reqSeq = ++loadSeqRef.current;
     setLoading(true);
     try {
       const [rec, setl, promoRes, analyticsRes] = await Promise.all([
@@ -150,15 +154,20 @@ export function DashboardPage() {
         api.getEventPromos(eventId).catch(() => ({ promos: [] })),
         api.getAnalytics(eventId).catch(() => null),
       ]);
+      // Ignore stale responses if the user switched events mid-request
+      if (reqSeq !== loadSeqRef.current) return;
       setReconciliation(rec);
       setSettlement(setl);
       setPromos(promoRes.promos);
       setAnalytics(analyticsRes);
       if (showToast) toast.success('Reconciliation data refreshed');
     } catch (err: any) {
+      if (reqSeq !== loadSeqRef.current) return;
       toast.error(err.message || 'Failed to load dashboard');
     } finally {
-      setLoading(false);
+      if (reqSeq === loadSeqRef.current) {
+        setLoading(false);
+      }
     }
   };
 
@@ -168,7 +177,17 @@ export function DashboardPage() {
   }, []);
 
   useEffect(() => {
-    if (selectedEventId) loadEventDetails(selectedEventId);
+    if (selectedEventId) {
+      // Clear previous event's stale data immediately so switching events never flashes old numbers
+      setLiveStats(null);
+      setReconciliation(null);
+      setSettlement(null);
+      setAnalytics(null);
+      setPromos([]);
+      setExpandedBuyer(null);
+      setShowAllTx(false);
+      loadEventDetails(selectedEventId);
+    }
   }, [selectedEventId]);
 
   // Real-time SSE live sales & gate check-in stream
@@ -198,6 +217,32 @@ export function DashboardPage() {
       await Promise.all([loadEvents(), loadEventDetails(selectedEventId)]);
     } catch (err: any) {
       toast.error(err.message || 'Failed to update status');
+    }
+  };
+
+  const handleDeleteEvent = async () => {
+    if (!deleteEventTarget) return;
+    setDeletingEvent(true);
+    try {
+      await api.deleteEvent(deleteEventTarget.id);
+      toast.success(`Deleted "${deleteEventTarget.title}"`);
+      const remaining = events.filter((ev) => ev.id !== deleteEventTarget.id);
+      setEvents(remaining);
+      setDeleteEventTarget(null);
+      if (remaining.length > 0) {
+        setSelectedEventId(remaining[0].id);
+      } else {
+        setSelectedEventId('');
+        setReconciliation(null);
+        setSettlement(null);
+        setAnalytics(null);
+        setPromos([]);
+        setLiveStats(null);
+      }
+    } catch (err: any) {
+      toast.error(err.message || 'Failed to delete event');
+    } finally {
+      setDeletingEvent(false);
     }
   };
 
@@ -425,15 +470,26 @@ export function DashboardPage() {
 
   return (
     <div className="min-h-screen lg:h-screen lg:overflow-hidden bg-[#F5F6FA] text-slate-900 flex">
+      {/* Mobile / 1024px Backdrop when either drawer is open */}
+      {(leftOpen || rightOpen) && (
+        <div
+          className="fixed inset-0 z-30 bg-slate-950/40 backdrop-blur-[1px] xl:hidden"
+          onClick={() => {
+            setLeftOpen(false);
+            setRightOpen(false);
+          }}
+        />
+      )}
+
       {/* LEFT SIDEBAR (Collapsible SaaS Rail) */}
       <AnimatePresence initial={false}>
         {leftOpen && (
           <motion.aside
-            initial={{ width: 0, opacity: 0 }}
-            animate={{ width: 224, opacity: 1 }}
-            exit={{ width: 0, opacity: 0 }}
+            initial={{ x: -240, opacity: 0 }}
+            animate={{ x: 0, opacity: 1 }}
+            exit={{ x: -240, opacity: 0 }}
             transition={{ duration: 0.2 }}
-            className="fixed inset-y-0 left-0 z-40 flex w-56 shrink-0 flex-col justify-between overflow-y-auto border-r border-slate-200/80 bg-white p-4 shadow-lg xl:static xl:h-full xl:shadow-none"
+            className="fixed inset-y-0 left-0 z-40 flex w-60 shrink-0 flex-col justify-between overflow-y-auto border-r border-slate-200/80 bg-white p-4 shadow-xl xl:static xl:h-full xl:w-56 xl:shadow-none"
           >
             <div className="space-y-6">
               <div className="flex items-center justify-between px-1">
@@ -446,9 +502,10 @@ export function DashboardPage() {
                 <button
                   type="button"
                   onClick={() => setLeftOpen(false)}
-                  className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 lg:hidden"
+                  aria-label="Close sidebar"
+                  className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-800 xl:hidden"
                 >
-                  <X size={16} />
+                  <X size={18} />
                 </button>
               </div>
 
@@ -508,11 +565,12 @@ export function DashboardPage() {
             <button
               type="button"
               onClick={() => setLeftOpen((v) => !v)}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 shadow-sm hover:bg-slate-50"
+              aria-label={leftOpen ? 'Hide left sidebar' : 'Show left sidebar'}
+              className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 shadow-sm hover:bg-slate-50"
               title={leftOpen ? 'Hide left sidebar' : 'Show left sidebar'}
             >
-              <span className="lg:hidden"><Menu size={17} /></span>
-              <span className="hidden lg:inline">
+              <span className="xl:hidden"><Menu size={17} /></span>
+              <span className="hidden xl:inline">
                 {leftOpen ? <PanelLeftClose size={17} /> : <PanelLeftOpen size={17} />}
               </span>
             </button>
@@ -1007,7 +1065,7 @@ export function DashboardPage() {
                             >
                               {row.classification === 'unmatched_payment'
                                 ? 'Late Payment — Refund Needed'
-                                : row.classification}
+                                : formatBookingStatus(row.classification)}
                             </span>
                           </td>
                           <td className={`px-4 py-3 ${isFlag ? 'text-rose-600' : 'text-slate-500'}`}>
@@ -1518,6 +1576,13 @@ export function DashboardPage() {
                   >
                     Message All Attendees
                   </button>
+                  <button
+                    type="button"
+                    onClick={() => setDeleteEventTarget(reconciliation.event)}
+                    className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50/70 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-100"
+                  >
+                    <Trash2 size={12} /> Delete Event
+                  </button>
                 </div>
               )}
             </div>
@@ -1708,6 +1773,62 @@ export function DashboardPage() {
           </motion.div>
         )}
 
+        {deleteEventTarget && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 px-4 backdrop-blur-sm"
+            onClick={() => !deletingEvent && setDeleteEventTarget(null)}
+          >
+            <motion.div
+              initial={{ scale: 0.95, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.95, opacity: 0 }}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl text-slate-900"
+            >
+              <div className="flex items-start justify-between">
+                <h3 className="text-base font-bold text-rose-700">Delete Event?</h3>
+                <button
+                  type="button"
+                  onClick={() => !deletingEvent && setDeleteEventTarget(null)}
+                  className="text-slate-400 hover:text-slate-700"
+                >
+                  <X size={16} />
+                </button>
+              </div>
+              <p className="mt-2 text-sm text-slate-600">
+                This will permanently delete{' '}
+                <span className="font-semibold text-slate-900">{deleteEventTarget.title}</span>, including its ticket tiers, promo codes, waitlist, bookings, payment records, and check-ins.
+              </p>
+              {deleteEventTarget.status === 'live' && (reconciliation?.summary?.totalRows ?? 0) > 0 && (
+                <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
+                  This event is currently live with bookings. Pause sales first using the event toggle before deleting it.
+                </div>
+              )}
+              <div className="mt-5 flex justify-end gap-2">
+                <button
+                  type="button"
+                  disabled={deletingEvent}
+                  onClick={() => setDeleteEventTarget(null)}
+                  className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  disabled={deletingEvent}
+                  onClick={handleDeleteEvent}
+                  className="rounded-xl bg-rose-600 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-500 disabled:opacity-50"
+                >
+                  {deletingEvent ? 'Deleting...' : 'Delete Permanently'}
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+
         {logoutOpen && (
           <motion.div
             initial={{ opacity: 0 }}
@@ -1723,9 +1844,16 @@ export function DashboardPage() {
               onClick={(e) => e.stopPropagation()}
               className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-2xl text-slate-900"
             >
-              <h3 className="text-base font-bold">Confirm Logout</h3>
+              <h3 className="text-base font-bold">Sign out?</h3>
               <p className="mt-2 text-sm text-slate-600">
-                Sign out of <span className="font-medium text-slate-900 break-all">{user?.email}</span>?
+                Sign out of{' '}
+                <span
+                  title={user?.email || ''}
+                  className="inline-block max-w-full align-bottom truncate font-medium text-slate-900"
+                >
+                  {user?.email}
+                </span>
+                ?
               </p>
               <div className="mt-5 flex justify-end gap-2">
                 <button type="button" onClick={() => setLogoutOpen(false)} className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
@@ -1736,12 +1864,12 @@ export function DashboardPage() {
                   onClick={() => {
                     clearAuth();
                     setLogoutOpen(false);
-                    toast.success('Logged out');
+                    toast.success('Signed out');
                     navigate('/auth');
                   }}
-                  className="rounded-xl bg-rose-600 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-500"
+                  className="rounded-xl bg-violet-600 px-4 py-2 text-sm font-semibold text-white hover:bg-violet-500"
                 >
-                  Yes, Logout
+                  Sign Out
                 </button>
               </div>
             </motion.div>

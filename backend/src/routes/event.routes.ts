@@ -65,6 +65,16 @@ function makeSlug(title: string): string {
   return `${base || 'event'}-${suffix}`;
 }
 
+export async function invalidateEventCaches(slug?: string) {
+  try {
+    const keys = ['events:public:list'];
+    if (slug) keys.push(KEYS.eventSlug(slug));
+    await redis.del(...keys);
+  } catch {
+    // Non-fatal cache invalidation
+  }
+}
+
 // Create event (optionally with ticketTypes in one call)
 router.post(
   '/events',
@@ -108,6 +118,8 @@ router.post(
         },
         include: { ticketTypes: true },
       });
+
+      await invalidateEventCaches(event.slug);
 
       await logAudit({
         actor: req.userId!,
@@ -181,11 +193,7 @@ router.post(
         },
       });
 
-      try {
-        await redis.del(KEYS.eventSlug(event.slug));
-      } catch {
-        // Non-fatal cache invalidation
-      }
+      await invalidateEventCaches(event.slug);
 
       res.status(201).json({ ticketType });
     } catch (err) {
@@ -250,11 +258,7 @@ router.patch(
         },
       });
 
-      try {
-        await redis.del(KEYS.eventSlug(existing.event.slug));
-      } catch {
-        // Non-fatal cache invalidation
-      }
+      await invalidateEventCaches(existing.event.slug);
 
       await logAudit({
         orgId: req.orgId,
@@ -299,11 +303,7 @@ router.delete(
 
       await prisma.ticketType.delete({ where: { id: existing.id } });
 
-      try {
-        await redis.del(KEYS.eventSlug(existing.event.slug));
-      } catch {
-        // Non-fatal cache invalidation
-      }
+      await invalidateEventCaches(existing.event.slug);
 
       await logAudit({
         orgId: req.orgId,
@@ -357,11 +357,7 @@ router.patch(
         },
       });
 
-      try {
-        await redis.del(KEYS.eventSlug(event.slug));
-      } catch {
-        // Non-fatal cache invalidation
-      }
+      await invalidateEventCaches(event.slug);
 
       await logAudit({
         orgId: req.orgId,
@@ -396,11 +392,7 @@ router.patch(
         data: { status: req.body.status },
       });
 
-      try {
-        await redis.del(KEYS.eventSlug(event.slug));
-      } catch {
-        // Non-fatal cache invalidation
-      }
+      await invalidateEventCaches(event.slug);
 
       await logAudit({
         orgId: req.orgId,
@@ -412,6 +404,75 @@ router.patch(
       });
 
       res.json({ event: updated });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+// Safely delete/archive a draft or paused event (block live events with active bookings)
+router.delete(
+  '/events/:eventId',
+  authenticate,
+  requireRole('owner'),
+  async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const event = await prisma.event.findUnique({
+        where: { id: req.params.eventId },
+        include: { ticketTypes: { select: { id: true } } },
+      });
+      if (!event || event.orgId !== req.orgId) {
+        throw new AppError(404, 'Event not found');
+      }
+
+      const ticketTypeIds = event.ticketTypes.map((t) => t.id);
+      const activeBookings = ticketTypeIds.length
+        ? await prisma.booking.count({
+            where: {
+              ticketTypeId: { in: ticketTypeIds },
+              status: { in: ['confirmed', 'pending', 'refund_requested'] },
+            },
+          })
+        : 0;
+
+      if (event.status === 'live' && activeBookings > 0) {
+        throw new AppError(
+          409,
+          `Pause sales first before deleting "${event.title}" (${activeBookings} active booking(s) exist).`,
+        );
+      }
+
+      await prisma.$transaction(async (tx) => {
+        if (ticketTypeIds.length > 0) {
+          const bookings = await tx.booking.findMany({
+            where: { ticketTypeId: { in: ticketTypeIds } },
+            select: { id: true },
+          });
+          const bookingIds = bookings.map((b) => b.id);
+          if (bookingIds.length > 0) {
+            await tx.checkin.deleteMany({ where: { bookingId: { in: bookingIds } } });
+            await tx.payment.deleteMany({ where: { bookingId: { in: bookingIds } } });
+            await tx.booking.deleteMany({ where: { id: { in: bookingIds } } });
+          }
+          await tx.waitlistEntry.deleteMany({ where: { ticketTypeId: { in: ticketTypeIds } } });
+        }
+        await tx.promoCode.deleteMany({ where: { eventId: event.id } });
+        await tx.ticketType.deleteMany({ where: { eventId: event.id } });
+        await tx.event.delete({ where: { id: event.id } });
+      });
+
+      await invalidateEventCaches(event.slug);
+
+      await logAudit({
+        orgId: req.orgId,
+        actor: req.userId!,
+        action: 'event.deleted',
+        entity: 'Event',
+        entityId: event.id,
+        metadata: { title: event.title, slug: event.slug, activeBookings },
+      });
+
+      res.json({ deleted: true, id: event.id });
     } catch (err) {
       next(err);
     }
@@ -535,7 +596,7 @@ router.get('/e', async (_req: Request, res: Response, next: NextFunction) => {
     try {
       const cached = await redis.get(cacheKey);
       if (cached) {
-        res.setHeader('Cache-Control', 'public, max-age=15, stale-while-revalidate=60');
+        res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
         return res.json(JSON.parse(cached));
       }
     } catch {
@@ -592,7 +653,7 @@ router.get('/e', async (_req: Request, res: Response, next: NextFunction) => {
       }),
     };
 
-    res.setHeader('Cache-Control', 'public, max-age=15, stale-while-revalidate=60');
+    res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
     try {
       await redis.set(cacheKey, JSON.stringify(payload), 'EX', 20);
     } catch {

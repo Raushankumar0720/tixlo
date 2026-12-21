@@ -101,6 +101,11 @@ router.get('/lookup', lookupLimiter, async (req: Request, res: Response, next: N
         ticketType: {
           include: { event: { select: { title: true, slug: true, venue: true, eventDate: true } } },
         },
+        checkins: {
+          where: { syncStatus: 'synced' },
+          orderBy: { scannedAt: 'asc' },
+          select: { scannedAt: true, gateLabel: true },
+        },
       },
       orderBy: { createdAt: 'desc' },
       take: 20,
@@ -108,6 +113,9 @@ router.get('/lookup', lookupLimiter, async (req: Request, res: Response, next: N
 
     const safeBookings = bookings.map((b) => ({
       ...b,
+      isCheckedIn: b.checkins.length > 0,
+      checkedInCount: b.checkins.length,
+      firstCheckedInAt: b.checkins[0]?.scannedAt ?? null,
       qrPayload: b.status === 'confirmed' ? b.qrPayload : null,
     }));
 

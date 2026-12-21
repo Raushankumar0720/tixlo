@@ -3,6 +3,7 @@ import { Check, Copy, Download, RotateCcw, Search, Send } from 'lucide-react';
 import { motion } from 'motion/react';
 import { toast } from 'sonner';
 import { api } from '../services/api';
+import { formatBookingStatus, formatInr } from '../utils/format';
 import { downloadTicketPdf, downloadTicketPng } from '../utils/ticketPng';
 
 export function LookupPage() {
@@ -131,21 +132,23 @@ export function LookupPage() {
             </strong>
             <span
               className={`shrink-0 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
-                b.status === 'confirmed'
-                  ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
-                  : b.status === 'refund_requested'
-                    ? 'border-purple-200 bg-purple-50 text-purple-700'
-                    : 'border-amber-200 bg-amber-50 text-amber-700'
+                b.isCheckedIn
+                  ? 'border-cyan-200 bg-cyan-50 text-cyan-700'
+                  : b.status === 'confirmed'
+                    ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                    : b.status === 'refund_requested'
+                      ? 'border-purple-200 bg-purple-50 text-purple-700'
+                      : 'border-amber-200 bg-amber-50 text-amber-700'
               }`}
             >
-              {b.status}
+              {b.isCheckedIn ? 'Admitted' : formatBookingStatus(b.status)}
             </span>
           </div>
 
           <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
             <span className="font-mono break-all">Booking ID: {b.id}</span>
             <span>·</span>
-            <span className="tabular-nums font-bold text-slate-900">₹{b.amount}</span>
+            <span className="tabular-nums font-bold text-slate-900">{formatInr(b.amount)}</span>
             <button
               type="button"
               className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
@@ -154,7 +157,7 @@ export function LookupPage() {
               {copiedId === `id-${b.id}` ? <Check size={12} /> : <Copy size={12} />}
               {copiedId === `id-${b.id}` ? 'Copied ID' : 'Copy ID'}
             </button>
-            {b.status === 'confirmed' && (
+            {b.status === 'confirmed' && !b.isCheckedIn && (
               <>
                 <button
                   type="button"
@@ -182,6 +185,20 @@ export function LookupPage() {
               </>
             )}
           </div>
+
+          {b.isCheckedIn && (
+            <div className="rounded-xl border border-cyan-200 bg-cyan-50 px-3 py-2 text-xs text-cyan-800">
+              Checked in at the gate
+              {b.firstCheckedInAt
+                ? ` on ${new Date(b.firstCheckedInAt).toLocaleString('en-IN', {
+                    timeZone: 'Asia/Kolkata',
+                    dateStyle: 'medium',
+                    timeStyle: 'short',
+                  })}`
+                : ''}
+              . Transfers and refunds are disabled after entry.
+            </div>
+          )}
 
           {b.status === 'refund_requested' && (
             <div className="rounded-xl border border-purple-200 bg-purple-50 px-3 py-2 text-xs text-purple-800">

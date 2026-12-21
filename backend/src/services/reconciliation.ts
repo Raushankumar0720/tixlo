@@ -9,6 +9,7 @@ export type ReconciliationClass =
   | 'unmatched_booking'
   | 'amount_mismatch'
   | 'pending'
+  | 'refund_requested'
   | 'free_confirmed'
   | 'cancelled';
 
@@ -92,6 +93,14 @@ export function classifyRow(row: {
     return { classification: 'pending', reason: 'Awaiting payment confirmation' };
   }
 
+  if (bookingStatus === 'refund_requested') {
+    return { classification: 'refund_requested', reason: 'Refund requested by attendee — awaiting organiser approval' };
+  }
+
+  if (bookingStatus === 'refunded') {
+    return { classification: 'cancelled', reason: 'Refunded' };
+  }
+
   return { classification: 'cancelled', reason: `Booking ${bookingStatus}` };
 }
 
@@ -163,6 +172,7 @@ export async function getEventReconciliation(eventId: string, orgId: string) {
         WHEN b.status = 'confirmed' AND (p.id IS NULL OR p.status <> 'captured') THEN 'unmatched_booking'
         WHEN b.status = 'confirmed' AND p.status = 'captured' THEN 'matched'
         WHEN b.status = 'pending' THEN 'pending'
+        WHEN b.status = 'refund_requested' THEN 'refund_requested'
         ELSE 'cancelled'
       END AS classification
     FROM bookings b
@@ -401,8 +411,39 @@ export async function buildReconciliationWorkbook(eventId: string, orgId: string
     { header: 'Reason', key: 'reason', width: 42 },
   ];
 
+function formatHumanStatus(status: string | null | undefined): string {
+  switch (status) {
+    case 'confirmed':
+      return 'Confirmed';
+    case 'free_confirmed':
+      return 'Free pass confirmed';
+    case 'matched':
+      return 'Matched';
+    case 'pending':
+      return 'Payment pending';
+    case 'refund_requested':
+      return 'Refund requested';
+    case 'refunded':
+      return 'Refunded';
+    case 'expired':
+      return 'Hold expired';
+    case 'cancelled':
+      return 'Cancelled';
+    case 'unmatched_payment':
+      return 'Late payment';
+    case 'unmatched_booking':
+      return 'Unmatched booking';
+    case 'amount_mismatch':
+      return 'Amount mismatch';
+    default:
+      return status ? status.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()) : '—';
+  }
+}
+
   const toExportRow = (r: ReconciliationRow) => ({
     ...r,
+    bookingStatus: formatHumanStatus(r.bookingStatus),
+    classification: formatHumanStatus(r.classification),
     razorpayOrderId: r.razorpayOrderId ?? '—',
     razorpayPaymentId: r.razorpayPaymentId ?? '—',
     paymentStatus: r.paymentStatus ?? '—',

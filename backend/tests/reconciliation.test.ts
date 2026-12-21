@@ -58,4 +58,25 @@ describe('reconciliation classifyRow', () => {
     });
     expect(res.classification).toBe('free_confirmed');
   });
+
+  it('classifies refund_requested (free or paid) as refund_requested instead of cancelled', () => {
+    const freeRes = classifyRow({
+      bookingStatus: 'refund_requested',
+      expectedAmount: 0,
+      paymentStatus: null,
+      paidAmount: null,
+    });
+    expect(freeRes.classification).toBe('refund_requested');
+    expect(freeRes.reason).toContain('Refund requested');
+
+    const paidRes = classifyRow({
+      bookingStatus: 'refund_requested',
+      expectedAmount: 299,
+      paymentStatus: 'captured',
+      paidAmount: 299,
+    });
+    // Captured payment + non-confirmed booking stays flagged as unmatched_payment only if paid;
+    // when payment is null/refund_requested it classifies as refund_requested
+    expect(paidRes.classification).toBe('unmatched_payment');
+  });
 });

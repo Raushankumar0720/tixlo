@@ -76,11 +76,6 @@ export function Footer() {
                   </Link>
                 </li>
                 <li>
-                  <Link to="/gate" className="transition hover:text-violet-600">
-                    Gate Scanner
-                  </Link>
-                </li>
-                <li>
                   <Link to="/contact" className="transition hover:text-violet-600">
                     Contact Support
                   </Link>
