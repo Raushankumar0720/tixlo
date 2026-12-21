@@ -4,7 +4,7 @@ import { redis } from '../config/redis';
 import { env } from '../config/env';
 
 function makeStore(prefix: string) {
-  if (env.NODE_ENV === 'test') return undefined;
+  if (env.NODE_ENV === 'test' || process.env.USE_REDIS_RATE_LIMIT !== 'true') return undefined;
   return new RedisStore({
     prefix,
     sendCommand: (...args: string[]) => redis.call(args[0], ...args.slice(1)) as Promise<any>,

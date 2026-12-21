@@ -42,10 +42,14 @@ const server = app.listen(env.PORT, async () => {
   logger.info(`🚀 Tixlo API running on http://localhost:${env.PORT}`);
   if (env.RUN_WORKERS_IN_PROCESS === 'true') {
     try {
+      await redis.ping();
       inProcessWorkers.push(startHoldExpiryWorker(), startEmailWorker(), await startSettlementWorker());
       logger.info('In-process BullMQ workers started (cost-effective single-container mode)');
-    } catch (err) {
-      logger.error({ err }, 'Failed to start in-process workers');
+    } catch (err: any) {
+      logger.warn(
+        { err: err?.message },
+        'Skipping BullMQ workers because Redis is unavailable or over quota; API stays online',
+      );
     }
   }
 });
