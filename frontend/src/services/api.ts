@@ -7,11 +7,18 @@ export function getToken(): string | null {
 export function setAuth(token: string, user: unknown) {
   localStorage.setItem('tf_token', token);
   localStorage.setItem('tf_user', JSON.stringify(user));
+  if (typeof window !== 'undefined') window.dispatchEvent(new Event('tixlo:user-updated'));
+}
+
+export function setStoredUser(user: unknown) {
+  localStorage.setItem('tf_user', JSON.stringify(user));
+  if (typeof window !== 'undefined') window.dispatchEvent(new Event('tixlo:user-updated'));
 }
 
 export function clearAuth() {
   localStorage.removeItem('tf_token');
   localStorage.removeItem('tf_user');
+  if (typeof window !== 'undefined') window.dispatchEvent(new Event('tixlo:user-updated'));
 }
 
 export function getStoredUser(): {
@@ -20,6 +27,7 @@ export function getStoredUser(): {
   email: string;
   role: 'owner' | 'volunteer';
   orgId: string | null;
+  orgName?: string | null;
 } | null {
   const raw = localStorage.getItem('tf_user');
   if (!raw) return null;
@@ -74,6 +82,14 @@ export const api = {
 
   login: (body: { email: string; password: string }) =>
     request<{ token: string; user: any; organization: any }>('/auth/login', { method: 'POST', body: JSON.stringify(body) }),
+
+  getMe: () => request<{ user: any }>('/auth/me'),
+
+  updateProfile: (body: { name?: string; organizationName?: string }) =>
+    request<{ user: any; organization: any }>('/auth/me', {
+      method: 'PATCH',
+      body: JSON.stringify(body),
+    }),
 
   forgotPassword: (email: string) =>
     request<{ message: string }>('/auth/forgot-password', { method: 'POST', body: JSON.stringify({ email }) }),
@@ -195,7 +211,13 @@ export const api = {
 
   updateEvent: (
     eventId: string,
-    body: { title?: string; venue?: string; description?: string | null; bannerUrl?: string | null },
+    body: {
+      title?: string;
+      venue?: string;
+      description?: string | null;
+      bannerUrl?: string | null;
+      eventDate?: string;
+    },
   ) =>
     request<{ event: any }>(`/events/${eventId}`, {
       method: 'PATCH',

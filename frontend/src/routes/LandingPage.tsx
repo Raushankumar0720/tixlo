@@ -311,7 +311,7 @@ export function LandingPage() {
               )}
             </div>
 
-            <p className="font-mono text-[11px] text-slate-400">
+            <p className="pl-0.5 font-mono text-[11px] leading-relaxed text-slate-400">
               ₹0 setup fee · works on any phone · Razorpay UPI &amp; cards
             </p>
 

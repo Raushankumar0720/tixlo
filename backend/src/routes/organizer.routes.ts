@@ -188,9 +188,15 @@ router.post('/bookings/:bookingId/reject-refund', async (req: Request, res: Resp
       throw new AppError(400, 'Booking does not have a pending refund request');
     }
 
+    const updatedReason = booking.refundReason
+      ? booking.refundReason.startsWith('Rejected:')
+        ? booking.refundReason
+        : `Rejected: ${booking.refundReason}`
+      : 'Rejected by organiser';
+
     await prisma.booking.update({
       where: { id: booking.id },
-      data: { status: 'confirmed' },
+      data: { status: 'confirmed', refundReason: updatedReason },
     });
 
     await logAudit({

@@ -85,6 +85,9 @@ router.post(
     try {
       if (!req.orgId) throw new AppError(400, 'Organization required');
       const { title, venue, description, bannerUrl, eventDate, customQuestions, slug, status, ticketTypes } = req.body;
+      if (new Date(eventDate).getTime() <= Date.now()) {
+        throw new AppError(400, 'Event date & time must be in the future.');
+      }
       const finalSlug = slug || makeSlug(title);
 
       const existingSlug = await prisma.event.findUnique({ where: { slug: finalSlug } });
@@ -331,9 +334,10 @@ const updateEventSchema = z.object({
   venue: z.string().trim().min(2, 'Venue must be at least 2 characters').max(200).optional(),
   description: z.string().trim().max(2000).nullable().optional(),
   bannerUrl: z.string().trim().url('Enter a valid image URL').max(500).nullable().optional().or(z.literal('')),
+  eventDate: z.coerce.date({ invalid_type_error: 'Please choose a valid event date and time' }).optional(),
 });
 
-// Update event details / banner image after publishing
+// Update event details / banner image / date after publishing
 router.patch(
   '/events/:eventId',
   authenticate,
@@ -346,7 +350,10 @@ router.patch(
         throw new AppError(404, 'Event not found');
       }
 
-      const { title, venue, description, bannerUrl } = req.body as z.infer<typeof updateEventSchema>;
+      const { title, venue, description, bannerUrl, eventDate } = req.body as z.infer<typeof updateEventSchema>;
+      if (eventDate !== undefined && new Date(eventDate).getTime() <= Date.now()) {
+        throw new AppError(400, 'Event date & time must be in the future.');
+      }
       const updated = await prisma.event.update({
         where: { id: event.id },
         data: {
@@ -354,6 +361,7 @@ router.patch(
           ...(venue !== undefined ? { venue } : {}),
           ...(description !== undefined ? { description: description || null } : {}),
           ...(bannerUrl !== undefined ? { bannerUrl: bannerUrl || null } : {}),
+          ...(eventDate !== undefined ? { eventDate } : {}),
         },
       });
 
@@ -385,6 +393,10 @@ router.patch(
       const event = await prisma.event.findUnique({ where: { id: req.params.eventId } });
       if (!event || event.orgId !== req.orgId) {
         throw new AppError(404, 'Event not found');
+      }
+
+      if (req.body.status === 'live' && new Date(event.eventDate).getTime() <= Date.now()) {
+        throw new AppError(400, 'Event date & time must be in the future.');
       }
 
       const updated = await prisma.event.update({

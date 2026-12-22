@@ -231,6 +231,78 @@ router.get('/me', authenticate, async (req: Request, res: Response, next: NextFu
   }
 });
 
+const updateProfileSchema = z.object({
+  name: z.string().trim().min(2, 'Display name must be at least 2 characters').max(80).optional(),
+  organizationName: z.string().trim().min(2, 'Organisation name must be at least 2 characters').max(120).optional(),
+});
+
+router.patch(
+  '/me',
+  authenticate,
+  validate(updateProfileSchema),
+  async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const { name, organizationName } = req.body as z.infer<typeof updateProfileSchema>;
+      if (name === undefined && organizationName === undefined) {
+        throw new AppError(400, 'Provide a display name or organisation name to update');
+      }
+
+      const user = await prisma.user.update({
+        where: { id: req.userId },
+        data: {
+          ...(name !== undefined ? { name } : {}),
+        },
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          role: true,
+          orgId: true,
+          org: { select: { id: true, name: true, accountType: true } },
+        },
+      });
+
+      let org = user.org;
+      if (organizationName !== undefined && user.role === 'owner' && user.orgId) {
+        org = await prisma.organization.update({
+          where: { id: user.orgId },
+          data: { name: organizationName },
+          select: { id: true, name: true, accountType: true },
+        });
+      }
+
+      try {
+        await redis.del(`auth:user:${req.userId}`);
+      } catch {
+        // Non-fatal
+      }
+
+      await logAudit({
+        orgId: user.orgId,
+        actor: req.userId!,
+        action: 'user.profile_updated',
+        entity: 'User',
+        entityId: user.id,
+        metadata: { name, organizationName },
+      });
+
+      res.json({
+        user: {
+          id: user.id,
+          name: user.name,
+          email: user.email,
+          role: user.role,
+          orgId: user.orgId,
+          orgName: org?.name ?? null,
+        },
+        organization: org,
+      });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
 router.post(
   '/volunteers',
   authenticate,

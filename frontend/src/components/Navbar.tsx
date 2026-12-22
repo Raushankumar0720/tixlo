@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { ChevronDown, LayoutDashboard, LogOut, Menu, PlusCircle, ShieldCheck, X } from 'lucide-react';
+import { ChevronDown, LayoutDashboard, LogOut, Menu, PlusCircle, ShieldCheck, UserCog, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { toast } from 'sonner';
 import { TixloLogo } from './TixloLogo';
-import { clearAuth, getStoredUser } from '../services/api';
+import { api, clearAuth, getStoredUser, setStoredUser } from '../services/api';
+import { getAvatarInitial, getDisplayName } from '../utils/format';
 import { ThemeToggle } from '../utils/theme';
 
 const prefetched = new Set<string>();
@@ -20,13 +21,44 @@ function prefetchRoute(path: string) {
 }
 
 export function Navbar() {
-  const user = getStoredUser();
+  const [user, setUser] = useState(() => getStoredUser());
   const navigate = useNavigate();
   const { pathname, hash } = useLocation();
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const [profileName, setProfileName] = useState('');
+  const [profileOrg, setProfileOrg] = useState('');
+  const [profileSaving, setProfileSaving] = useState(false);
   const accountRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const syncUser = () => setUser(getStoredUser());
+    window.addEventListener('tixlo:user-updated', syncUser);
+    window.addEventListener('storage', syncUser);
+    return () => {
+      window.removeEventListener('tixlo:user-updated', syncUser);
+      window.removeEventListener('storage', syncUser);
+    };
+  }, []);
+
+  const openProfileModal = async () => {
+    setAccountOpen(false);
+    setMobileOpen(false);
+    setProfileName(user?.name || '');
+    setProfileOrg(user?.orgName || '');
+    setProfileOpen(true);
+    try {
+      const res = await api.getMe();
+      if (res?.user) {
+        setProfileName(res.user.name || '');
+        setProfileOrg(res.user.org?.name || '');
+      }
+    } catch {
+      // Keep local values if fetch fails
+    }
+  };
 
   useEffect(() => {
     setMobileOpen(false);
@@ -80,8 +112,8 @@ export function Navbar() {
         : 'border-transparent text-slate-600 font-medium hover:bg-slate-100/80 hover:text-slate-900'
     }`;
 
-  const avatarInitial = (user?.email?.[0] || 'U').toUpperCase();
-  const shortEmail = user?.email?.split('@')[0] || 'Account';
+  const avatarInitial = getAvatarInitial(user);
+  const displayName = getDisplayName(user);
 
   return (
     <>
@@ -133,13 +165,14 @@ export function Navbar() {
                     onClick={() => setAccountOpen((v) => !v)}
                     aria-haspopup="menu"
                     aria-expanded={accountOpen}
+                    title={displayName}
                     className="inline-flex h-9 items-center gap-2 rounded-xl border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
                   >
-                    <span className="flex h-5 w-5 items-center justify-center rounded-md bg-violet-600 text-[11px] font-bold text-white">
+                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-violet-600 text-[11px] font-bold text-white">
                       {avatarInitial}
                     </span>
-                    <span className="hidden lg:inline max-w-[110px] truncate">{shortEmail}</span>
-                    <ChevronDown size={13} className={`text-slate-400 transition ${accountOpen ? 'rotate-180' : ''}`} />
+                    <span className="hidden lg:inline max-w-[120px] truncate">{displayName}</span>
+                    <ChevronDown size={13} className={`shrink-0 text-slate-400 transition ${accountOpen ? 'rotate-180' : ''}`} />
                   </button>
 
                   <AnimatePresence>
@@ -150,14 +183,23 @@ export function Navbar() {
                         exit={{ opacity: 0, y: 4, scale: 0.98 }}
                         transition={{ duration: 0.14 }}
                         role="menu"
-                        className="tixlo-surface-menu absolute right-0 z-50 mt-2 w-56 overflow-hidden rounded-xl p-1.5 shadow-xl shadow-black/20"
+                        className="tixlo-surface-menu absolute right-0 z-50 mt-2 w-60 overflow-hidden rounded-xl p-1.5 shadow-xl shadow-black/20"
                       >
                         <div className="border-b border-slate-100 px-2.5 py-2 mb-1">
-                          <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-                            {user.role === 'owner' ? 'Organizer' : 'Gate Volunteer'}
+                          <div className="truncate text-xs font-bold text-slate-900">{displayName}</div>
+                          <div className="truncate text-[11px] text-slate-500" title={user.email}>
+                            {user.email}
                           </div>
-                          <div className="truncate text-xs font-semibold text-slate-900">{user.email}</div>
                         </div>
+
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onClick={openProfileModal}
+                          className="tixlo-nav-link flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                        >
+                          <UserCog size={14} className="text-slate-400" /> Profile &amp; Settings
+                        </button>
 
                         {user.role === 'owner' && (
                           <>
@@ -273,6 +315,13 @@ export function Navbar() {
                     </Link>
                     <button
                       type="button"
+                      onClick={openProfileModal}
+                      className="flex w-full min-h-[44px] items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 mt-1 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+                    >
+                      <UserCog size={16} /> Profile &amp; Settings
+                    </button>
+                    <button
+                      type="button"
                       onClick={() => {
                         setMobileOpen(false);
                         setConfirmOpen(true);
@@ -337,8 +386,13 @@ export function Navbar() {
 
               <p className="mt-3 text-sm text-slate-600">
                 You&apos;ll be signed out of{' '}
-                <span className="font-semibold text-slate-900 whitespace-nowrap">{user?.email}</span>. You can sign back
-                in anytime.
+                <span
+                  title={user?.email || ''}
+                  className="inline-block max-w-full align-bottom truncate font-semibold text-slate-900"
+                >
+                  {user?.email}
+                </span>
+                . You can sign back in anytime.
               </p>
 
               <div className="mt-5 flex justify-end gap-2.5">
@@ -357,6 +411,112 @@ export function Navbar() {
                   Sign Out
                 </button>
               </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {profileOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 px-4 backdrop-blur-sm"
+            onClick={() => !profileSaving && setProfileOpen(false)}
+          >
+            <motion.div
+              initial={{ scale: 0.95, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.95, opacity: 0 }}
+              transition={{ duration: 0.15 }}
+              onClick={(e) => e.stopPropagation()}
+              className="tixlo-surface-menu w-full max-w-md rounded-2xl p-6 shadow-2xl text-slate-900"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="profile-dialog-title"
+            >
+              <div className="flex items-start justify-between gap-3 mb-4">
+                <h3 id="profile-dialog-title" className="text-base font-bold text-slate-900">
+                  Profile &amp; Settings
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => !profileSaving && setProfileOpen(false)}
+                  className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                  aria-label="Close"
+                >
+                  <X size={16} />
+                </button>
+              </div>
+              <form
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  setProfileSaving(true);
+                  try {
+                    const res = await api.updateProfile({
+                      name: profileName.trim(),
+                      ...(user?.role === 'owner' && profileOrg.trim()
+                        ? { organizationName: profileOrg.trim() }
+                        : {}),
+                    });
+                    setStoredUser(res.user);
+                    toast.success('Profile updated');
+                    setProfileOpen(false);
+                  } catch (err: any) {
+                    toast.error(err.message || 'Failed to update profile');
+                  } finally {
+                    setProfileSaving(false);
+                  }
+                }}
+                className="space-y-3"
+              >
+                <label className="block text-xs font-medium text-slate-600">
+                  Display Name
+                  <input
+                    className="mt-1"
+                    value={profileName}
+                    onChange={(e) => setProfileName(e.target.value)}
+                    required
+                    minLength={2}
+                    maxLength={80}
+                    placeholder="Your name"
+                  />
+                </label>
+                {user?.role === 'owner' && (
+                  <label className="block text-xs font-medium text-slate-600">
+                    Organisation Name
+                    <input
+                      className="mt-1"
+                      value={profileOrg}
+                      onChange={(e) => setProfileOrg(e.target.value)}
+                      minLength={2}
+                      maxLength={120}
+                      placeholder="College society / club name"
+                    />
+                  </label>
+                )}
+                <div className="rounded-xl bg-slate-50 px-3 py-2 text-xs text-slate-500">
+                  Email: <span className="font-medium text-slate-700">{user?.email}</span>
+                </div>
+                <div className="flex justify-end gap-2 pt-2">
+                  <button
+                    type="button"
+                    disabled={profileSaving}
+                    onClick={() => setProfileOpen(false)}
+                    className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={profileSaving}
+                    className="rounded-xl bg-violet-600 px-4 py-2 text-sm font-semibold text-white hover:bg-violet-500 disabled:opacity-50"
+                  >
+                    {profileSaving ? 'Saving...' : 'Save Profile'}
+                  </button>
+                </div>
+              </form>
             </motion.div>
           </motion.div>
         )}

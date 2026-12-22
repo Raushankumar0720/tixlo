@@ -34,3 +34,21 @@ export function formatBookingStatus(status: string | null | undefined): string {
       return status ? status.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()) : 'Unknown';
   }
 }
+
+export function getDisplayName(
+  user?: { name?: string | null; orgName?: string | null; email?: string | null } | null,
+): string {
+  const display = user?.name?.trim();
+  if (display) return display;
+  const org = user?.orgName?.trim();
+  if (org) return org;
+  const localPart = user?.email?.split('@')[0]?.trim();
+  if (localPart) return localPart;
+  return 'Organiser';
+}
+
+export function getAvatarInitial(
+  user?: { name?: string | null; orgName?: string | null; email?: string | null } | null,
+): string {
+  return (getDisplayName(user)[0] || 'O').toUpperCase();
+}

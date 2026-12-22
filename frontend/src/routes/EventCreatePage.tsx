@@ -105,7 +105,7 @@ export function EventCreatePage() {
   const submitEvent = async (status: 'live' | 'draft') => {
     const localErrors = validateEvent({ title, venue, datePart, tiers });
     const eventIso = buildEventIsoDate();
-    if (status === 'live' && new Date(eventIso).getTime() <= Date.now()) {
+    if (new Date(eventIso).getTime() <= Date.now()) {
       localErrors.eventDate = 'Event date & time must be in the future.';
     }
     if (Object.keys(localErrors).length > 0) {

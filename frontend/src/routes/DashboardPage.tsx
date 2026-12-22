@@ -1,7 +1,7 @@
 import { FormEvent, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ThemeToggle, useTheme } from '../utils/theme';
-import { formatBookingStatus, formatInr } from '../utils/format';
+import { formatBookingStatus, formatInr, getAvatarInitial, getDisplayName } from '../utils/format';
 import {
   Download,
   ExternalLink,
@@ -28,11 +28,12 @@ import {
   Bell,
   FileSpreadsheet,
   Menu,
+  UserCog,
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell, CartesianGrid } from 'recharts';
 import { toast } from 'sonner';
-import { API_BASE, api, clearAuth, getStoredUser, getToken } from '../services/api';
+import { API_BASE, api, clearAuth, getStoredUser, getToken, setStoredUser } from '../services/api';
 import { downloadEventPosterPng } from '../utils/ticketPng';
 
 function ProgressRing({ percent, color }: { percent: number; color: string }) {
@@ -65,7 +66,20 @@ function ProgressRing({ percent, color }: { percent: number; color: string }) {
 export function DashboardPage() {
   const navigate = useNavigate();
   const { resolvedTheme } = useTheme();
-  const user = getStoredUser();
+  const [user, setUser] = useState(() => getStoredUser());
+
+  useEffect(() => {
+    const syncUser = () => setUser(getStoredUser());
+    window.addEventListener('tixlo:user-updated', syncUser);
+    window.addEventListener('storage', syncUser);
+    return () => {
+      window.removeEventListener('tixlo:user-updated', syncUser);
+      window.removeEventListener('storage', syncUser);
+    };
+  }, []);
+
+  const displayName = getDisplayName(user);
+  const avatarInitial = getAvatarInitial(user);
 
   const [events, setEvents] = useState<any[]>([]);
   const [selectedEventId, setSelectedEventId] = useState('');
@@ -110,8 +124,16 @@ export function DashboardPage() {
     venue: string;
     description: string;
     bannerUrl: string;
+    eventDate: string; // YYYY-MM-DD in IST
+    eventTime: string; // HH:mm in IST
+    originalIso: string;
   } | null>(null);
   const [editEventSaving, setEditEventSaving] = useState(false);
+  const [editDateError, setEditDateError] = useState('');
+  const [profileModalOpen, setProfileModalOpen] = useState(false);
+  const [profileName, setProfileName] = useState('');
+  const [profileOrg, setProfileOrg] = useState('');
+  const [profileSaving, setProfileSaving] = useState(false);
   const [deleteEventTarget, setDeleteEventTarget] = useState<any>(null);
   const [deletingEvent, setDeletingEvent] = useState(false);
   const loadSeqRef = useRef(0);
@@ -206,14 +228,56 @@ export function DashboardPage() {
     return () => es.close();
   }, [selectedEventId]);
 
+  const toIstDateAndTime = (iso: string) => {
+    const d = new Date(iso);
+    const istDate = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Kolkata',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).format(d);
+    const istTime = new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Asia/Kolkata',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    }).format(d);
+    return { istDate, istTime };
+  };
+
+  const openProfileModal = async () => {
+    setProfileName(user?.name || '');
+    setProfileOrg(user?.orgName || '');
+    setProfileModalOpen(true);
+    try {
+      const res = await api.getMe();
+      if (res?.user) {
+        setProfileName(res.user.name || '');
+        setProfileOrg(res.user.org?.name || '');
+      }
+    } catch {
+      // Keep local values
+    }
+  };
+
   const handleToggleEventStatus = async (evId?: string, currentStatus?: string) => {
     const targetId = evId || reconciliation?.event?.id;
     const statusNow = currentStatus || reconciliation?.event?.status;
     if (!targetId) return;
     const nextStatus = statusNow === 'live' ? 'closed' : 'live';
+    const targetEvent = events.find((e) => e.id === targetId) || reconciliation?.event;
+    if (nextStatus === 'live' && targetEvent?.eventDate && new Date(targetEvent.eventDate).getTime() <= Date.now()) {
+      toast.error('Event date & time must be in the future.');
+      return;
+    }
     try {
       await api.updateEventStatus(targetId, nextStatus);
-      toast.success(`Event is now ${nextStatus.toUpperCase()}`);
+      // Immediately sync UI state so toast and button label never lag
+      setEvents((prev) => prev.map((ev) => (ev.id === targetId ? { ...ev, status: nextStatus } : ev)));
+      setReconciliation((prev: any) =>
+        prev?.event?.id === targetId ? { ...prev, event: { ...prev.event, status: nextStatus } } : prev,
+      );
+      toast.success(nextStatus === 'live' ? 'Event is now LIVE' : 'Event sales PAUSED');
       await Promise.all([loadEvents(), loadEventDetails(selectedEventId)]);
     } catch (err: any) {
       toast.error(err.message || 'Failed to update status');
@@ -527,6 +591,13 @@ export function DashboardPage() {
                 </Link>
                 <button
                   type="button"
+                  onClick={openProfileModal}
+                  className="flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-500 transition hover:bg-slate-50 hover:text-slate-900"
+                >
+                  <UserCog size={17} /> <span>Profile &amp; Settings</span>
+                </button>
+                <button
+                  type="button"
                   onClick={() => setLogoutOpen(true)}
                   className="flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium text-rose-500 transition hover:bg-rose-50"
                 >
@@ -642,6 +713,18 @@ export function DashboardPage() {
             )}
 
             <ThemeToggle compact />
+
+            <button
+              type="button"
+              onClick={openProfileModal}
+              title={displayName}
+              className="hidden sm:inline-flex h-9 items-center gap-2 rounded-xl border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-50"
+            >
+              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-violet-600 text-[11px] font-bold text-white">
+                {avatarInitial}
+              </span>
+              <span className="max-w-[110px] truncate">{displayName}</span>
+            </button>
 
             <button
               type="button"
@@ -1443,10 +1526,14 @@ export function DashboardPage() {
             {/* Organizer Profile Card */}
             <div className="flex flex-col items-center text-center pt-1">
               <div className="flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-violet-500 to-orange-400 text-xl font-extrabold text-white shadow-md">
-                {user?.name?.charAt(0).toUpperCase() || 'T'}
+                {avatarInitial}
               </div>
-              <div className="mt-3 font-bold text-slate-900">{user?.name || 'Organizer'}</div>
-              <div className="text-xs text-slate-500 break-all">{user?.email}</div>
+              <div className="mt-3 max-w-full truncate font-bold text-slate-900" title={displayName}>
+                {displayName}
+              </div>
+              <div className="max-w-full truncate text-xs text-slate-500" title={user?.email || ''}>
+                {user?.email}
+              </div>
             </div>
 
             {/* Events Posted (Applify Coral + Violet Cards with Toggle) */}
@@ -1556,18 +1643,23 @@ export function DashboardPage() {
                 <div className="space-y-2">
                   <button
                     type="button"
-                    onClick={() =>
+                    onClick={() => {
+                      const { istDate, istTime } = toIstDateAndTime(reconciliation.event.eventDate);
+                      setEditDateError('');
                       setEditEventModal({
                         id: reconciliation.event.id,
                         title: reconciliation.event.title || '',
                         venue: reconciliation.event.venue || '',
                         description: reconciliation.event.description || '',
                         bannerUrl: reconciliation.event.bannerUrl || '',
-                      })
-                    }
+                        eventDate: istDate,
+                        eventTime: istTime,
+                        originalIso: reconciliation.event.eventDate,
+                      });
+                    }}
                     className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100"
                   >
-                    <Pencil size={12} /> Edit Event / Banner
+                    <Pencil size={12} /> Edit Event / Date
                   </button>
                   <button
                     type="button"
@@ -2016,6 +2108,13 @@ export function DashboardPage() {
                 onSubmit={async (e) => {
                   e.preventDefault();
                   if (!editEventModal) return;
+                  const newIso = new Date(`${editEventModal.eventDate}T${editEventModal.eventTime || '18:00'}:00+05:30`).toISOString();
+                  if (Number.isNaN(new Date(newIso).getTime()) || new Date(newIso).getTime() <= Date.now()) {
+                    setEditDateError('Event date & time must be in the future.');
+                    toast.error('Event date & time must be in the future.');
+                    return;
+                  }
+                  setEditDateError('');
                   setEditEventSaving(true);
                   try {
                     await api.updateEvent(editEventModal.id, {
@@ -2023,8 +2122,9 @@ export function DashboardPage() {
                       venue: editEventModal.venue,
                       description: editEventModal.description.trim() || null,
                       bannerUrl: editEventModal.bannerUrl.trim() || null,
+                      eventDate: newIso,
                     });
-                    toast.success('Event details & banner updated!');
+                    toast.success('Event details & date updated!');
                     setEditEventModal(null);
                     await Promise.all([loadEvents(), loadEventDetails(selectedEventId)]);
                   } catch (err: any) {
@@ -2045,6 +2145,40 @@ export function DashboardPage() {
                     minLength={2}
                   />
                 </label>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <label className="!text-slate-600">
+                    Event Date (IST)
+                    <input
+                      type="date"
+                      className={`mt-1 ${lightInputCls}`}
+                      value={editEventModal.eventDate}
+                      onChange={(e) => {
+                        setEditDateError('');
+                        setEditEventModal({ ...editEventModal, eventDate: e.target.value });
+                      }}
+                      required
+                    />
+                  </label>
+                  <label className="!text-slate-600">
+                    Start Time (IST)
+                    <input
+                      type="time"
+                      className={`mt-1 ${lightInputCls}`}
+                      value={editEventModal.eventTime}
+                      onChange={(e) => {
+                        setEditDateError('');
+                        setEditEventModal({ ...editEventModal, eventTime: e.target.value });
+                      }}
+                      required
+                    />
+                  </label>
+                </div>
+                {editDateError && <p className="text-xs font-medium text-rose-600">{editDateError}</p>}
+                {(reconciliation?.summary?.totalRows ?? 0) > 0 && (
+                  <div className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
+                    {reconciliation.summary.totalRows} booking(s) already exist. Existing QR passes stay valid, but remember to notify attendees if you change the date or time.
+                  </div>
+                )}
                 <label className="!text-slate-600">
                   Venue
                   <input
@@ -2094,6 +2228,106 @@ export function DashboardPage() {
                     className="rounded-xl bg-violet-600 px-4 py-2 text-xs font-semibold text-white hover:bg-violet-500 disabled:opacity-50"
                   >
                     {editEventSaving ? 'Saving...' : 'Save Changes'}
+                  </button>
+                </div>
+              </form>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Profile & Settings Modal */}
+      <AnimatePresence>
+        {profileModalOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 px-4 backdrop-blur-sm"
+            onClick={() => !profileSaving && setProfileModalOpen(false)}
+          >
+            <motion.div
+              initial={{ scale: 0.95, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.95, opacity: 0 }}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl text-slate-900"
+            >
+              <div className="flex items-start justify-between mb-4">
+                <h3 className="text-base font-bold">Profile &amp; Settings</h3>
+                <button
+                  type="button"
+                  onClick={() => !profileSaving && setProfileModalOpen(false)}
+                  className="text-slate-400 hover:text-slate-700"
+                >
+                  <X size={16} />
+                </button>
+              </div>
+              <form
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  setProfileSaving(true);
+                  try {
+                    const res = await api.updateProfile({
+                      name: profileName.trim(),
+                      ...(user?.role === 'owner' && profileOrg.trim()
+                        ? { organizationName: profileOrg.trim() }
+                        : {}),
+                    });
+                    setStoredUser(res.user);
+                    toast.success('Profile updated');
+                    setProfileModalOpen(false);
+                  } catch (err: any) {
+                    toast.error(err.message || 'Failed to update profile');
+                  } finally {
+                    setProfileSaving(false);
+                  }
+                }}
+                className="space-y-3"
+              >
+                <label className="!text-slate-600">
+                  Display Name
+                  <input
+                    className={`mt-1 ${lightInputCls}`}
+                    value={profileName}
+                    onChange={(e) => setProfileName(e.target.value)}
+                    required
+                    minLength={2}
+                    maxLength={80}
+                    placeholder="Your name"
+                  />
+                </label>
+                {user?.role === 'owner' && (
+                  <label className="!text-slate-600">
+                    Organisation Name
+                    <input
+                      className={`mt-1 ${lightInputCls}`}
+                      value={profileOrg}
+                      onChange={(e) => setProfileOrg(e.target.value)}
+                      minLength={2}
+                      maxLength={120}
+                      placeholder="College society / club name"
+                    />
+                  </label>
+                )}
+                <div className="rounded-xl bg-slate-50 px-3 py-2 text-xs text-slate-500">
+                  Email: <span className="font-medium text-slate-700">{user?.email}</span>
+                </div>
+                <div className="flex justify-end gap-2 pt-2">
+                  <button
+                    type="button"
+                    disabled={profileSaving}
+                    onClick={() => setProfileModalOpen(false)}
+                    className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={profileSaving}
+                    className="rounded-xl bg-violet-600 px-4 py-2 text-xs font-semibold text-white hover:bg-violet-500 disabled:opacity-50"
+                  >
+                    {profileSaving ? 'Saving...' : 'Save Profile'}
                   </button>
                 </div>
               </form>
