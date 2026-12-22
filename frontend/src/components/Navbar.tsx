@@ -4,7 +4,8 @@ import { ChevronDown, LayoutDashboard, LogOut, Menu, PlusCircle, ShieldCheck, Us
 import { AnimatePresence, motion } from 'motion/react';
 import { toast } from 'sonner';
 import { TixloLogo } from './TixloLogo';
-import { api, clearAuth, getStoredUser, setStoredUser } from '../services/api';
+import { ProfileSettingsModal } from './ProfileSettingsModal';
+import { clearAuth, getStoredUser } from '../services/api';
 import { getAvatarInitial, getDisplayName } from '../utils/format';
 import { ThemeToggle } from '../utils/theme';
 
@@ -28,9 +29,6 @@ export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
-  const [profileName, setProfileName] = useState('');
-  const [profileOrg, setProfileOrg] = useState('');
-  const [profileSaving, setProfileSaving] = useState(false);
   const accountRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -43,21 +41,10 @@ export function Navbar() {
     };
   }, []);
 
-  const openProfileModal = async () => {
+  const openProfileModal = () => {
     setAccountOpen(false);
     setMobileOpen(false);
-    setProfileName(user?.name || '');
-    setProfileOrg(user?.orgName || '');
     setProfileOpen(true);
-    try {
-      const res = await api.getMe();
-      if (res?.user) {
-        setProfileName(res.user.name || '');
-        setProfileOrg(res.user.org?.name || '');
-      }
-    } catch {
-      // Keep local values if fetch fails
-    }
   };
 
   useEffect(() => {
@@ -416,111 +403,7 @@ export function Navbar() {
         )}
       </AnimatePresence>
 
-      <AnimatePresence>
-        {profileOpen && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 px-4 backdrop-blur-sm"
-            onClick={() => !profileSaving && setProfileOpen(false)}
-          >
-            <motion.div
-              initial={{ scale: 0.95, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.95, opacity: 0 }}
-              transition={{ duration: 0.15 }}
-              onClick={(e) => e.stopPropagation()}
-              className="tixlo-surface-menu w-full max-w-md rounded-2xl p-6 shadow-2xl text-slate-900"
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="profile-dialog-title"
-            >
-              <div className="flex items-start justify-between gap-3 mb-4">
-                <h3 id="profile-dialog-title" className="text-base font-bold text-slate-900">
-                  Profile &amp; Settings
-                </h3>
-                <button
-                  type="button"
-                  onClick={() => !profileSaving && setProfileOpen(false)}
-                  className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
-                  aria-label="Close"
-                >
-                  <X size={16} />
-                </button>
-              </div>
-              <form
-                onSubmit={async (e) => {
-                  e.preventDefault();
-                  setProfileSaving(true);
-                  try {
-                    const res = await api.updateProfile({
-                      name: profileName.trim(),
-                      ...(user?.role === 'owner' && profileOrg.trim()
-                        ? { organizationName: profileOrg.trim() }
-                        : {}),
-                    });
-                    setStoredUser(res.user);
-                    toast.success('Profile updated');
-                    setProfileOpen(false);
-                  } catch (err: any) {
-                    toast.error(err.message || 'Failed to update profile');
-                  } finally {
-                    setProfileSaving(false);
-                  }
-                }}
-                className="space-y-3"
-              >
-                <label className="block text-xs font-medium text-slate-600">
-                  Display Name
-                  <input
-                    className="mt-1"
-                    value={profileName}
-                    onChange={(e) => setProfileName(e.target.value)}
-                    required
-                    minLength={2}
-                    maxLength={80}
-                    placeholder="Your name"
-                  />
-                </label>
-                {user?.role === 'owner' && (
-                  <label className="block text-xs font-medium text-slate-600">
-                    Organisation Name
-                    <input
-                      className="mt-1"
-                      value={profileOrg}
-                      onChange={(e) => setProfileOrg(e.target.value)}
-                      minLength={2}
-                      maxLength={120}
-                      placeholder="College society / club name"
-                    />
-                  </label>
-                )}
-                <div className="rounded-xl bg-slate-50 px-3 py-2 text-xs text-slate-500">
-                  Email: <span className="font-medium text-slate-700">{user?.email}</span>
-                </div>
-                <div className="flex justify-end gap-2 pt-2">
-                  <button
-                    type="button"
-                    disabled={profileSaving}
-                    onClick={() => setProfileOpen(false)}
-                    className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={profileSaving}
-                    className="rounded-xl bg-violet-600 px-4 py-2 text-sm font-semibold text-white hover:bg-violet-500 disabled:opacity-50"
-                  >
-                    {profileSaving ? 'Saving...' : 'Save Profile'}
-                  </button>
-                </div>
-              </form>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <ProfileSettingsModal open={profileOpen} onClose={() => setProfileOpen(false)} />
     </>
   );
 }

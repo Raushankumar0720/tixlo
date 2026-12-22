@@ -93,7 +93,14 @@ router.post('/register', authLimiter, validate(registerSchema), async (req: Requ
     const token = signToken({ userId: user.id, role: 'owner', orgId: org.id });
     res.status(201).json({
       token,
-      user: { id: user.id, name: user.name, email: user.email, role: user.role, orgId: user.orgId },
+      user: {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        orgId: user.orgId,
+        orgName: org.name,
+      },
       organization: org,
     });
   } catch (err) {
@@ -118,7 +125,14 @@ router.post('/login', authLimiter, validate(loginSchema), async (req: Request, r
 
     res.json({
       token,
-      user: { id: user.id, name: user.name, email: user.email, role: user.role, orgId: user.orgId },
+      user: {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        orgId: user.orgId,
+        orgName: user.org?.name ?? null,
+      },
       organization: user.org,
     });
   } catch (err) {
@@ -225,7 +239,12 @@ router.get('/me', authenticate, async (req: Request, res: Response, next: NextFu
       },
     });
     if (!user) throw new AppError(404, 'User not found');
-    res.json({ user });
+    res.json({
+      user: {
+        ...user,
+        orgName: user.org?.name ?? null,
+      },
+    });
   } catch (err) {
     next(err);
   }

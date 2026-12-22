@@ -119,7 +119,10 @@ export function AuthPage() {
           ? await api.login({ email, password })
           : await api.register({ name, email, password, organizationName, accountType });
 
-      setAuth(res.token, res.user);
+      setAuth(res.token, {
+        ...res.user,
+        orgName: res.user?.orgName ?? res.organization?.name ?? null,
+      });
       toast.success(mode === 'login' ? `Welcome back, ${res.user.name}` : 'Organizer account created!');
       navigate(res.user.role === 'volunteer' ? '/gate' : '/dashboard');
     } catch (err: any) {
