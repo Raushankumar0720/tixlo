@@ -21,32 +21,32 @@ const CAPABILITY_CARDS = [
     id: 'locks',
     title: 'Zero Double Bookings',
     caption: 'Ticket capacity holds for 10 minutes at checkout so you never oversell a drop.',
-    glow: 'radial-gradient(circle at 90% 10%, rgba(124, 58, 237, 0.24), transparent 58%)',
-    iconTone: 'text-violet-300 bg-violet-500/15 ring-violet-400/25',
+    glowClass: 'tixlo-feature-glow-violet',
+    iconTone: 'text-violet-700 bg-violet-100 ring-violet-200 dark:text-violet-300 dark:bg-violet-500/15 dark:ring-violet-400/25',
     icon: ShieldCheck,
   },
   {
     id: 'payments',
     title: 'Instant UPI Tickets',
     caption: 'Payments verify automatically via Razorpay and email a QR pass in seconds.',
-    glow: 'radial-gradient(circle at 90% 10%, rgba(6, 182, 212, 0.20), transparent 58%)',
-    iconTone: 'text-cyan-300 bg-cyan-500/15 ring-cyan-400/25',
+    glowClass: 'tixlo-feature-glow-cyan',
+    iconTone: 'text-cyan-700 bg-cyan-100 ring-cyan-200 dark:text-cyan-300 dark:bg-cyan-500/15 dark:ring-cyan-400/25',
     icon: CreditCard,
   },
   {
     id: 'offline',
     title: 'Works Without Signal',
     caption: 'Cache the guest list once and scan passes in Airplane Mode at the gate.',
-    glow: 'radial-gradient(circle at 90% 10%, rgba(124, 58, 237, 0.22), transparent 58%)',
-    iconTone: 'text-violet-300 bg-violet-500/15 ring-violet-400/25',
+    glowClass: 'tixlo-feature-glow-violet',
+    iconTone: 'text-violet-700 bg-violet-100 ring-violet-200 dark:text-violet-300 dark:bg-violet-500/15 dark:ring-violet-400/25',
     icon: WifiOff,
   },
   {
     id: 'audit',
     title: '1-Click Excel Reports',
     caption: 'Track live ticket sales, gate check-ins, and download clean audit sheets.',
-    glow: 'radial-gradient(circle at 90% 10%, rgba(6, 182, 212, 0.20), transparent 58%)',
-    iconTone: 'text-cyan-300 bg-cyan-500/15 ring-cyan-400/25',
+    glowClass: 'tixlo-feature-glow-cyan',
+    iconTone: 'text-cyan-700 bg-cyan-100 ring-cyan-200 dark:text-cyan-300 dark:bg-cyan-500/15 dark:ring-cyan-400/25',
     icon: FileSpreadsheet,
   },
 ];
@@ -90,14 +90,14 @@ function BlueprintDecor({ variant = 'hero' }: { variant?: 'hero' | 'cta' }) {
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
       {/* Corner soft gradient blocks kept away from text */}
-      <div className="absolute -bottom-24 -left-20 h-64 w-64 rounded-[3rem] bg-gradient-to-tr from-[#4338CA]/35 via-[#7C3AED]/20 to-transparent blur-[1px] ring-1 ring-white/10" />
-      <div className="absolute -top-20 -right-16 h-64 w-64 rounded-[3rem] bg-gradient-to-bl from-[#7C3AED]/30 via-[#06B6D4]/15 to-transparent ring-1 ring-white/10" />
+      <div className="tixlo-decor-block-a absolute -bottom-24 -left-20 h-64 w-64 rounded-[3rem] blur-[1px]" />
+      <div className="tixlo-decor-block-b absolute -top-20 -right-16 h-64 w-64 rounded-[3rem]" />
       {variant === 'hero' && (
         <>
-          <div className="absolute top-6 left-[34%] h-24 w-24 rounded-full bg-white/[0.03] ring-1 ring-white/[0.06]" />
-          <div className="absolute -bottom-16 right-[26%] h-40 w-40 rounded-full bg-white/[0.025] ring-1 ring-white/[0.06]" />
-          <span className="absolute top-8 left-8 font-mono text-xs text-violet-400/50">+</span>
-          <span className="absolute bottom-8 right-10 font-mono text-xs text-cyan-300/40">+</span>
+          <div className="absolute top-6 left-[34%] h-24 w-24 rounded-full bg-violet-500/[0.04] ring-1 ring-violet-500/[0.08] dark:bg-white/[0.03] dark:ring-white/[0.06]" />
+          <div className="absolute -bottom-16 right-[26%] h-40 w-40 rounded-full bg-cyan-500/[0.04] ring-1 ring-cyan-500/[0.08] dark:bg-white/[0.025] dark:ring-white/[0.06]" />
+          <span className="absolute top-8 left-8 font-mono text-xs text-violet-600/40 dark:text-violet-400/50">+</span>
+          <span className="absolute bottom-8 right-10 font-mono text-xs text-cyan-600/40 dark:text-cyan-300/40">+</span>
         </>
       )}
     </div>
@@ -240,33 +240,33 @@ export function LandingPage() {
       transition={{ duration: 0.22 }}
       className="mx-auto max-w-6xl px-4 py-8 sm:py-10 space-y-12"
     >
-      {/* Blueprint Hero Banner (consistent high-contrast centerpiece in all themes) */}
+      {/* Blueprint Hero Banner (adapts cleanly to both Light & Dark themes) */}
       <section className="tixlo-blueprint tixlo-hero-surface relative overflow-hidden rounded-3xl p-6 sm:p-11 lg:p-12">
         <BlueprintDecor variant="hero" />
 
         <div className="relative grid grid-cols-1 gap-9 lg:grid-cols-12 lg:items-center lg:gap-10">
           {/* Left Copy */}
           <div className="lg:col-span-6 space-y-5">
-            <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-3.5 py-1.5 backdrop-blur-sm">
-              <span className="h-1.5 w-1.5 rounded-full bg-cyan-300 shrink-0" />
-              <span className="font-mono text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-slate-200 whitespace-nowrap">
+            <div className="inline-flex items-center gap-2 rounded-full border border-violet-200 bg-white/90 px-3.5 py-1.5 backdrop-blur-sm dark:border-white/15 dark:bg-white/[0.06]">
+              <span className="h-1.5 w-1.5 rounded-full bg-cyan-600 dark:bg-cyan-300 shrink-0" />
+              <span className="font-mono text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-200 whitespace-nowrap">
                 College Fests · Workshops · Live Shows
               </span>
             </div>
 
-            <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-[1.08]">
+            <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-[1.08]">
               Sell out faster.{' '}
-              <span className="text-cyan-300">Scan offline.</span>
+              <span className="text-cyan-700 dark:text-cyan-300">Scan offline.</span>
             </h1>
 
-            <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-md">
+            <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed max-w-md">
               Launch your event page in 60 seconds with capacity-locked checkout, instant QR passes, and live gate stats.
             </p>
 
             <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 pt-1">
               <Link
                 to={primaryHref}
-                className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-violet-600 px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-violet-600/30 transition hover:bg-violet-500"
+                className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-violet-600 px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-violet-600/25 transition hover:bg-violet-500"
               >
                 {primaryLabel} <ArrowRight size={16} />
               </Link>
@@ -277,14 +277,14 @@ export function LandingPage() {
                     e.preventDefault();
                     document.getElementById('events')?.scrollIntoView({ behavior: 'smooth' });
                   }}
-                  className="inline-flex w-full sm:w-auto items-center justify-center rounded-xl border border-white/20 bg-white/[0.07] px-5 py-3.5 text-sm font-semibold text-white backdrop-blur-sm transition hover:bg-white/[0.14]"
+                  className="tixlo-secondary-hero-btn inline-flex w-full sm:w-auto items-center justify-center rounded-xl px-5 py-3.5 text-sm font-semibold backdrop-blur-sm transition"
                 >
                   Find an event
                 </a>
               ) : (
                 <Link
                   to="/lookup"
-                  className="inline-flex w-full sm:w-auto items-center justify-center rounded-xl border border-white/20 bg-white/[0.07] px-5 py-3.5 text-sm font-semibold text-white backdrop-blur-sm transition hover:bg-white/[0.14]"
+                  className="tixlo-secondary-hero-btn inline-flex w-full sm:w-auto items-center justify-center rounded-xl px-5 py-3.5 text-sm font-semibold backdrop-blur-sm transition"
                 >
                   Find My Ticket
                 </Link>
@@ -292,38 +292,38 @@ export function LandingPage() {
             </div>
 
             <div className="space-y-1.5 pt-0.5">
-              <p className="font-mono text-[11px] leading-relaxed text-slate-200">
+              <p className="font-mono text-[11px] leading-relaxed text-slate-700 dark:text-slate-200">
                 0% Tixlo platform fee — pass the 2.36% gateway fee to buyers, or absorb it. Free events cost ₹0.
               </p>
-              <p className="font-mono text-[11px] leading-relaxed text-cyan-200/90">
+              <p className="font-mono text-[11px] leading-relaxed text-cyan-800 dark:text-cyan-200/90">
                 Payouts T+2/T+3 after your event · Secured by Razorpay
               </p>
             </div>
 
-            <div className="grid grid-cols-3 gap-4 border-t border-white/10 pt-5 max-w-md">
+            <div className="grid grid-cols-3 gap-4 border-t border-slate-200 dark:border-white/10 pt-5 max-w-md">
               <div>
-                <div className="text-lg font-extrabold text-white">60s</div>
-                <div className="font-mono text-[11px] text-slate-300">Event launch</div>
+                <div className="text-lg font-extrabold text-slate-900 dark:text-white">60s</div>
+                <div className="font-mono text-[11px] text-slate-600 dark:text-slate-300">Event launch</div>
               </div>
               <div>
-                <div className="text-lg font-extrabold text-cyan-300">10 min</div>
-                <div className="font-mono text-[11px] text-slate-300">Ticket hold</div>
+                <div className="text-lg font-extrabold text-cyan-700 dark:text-cyan-300">10 min</div>
+                <div className="font-mono text-[11px] text-slate-600 dark:text-slate-300">Ticket hold</div>
               </div>
               <div>
-                <div className="text-lg font-extrabold text-violet-300">2.36%</div>
-                <div className="font-mono text-[11px] text-slate-300">Paid gateway fee</div>
+                <div className="text-lg font-extrabold text-violet-700 dark:text-violet-300">2.36%</div>
+                <div className="font-mono text-[11px] text-slate-600 dark:text-slate-300">Paid gateway fee</div>
               </div>
             </div>
           </div>
 
           {/* Right: Illustrative Fest Workflow Card */}
           <div className="lg:col-span-6">
-            <div className="mx-auto max-w-md rounded-2xl border border-white/15 bg-[#111536]/90 p-4 sm:p-5 shadow-2xl shadow-black/40 backdrop-blur-md">
+            <div className="tixlo-hero-panel mx-auto max-w-md rounded-2xl p-4 sm:p-5 backdrop-blur-md">
               <div className="flex items-center justify-between mb-3 px-0.5">
-                <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-200">
+                <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-200">
                   Sample Fest Workflow
                 </span>
-                <span className="inline-flex items-center gap-1.5 rounded-md border border-cyan-400/25 bg-cyan-400/10 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-cyan-200">
+                <span className="inline-flex items-center gap-1.5 rounded-md border border-cyan-200 bg-cyan-50 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-cyan-800 dark:border-cyan-400/25 dark:bg-cyan-400/10 dark:text-cyan-200">
                   Example
                 </span>
               </div>
@@ -331,70 +331,70 @@ export function LandingPage() {
               {liveEvents[0] ? (
                 <Link
                   to={`/e/${liveEvents[0].slug}`}
-                  className="group rounded-xl border border-white/10 bg-white/[0.05] p-3.5 flex items-center justify-between gap-3 transition hover:border-violet-400/50 hover:bg-white/[0.08]"
+                  className="tixlo-hero-subcard tixlo-hero-subcard-hover group rounded-xl p-3.5 flex items-center justify-between gap-3 transition"
                 >
                   <div className="min-w-0">
-                    <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-violet-300">
+                    <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-violet-700 dark:text-violet-300">
                       01 · Publish Event
                     </div>
-                    <div className="text-sm font-bold text-white mt-0.5 truncate group-hover:text-cyan-200 transition">
+                    <div className="text-sm font-bold text-slate-900 dark:text-white mt-0.5 truncate group-hover:text-violet-700 dark:group-hover:text-cyan-200 transition">
                       {liveEvents[0].title}
                     </div>
                   </div>
-                  <span className="rounded-lg border border-violet-400/35 bg-violet-500/20 px-2.5 py-1 text-xs font-bold text-violet-200 shrink-0 tabular-nums">
+                  <span className="rounded-lg border border-violet-200 bg-violet-100 px-2.5 py-1 text-xs font-bold text-violet-800 dark:border-violet-400/35 dark:bg-violet-500/20 dark:text-violet-200 shrink-0 tabular-nums">
                     {getPriceBadgeLabel(liveEvents[0].lowestPrice, liveEvents[0].hasPaidTier).label}
                   </span>
                 </Link>
               ) : (
-                <div className="rounded-xl border border-white/10 bg-white/[0.05] p-3.5 flex items-center justify-between gap-3">
+                <div className="tixlo-hero-subcard rounded-xl p-3.5 flex items-center justify-between gap-3">
                   <div className="min-w-0">
-                    <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-violet-300">
+                    <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-violet-700 dark:text-violet-300">
                       01 · Publish Event
                     </div>
-                    <div className="text-sm font-bold text-white mt-0.5 truncate">Annual Fest 2026</div>
+                    <div className="text-sm font-bold text-slate-900 dark:text-white mt-0.5 truncate">Annual Fest 2026</div>
                   </div>
-                  <span className="rounded-lg border border-violet-400/35 bg-violet-500/20 px-2.5 py-1 text-xs font-bold text-violet-200 shrink-0">
+                  <span className="rounded-lg border border-violet-200 bg-violet-100 px-2.5 py-1 text-xs font-bold text-violet-800 dark:border-violet-400/35 dark:bg-violet-500/20 dark:text-violet-200 shrink-0">
                     ₹299
                   </span>
                 </div>
               )}
 
-              <div className="flex justify-center py-1.5 text-slate-500">
+              <div className="flex justify-center py-1.5 text-slate-400 dark:text-slate-500">
                 <ArrowDown size={15} />
               </div>
 
-              <div className="rounded-xl border border-white/10 bg-white/[0.05] p-3.5 flex items-center gap-3.5">
+              <div className="tixlo-hero-subcard rounded-xl p-3.5 flex items-center gap-3.5">
                 <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-cyan-500 text-white shadow-sm">
                   <QrCode size={22} />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                  <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300">
                     02 · Instant QR Pass
                   </div>
-                  <div className="text-sm font-bold text-white truncate">Rohan Verma · VIP Pass</div>
+                  <div className="text-sm font-bold text-slate-900 dark:text-white truncate">Rohan Verma · VIP Pass</div>
                 </div>
-                <span className="rounded-full border border-emerald-400/35 bg-emerald-400/15 px-2.5 py-0.5 text-[11px] font-bold text-emerald-300 shrink-0">
+                <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800 dark:border-emerald-400/35 dark:bg-emerald-400/15 dark:text-emerald-300 shrink-0">
                   Paid
                 </span>
               </div>
 
-              <div className="flex justify-center py-1.5 text-slate-500">
+              <div className="flex justify-center py-1.5 text-slate-400 dark:text-slate-500">
                 <ArrowDown size={15} />
               </div>
 
-              <div className="rounded-xl border border-emerald-400/50 bg-emerald-500/15 p-3.5 flex items-center justify-between gap-2">
+              <div className="tixlo-hero-admitted rounded-xl p-3.5 flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-500 text-white">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-600 text-white">
                     <ShieldCheck size={18} />
                   </div>
                   <div className="min-w-0">
-                    <div className="text-xs font-extrabold text-emerald-200 truncate">03 · ADMITTED AT GATE</div>
-                    <div className="font-mono text-[10px] text-emerald-100/80 truncate">
+                    <div className="text-xs font-extrabold text-emerald-900 dark:text-emerald-200 truncate">03 · ADMITTED AT GATE</div>
+                    <div className="font-mono text-[10px] text-emerald-800/90 dark:text-emerald-100/80 truncate">
                       Verified offline · Syncs on reconnect
                     </div>
                   </div>
                 </div>
-                <span className="text-xs font-extrabold text-emerald-300 tabular-nums shrink-0">342 / 400</span>
+                <span className="text-xs font-extrabold text-emerald-800 dark:text-emerald-300 tabular-nums shrink-0">342 / 400</span>
               </div>
             </div>
           </div>
@@ -475,9 +475,9 @@ export function LandingPage() {
                         <h3 className="tixlo-event-title text-base font-extrabold line-clamp-1">
                           {ev.title}
                         </h3>
-                        <div className="space-y-1 text-xs text-slate-500">
+                        <div className="space-y-1 text-xs text-slate-600 dark:text-slate-400">
                           <div className="flex items-center gap-1.5 truncate">
-                            <Calendar size={12} className="shrink-0 text-slate-400" />
+                            <Calendar size={12} className="shrink-0 text-slate-500 dark:text-slate-400" />
                             {new Date(ev.eventDate).toLocaleDateString('en-IN', {
                               day: 'numeric',
                               month: 'short',
@@ -485,13 +485,13 @@ export function LandingPage() {
                             })}
                           </div>
                           <div className="flex items-center gap-1.5 truncate">
-                            <MapPin size={12} className="shrink-0 text-slate-400" />
+                            <MapPin size={12} className="shrink-0 text-slate-500 dark:text-slate-400" />
                             {ev.venue}
                           </div>
                         </div>
                       </div>
                       <div className="tixlo-event-divider flex items-center justify-between pt-3 text-xs">
-                        <span className="text-slate-500 tabular-nums">
+                        <span className="text-slate-600 dark:text-slate-400 tabular-nums font-medium">
                           {soldOut ? 'Waitlist open' : `${ev.totalRemaining} passes left`}
                         </span>
                         <span
@@ -523,18 +523,17 @@ export function LandingPage() {
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {CAPABILITY_CARDS.map(({ id, title, caption, glow, iconTone, icon: Icon }) => (
+          {CAPABILITY_CARDS.map(({ id, title, caption, glowClass, iconTone, icon: Icon }) => (
             <div
               key={id}
-              className="tixlo-feature-card rounded-2xl p-5 flex flex-col gap-4 shadow-lg shadow-indigo-950/10"
-              style={{ backgroundImage: glow }}
+              className={`tixlo-feature-card ${glowClass} rounded-2xl p-5 flex flex-col gap-4`}
             >
               <div className={`flex h-11 w-11 items-center justify-center rounded-xl ring-1 ${iconTone}`}>
                 <Icon size={21} strokeWidth={2.1} />
               </div>
               <div className="space-y-1.5">
-                <h3 className="text-base font-bold tracking-tight text-white">{title}</h3>
-                <p className="text-xs leading-relaxed text-slate-300">{caption}</p>
+                <h3 className="text-base font-bold tracking-tight text-slate-900 dark:text-white">{title}</h3>
+                <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">{caption}</p>
               </div>
             </div>
           ))}
@@ -568,17 +567,17 @@ export function LandingPage() {
         })}
       </section>
 
-      {/* Final Action Band (Matching dark blueprint finish) */}
-      <section className="tixlo-blueprint tixlo-hero-surface relative overflow-hidden rounded-3xl p-6 sm:p-10 text-white flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+      {/* Final Action Band (adapts cleanly to Light & Dark themes) */}
+      <section className="tixlo-blueprint tixlo-hero-surface relative overflow-hidden rounded-3xl p-6 sm:p-10 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
         <BlueprintDecor variant="cta" />
         <div className="relative">
-          <div className="inline-flex items-center gap-1.5 font-mono text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-cyan-300">
+          <div className="inline-flex items-center gap-1.5 font-mono text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-cyan-700 dark:text-cyan-300">
             <Users size={13} className="shrink-0" /> For campus fests &amp; community events
           </div>
-          <h2 className="mt-1.5 text-xl sm:text-2xl font-extrabold text-white">
+          <h2 className="mt-1.5 text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">
             Ready to host your next event?
           </h2>
-          <p className="mt-1 text-xs sm:text-sm text-slate-300">
+          <p className="mt-1 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
             Publish your first free or paid event in under a minute — no card required.
           </p>
         </div>
@@ -591,7 +590,7 @@ export function LandingPage() {
           </Link>
           <Link
             to="/pricing"
-            className="inline-flex w-full sm:w-auto items-center justify-center rounded-xl border border-white/20 bg-white/[0.08] px-5 py-3 text-sm font-semibold text-white hover:bg-white/[0.15] transition"
+            className="tixlo-secondary-hero-btn inline-flex w-full sm:w-auto items-center justify-center rounded-xl px-5 py-3 text-sm font-semibold transition"
           >
             Pricing
           </Link>

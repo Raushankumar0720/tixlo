@@ -115,9 +115,9 @@ export function Footer() {
         </div>
 
         {/* Bottom Bar */}
-        <div className="mt-10 border-t border-slate-100 pt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between text-xs text-slate-500">
+        <div className="mt-10 border-t border-slate-100 pt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between text-xs text-slate-600">
           <span>© {new Date().getFullYear()} Tixlo. All rights reserved.</span>
-          <div className="flex flex-wrap items-center gap-3 text-[11px] font-medium text-slate-400">
+          <div className="flex flex-wrap items-center gap-3 text-[11px] font-medium text-slate-500">
             <span>UPI · Cards · Netbanking</span>
             <span>•</span>
             <span>Offline QR Ready</span>
