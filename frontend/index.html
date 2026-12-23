@@ -3,32 +3,32 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#0B1120" />
+    <meta name="theme-color" content="#0A0A0A" />
+    <meta property="og:title" content="Tixlo — Fest Ticketing & Offline Gate" />
+    <meta property="og:description" content="Sell out faster. Scan offline. 0% Tixlo platform fee, instant QR passes, and offline gate scanning." />
+    <meta property="og:image" content="/og-image.svg" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    <link rel="apple-touch-icon" href="/favicon.svg" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="preconnect" href="https://ticketforge-vejh.onrender.com" crossorigin />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap"
       rel="stylesheet"
     />
     <title>Tixlo — Fest Ticketing & Offline Gate</title>
     <script>
-      (function () {
-        var t = localStorage.getItem('tf_theme') || 'dark';
-        var d = t === 'dark' || (t === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
-        if (d) {
-          document.documentElement.classList.add('dark');
-        } else {
-          var m = document.querySelector('meta[name="theme-color"]');
-          if (m) m.setAttribute('content', '#F5F6FA');
-        }
-      })();
+      try {
+        localStorage.removeItem('tf_theme');
+        localStorage.removeItem('tixlo_theme');
+      } catch (e) {}
     </script>
     <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
   </head>
-  <body class="bg-[#F5F6FA] text-slate-900 antialiased selection:bg-violet-500/20">
+  <body class="bg-bg text-ink antialiased">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

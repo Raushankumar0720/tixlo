@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#0A0A0A" />
+  <rect x="48" y="48" width="1104" height="534" rx="12" fill="#141412" stroke="#2A2A26" stroke-width="2" />
+  <line x1="48" y1="430" x2="1152" y2="430" stroke="#2A2A26" stroke-width="2" stroke-dasharray="10 10" />
+  <g transform="translate(104,132)">
+    <rect width="72" height="72" rx="12" fill="#1C1C19" stroke="#2A2A26" stroke-width="2" />
+    <g transform="translate(8,8) scale(0.875)">
+      <path d="M11 45 L45 11 L53 19 L19 53 Z" fill="#C6F135" />
+      <path d="M19 11 L53 45 L45 53 L11 19 Z" fill="#C6F135" />
+      <circle cx="14.5" cy="14.5" r="3.4" fill="#0A0A0A" />
+      <circle cx="49.5" cy="14.5" r="3.4" fill="#0A0A0A" />
+      <circle cx="14.5" cy="49.5" r="3.4" fill="#0A0A0A" />
+      <circle cx="49.5" cy="49.5" r="3.4" fill="#0A0A0A" />
+      <path d="M32 25 L39 32 L32 39 L25 32 Z" fill="#0A0A0A" />
+    </g>
+    <text x="96" y="49" fill="#FAFAF7" font-family="'Space Grotesk', system-ui, sans-serif" font-size="40" font-weight="700" letter-spacing="-0.8">Tixlo</text>
+  </g>
+  <text x="104" y="305" fill="#FAFAF7" font-family="'Space Grotesk', system-ui, sans-serif" font-size="64" font-weight="700" letter-spacing="-1.5">Sell out faster.</text>
+  <text x="104" y="378" fill="#C6F135" font-family="'Space Grotesk', system-ui, sans-serif" font-size="64" font-weight="700" letter-spacing="-1.5">Scan offline.</text>
+  <text x="104" y="510" fill="#A8A89E" font-family="'IBM Plex Mono', monospace" font-size="20" font-weight="600" letter-spacing="2.4">ADMIT ONE  ·  0% PLATFORM FEE  ·  OFFLINE QR GATE</text>
+</svg>

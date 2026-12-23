@@ -7,7 +7,6 @@ import { TixloLogo } from './TixloLogo';
 import { ProfileSettingsModal } from './ProfileSettingsModal';
 import { clearAuth, getStoredUser } from '../services/api';
 import { getAvatarInitial, getDisplayName } from '../utils/format';
-import { ThemeToggle } from '../utils/theme';
 
 const prefetched = new Set<string>();
 function prefetchRoute(path: string) {
@@ -244,12 +243,10 @@ export function Navbar() {
                 Organizer Login
               </Link>
             )}
-            <ThemeToggle compact />
           </div>
 
           {/* Mobile Actions */}
           <div className="flex md:hidden items-center gap-2">
-            <ThemeToggle compact />
             <button
               type="button"
               onClick={() => setMobileOpen((v) => !v)}

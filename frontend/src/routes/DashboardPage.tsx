@@ -1,6 +1,5 @@
 import { FormEvent, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ThemeToggle, useTheme } from '../utils/theme';
 import { formatBookingStatus, formatInr, getAvatarInitial, getDisplayName } from '../utils/format';
 import {
   Download,
@@ -66,7 +65,7 @@ function ProgressRing({ percent, color }: { percent: number; color: string }) {
 
 export function DashboardPage() {
   const navigate = useNavigate();
-  const { resolvedTheme } = useTheme();
+  const resolvedTheme = 'dark';
   const [user, setUser] = useState(() => getStoredUser());
 
   useEffect(() => {
@@ -698,8 +697,6 @@ export function DashboardPage() {
                 )}
               </div>
             )}
-
-            <ThemeToggle compact />
 
             <button
               type="button"
