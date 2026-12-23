@@ -137,6 +137,8 @@ export const api = {
         eventDate: string;
         orgName: string;
         lowestPrice: number;
+        highestPrice?: number;
+        hasPaidTier?: boolean;
         totalRemaining: number;
       }>;
     }>('/e'),

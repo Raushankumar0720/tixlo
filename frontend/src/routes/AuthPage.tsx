@@ -124,7 +124,12 @@ export function AuthPage() {
         orgName: res.user?.orgName ?? res.organization?.name ?? null,
       });
       toast.success(mode === 'login' ? `Welcome back, ${res.user.name}` : 'Organizer account created!');
-      navigate(res.user.role === 'volunteer' ? '/gate' : '/dashboard');
+      const requestedNext = searchParams.get('next');
+      const safeNext =
+        requestedNext && requestedNext.startsWith('/') && !requestedNext.startsWith('//')
+          ? requestedNext
+          : null;
+      navigate(res.user.role === 'volunteer' ? '/gate' : safeNext || '/dashboard');
     } catch (err: any) {
       if (err instanceof ApiError && err.fieldErrors) {
         setFieldErrors(err.fieldErrors);

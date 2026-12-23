@@ -17,17 +17,25 @@ export function Footer() {
             </Link>
 
             <p className="max-w-xs text-sm leading-relaxed text-slate-600">
-              Seat-locked event ticketing and offline-ready QR gate scanning for college fests, workshops, and live
+              Zero-oversell event ticketing and offline-ready QR gate scanning for college fests, workshops, and live
               shows.
             </p>
 
             <div className="flex flex-wrap items-center gap-2.5 pt-1">
-              <Link
-                to="/contact"
+              <a
+                href="https://wa.me/919431654508?text=Hi%20Tixlo%20Support%2C%20I%20need%20help"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-[11px] font-semibold text-emerald-700 transition hover:bg-emerald-100"
+              >
+                WhatsApp Support
+              </a>
+              <a
+                href="mailto:team.coreops@gmail.com"
                 className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-[11px] font-semibold text-slate-700 transition hover:border-violet-300 hover:text-violet-600"
               >
-                Direct Email &amp; WhatsApp Support
-              </Link>
+                Email Support
+              </a>
               <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-[11px] font-medium text-slate-600">
                 <ShieldCheck size={12} className="text-violet-600" /> Secured by Razorpay
               </span>

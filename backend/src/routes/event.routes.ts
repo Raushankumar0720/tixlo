@@ -660,6 +660,8 @@ router.get('/e', async (_req: Request, res: Response, next: NextFunction) => {
           eventDate: ev.eventDate,
           orgName: ev.org.name,
           lowestPrice: prices.length ? Math.min(...prices) : 0,
+          highestPrice: prices.length ? Math.max(...prices) : 0,
+          hasPaidTier: prices.some((p) => p > 0),
           totalRemaining,
         };
       }),

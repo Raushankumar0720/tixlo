@@ -320,12 +320,15 @@ export function TicketPurchasePage() {
             </div>
             <div className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5">
               <MapPin size={14} className="text-violet-600" />
-              <span>{event.venue}</span>
+              <span>
+                {event.venue}
+                {event.org?.name ? ` · ${event.org.name}` : ''}
+              </span>
             </div>
           </div>
           <div className="mt-5 border-t border-slate-100 pt-4 text-xs text-slate-500 space-y-1">
             <div><strong className="text-slate-700">Entry:</strong> Show your QR pass on your phone at the gate (works offline).</div>
-            <div><strong className="text-slate-700">Transfers &amp; refunds:</strong> Self-service ticket transfer &amp; refund requests available from Find Ticket before check-in.</div>
+            <div><strong className="text-slate-700">Transfers &amp; refunds:</strong> Refunds are as per the organiser&apos;s policy (payment gateway fees are non-refundable). Self-service ticket transfers and refund requests are available from Find Ticket before check-in.</div>
           </div>
         </div>
       </div>
@@ -568,7 +571,11 @@ export function TicketPurchasePage() {
               </div>
 
               {Array.isArray(event.customQuestions) && event.customQuestions.length > 0 && (
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 pt-1">
+                <div className="space-y-2.5 pt-1">
+                  <p className="text-xs text-slate-500">
+                    The following details are requested by {event.org?.name || 'the organiser'} for event entry and coordination.
+                  </p>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   {(event.customQuestions as Array<{ label: string; required?: boolean }>).map((q) => (
                     <label key={q.label}>
                       {q.label} {q.required && <span className="text-rose-500">*</span>}
@@ -584,6 +591,7 @@ export function TicketPurchasePage() {
                       )}
                     </label>
                   ))}
+                  </div>
                 </div>
               )}
             </div>

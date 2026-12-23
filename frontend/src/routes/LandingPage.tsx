@@ -20,7 +20,7 @@ const CAPABILITY_CARDS = [
   {
     id: 'locks',
     title: 'Zero Double Bookings',
-    caption: 'Seats lock for 10 minutes at checkout so you never oversell a drop.',
+    caption: 'Ticket capacity holds for 10 minutes at checkout so you never oversell a drop.',
     glow: 'radial-gradient(circle at 90% 10%, rgba(124, 58, 237, 0.24), transparent 58%)',
     iconTone: 'text-violet-300 bg-violet-500/15 ring-violet-400/25',
     icon: ShieldCheck,
@@ -62,11 +62,11 @@ const FAQS = [
   },
   {
     q: 'Does it cost anything to set up?',
-    a: '₹0 setup fee, ₹0 monthly fee, and ₹0 on free events. Paid tickets carry only Razorpay’s standard 2.36% effective gateway fee (2% + 18% GST included).',
+    a: '0% Tixlo platform fee, ₹0 setup fee, and ₹0 on free events. On paid tickets, only Razorpay’s standard 2.36% effective gateway fee (2% + 18% GST included) applies — pass it to buyers or absorb it.',
   },
   {
     q: 'What happens if two buyers check out on the last ticket?',
-    a: 'Each pending checkout locks the seat and holds it for 10 minutes while payment completes, preventing double bookings during normal ticket drops.',
+    a: 'Each pending checkout reserves the ticket capacity and holds it for 10 minutes while payment completes, preventing double bookings during normal ticket drops.',
   },
   {
     q: 'How do attendees receive their QR tickets?',
@@ -89,56 +89,30 @@ const FAQS = [
 function BlueprintDecor({ variant = 'hero' }: { variant?: 'hero' | 'cta' }) {
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-      {/* Corner soft gradient blocks (Rein-inspired depth geometry) */}
+      {/* Corner soft gradient blocks kept away from text */}
       <div className="absolute -bottom-24 -left-20 h-64 w-64 rounded-[3rem] bg-gradient-to-tr from-[#4338CA]/35 via-[#7C3AED]/20 to-transparent blur-[1px] ring-1 ring-white/10" />
       <div className="absolute -top-20 -right-16 h-64 w-64 rounded-[3rem] bg-gradient-to-bl from-[#7C3AED]/30 via-[#06B6D4]/15 to-transparent ring-1 ring-white/10" />
       {variant === 'hero' && (
         <>
           <div className="absolute top-6 left-[34%] h-24 w-24 rounded-full bg-white/[0.03] ring-1 ring-white/[0.06]" />
           <div className="absolute -bottom-16 right-[26%] h-40 w-40 rounded-full bg-white/[0.025] ring-1 ring-white/[0.06]" />
-          {/* Registration crosshairs */}
-          <span className="absolute top-14 left-12 font-mono text-xs text-violet-400/70">+</span>
-          <span className="absolute top-28 right-[42%] font-mono text-xs text-slate-400/35">+</span>
-          <span className="absolute bottom-16 left-[38%] font-mono text-xs text-cyan-300/45">+</span>
-          <span className="absolute bottom-24 right-14 font-mono text-xs text-slate-400/35">+</span>
+          <span className="absolute top-8 left-8 font-mono text-xs text-violet-400/50">+</span>
+          <span className="absolute bottom-8 right-10 font-mono text-xs text-cyan-300/40">+</span>
         </>
       )}
-
-      {/* Single sweeping spline curve with glowing node dots */}
-      <svg
-        className="absolute inset-0 h-full w-full"
-        viewBox="0 0 1200 520"
-        preserveAspectRatio="none"
-        fill="none"
-      >
-        <defs>
-          <linearGradient id={`tixloSpline-${variant}`} x1="0" y1="260" x2="1200" y2="120" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#7C3AED" stopOpacity="0.15" />
-            <stop offset="35%" stopColor="#8B5CF6" stopOpacity="0.65" />
-            <stop offset="72%" stopColor="#06B6D4" stopOpacity="0.55" />
-            <stop offset="100%" stopColor="#D946EF" stopOpacity="0.2" />
-          </linearGradient>
-        </defs>
-        <path
-          d={
-            variant === 'hero'
-              ? 'M -20 310 C 210 250, 320 490, 560 470 C 830 448, 960 220, 1220 120'
-              : 'M -20 180 C 260 280, 540 -40, 860 210 C 1020 330, 1110 210, 1220 140'
-          }
-          stroke={`url(#tixloSpline-${variant})`}
-          strokeWidth="1.5"
-        />
-        {variant === 'hero' && (
-          <>
-            <circle cx="290" cy="396" r="4.5" fill="#A78BFA" />
-            <circle cx="290" cy="396" r="10" fill="#A78BFA" opacity="0.2" />
-            <circle cx="1098" cy="184" r="4" fill="#22D3EE" />
-            <circle cx="1098" cy="184" r="9" fill="#22D3EE" opacity="0.2" />
-          </>
-        )}
-      </svg>
     </div>
   );
+}
+
+function getPriceBadgeLabel(lowestPrice: number, hasPaidTier?: boolean): { label: string; isFreeOnly: boolean } {
+  const mixedFreeAndPaid = hasPaidTier === true && lowestPrice === 0;
+  if (!hasPaidTier && lowestPrice === 0) {
+    return { label: 'Free', isFreeOnly: true };
+  }
+  if (mixedFreeAndPaid) {
+    return { label: 'From ₹0', isFreeOnly: false };
+  }
+  return { label: `From ₹${lowestPrice.toLocaleString('en-IN')}`, isFreeOnly: false };
 }
 
 function EventBanner({
@@ -146,18 +120,21 @@ function EventBanner({
   title,
   eventDate,
   lowestPrice,
+  hasPaidTier,
   soldOut,
 }: {
   bannerUrl: string | null;
   title: string;
   eventDate: string;
   lowestPrice: number;
+  hasPaidTier?: boolean;
   soldOut: boolean;
 }) {
   const [failed, setFailed] = useState(false);
   const dateObj = new Date(eventDate);
   const month = dateObj.toLocaleDateString('en-IN', { month: 'short' }).toUpperCase();
   const day = dateObj.getDate();
+  const badge = getPriceBadgeLabel(lowestPrice, hasPaidTier);
 
   return (
     <div className="relative h-40 w-full overflow-hidden bg-gradient-to-br from-[#0B0D23] via-[#1E1B4B] to-[#0F172A]">
@@ -193,13 +170,13 @@ function EventBanner({
           <span className="inline-flex items-center rounded-full bg-amber-500/90 px-2.5 py-1 text-[11px] font-bold text-[#0B0D23] shadow-sm backdrop-blur-sm">
             Sold out
           </span>
-        ) : lowestPrice === 0 ? (
+        ) : badge.isFreeOnly ? (
           <span className="inline-flex items-center rounded-full bg-emerald-500/90 px-2.5 py-1 text-[11px] font-bold text-[#052e16] shadow-sm backdrop-blur-sm">
             Free
           </span>
         ) : (
           <span className="inline-flex items-center rounded-full bg-[#0B0D23]/85 px-2.5 py-1 text-[11px] font-bold text-white shadow-sm ring-1 ring-white/15 backdrop-blur-sm tabular-nums">
-            From ₹{lowestPrice}
+            {badge.label}
           </span>
         )}
       </div>
@@ -222,6 +199,8 @@ export function LandingPage() {
       eventDate: string;
       orgName: string;
       lowestPrice: number;
+      highestPrice?: number;
+      hasPaidTier?: boolean;
       totalRemaining: number;
     }>
   >([]);
@@ -246,12 +225,13 @@ export function LandingPage() {
     }
   }, [hash, liveEvents.length]);
 
-  const primaryHref = user ? (user.role === 'volunteer' ? '/gate' : '/dashboard') : '/auth';
-  const primaryLabel = user
+  const primaryHref = user
     ? user.role === 'volunteer'
-      ? 'Open Gate Scanner'
-      : 'Go to Dashboard'
-    : 'Organize an event';
+      ? '/gate'
+      : '/events/new'
+    : '/auth?next=/events/new';
+  const primaryLabel =
+    user?.role === 'volunteer' ? 'Open Gate Scanner' : 'Create your event — free';
 
   return (
     <motion.div
@@ -280,7 +260,7 @@ export function LandingPage() {
             </h1>
 
             <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-md">
-              Launch your event page in 60 seconds with seat-locked checkout, instant QR passes, and live gate stats.
+              Launch your event page in 60 seconds with capacity-locked checkout, instant QR passes, and live gate stats.
             </p>
 
             <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 pt-1">
@@ -311,36 +291,40 @@ export function LandingPage() {
               )}
             </div>
 
-            <p className="pl-0.5 font-mono text-[11px] leading-relaxed text-slate-400">
-              ₹0 setup fee · works on any phone · Razorpay UPI &amp; cards
-            </p>
+            <div className="space-y-1.5 pt-0.5">
+              <p className="font-mono text-[11px] leading-relaxed text-slate-200">
+                0% Tixlo platform fee — pass the 2.36% gateway fee to buyers, or absorb it. Free events cost ₹0.
+              </p>
+              <p className="font-mono text-[11px] leading-relaxed text-cyan-200/90">
+                Payouts T+2/T+3 after your event · Secured by Razorpay
+              </p>
+            </div>
 
             <div className="grid grid-cols-3 gap-4 border-t border-white/10 pt-5 max-w-md">
               <div>
                 <div className="text-lg font-extrabold text-white">60s</div>
-                <div className="font-mono text-[11px] text-slate-400">Event launch</div>
+                <div className="font-mono text-[11px] text-slate-300">Event launch</div>
               </div>
               <div>
                 <div className="text-lg font-extrabold text-cyan-300">10 min</div>
-                <div className="font-mono text-[11px] text-slate-400">Seat hold lock</div>
+                <div className="font-mono text-[11px] text-slate-300">Ticket hold</div>
               </div>
               <div>
                 <div className="text-lg font-extrabold text-violet-300">2.36%</div>
-                <div className="font-mono text-[11px] text-slate-400">Paid gateway fee</div>
+                <div className="font-mono text-[11px] text-slate-300">Paid gateway fee</div>
               </div>
             </div>
           </div>
 
-          {/* Right: Live Fest Workflow Card (wired to real liveEvents[0] when available) */}
+          {/* Right: Illustrative Fest Workflow Card */}
           <div className="lg:col-span-6">
-            <div className="mx-auto max-w-md rounded-2xl border border-white/15 bg-[#111536]/85 p-4 sm:p-5 shadow-2xl shadow-black/40 backdrop-blur-md">
+            <div className="mx-auto max-w-md rounded-2xl border border-white/15 bg-[#111536]/90 p-4 sm:p-5 shadow-2xl shadow-black/40 backdrop-blur-md">
               <div className="flex items-center justify-between mb-3 px-0.5">
-                <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-300">
-                  Live Fest Workflow
+                <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-200">
+                  Sample Fest Workflow
                 </span>
                 <span className="inline-flex items-center gap-1.5 rounded-md border border-cyan-400/25 bg-cyan-400/10 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-cyan-200">
-                  <span className="h-1.5 w-1.5 rounded-full bg-cyan-300" />
-                  {liveEvents[0] ? 'Live' : 'Preview'}
+                  Example
                 </span>
               </div>
 
@@ -351,14 +335,14 @@ export function LandingPage() {
                 >
                   <div className="min-w-0">
                     <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-violet-300">
-                      01 · Live Event
+                      01 · Publish Event
                     </div>
                     <div className="text-sm font-bold text-white mt-0.5 truncate group-hover:text-cyan-200 transition">
                       {liveEvents[0].title}
                     </div>
                   </div>
-                  <span className="rounded-lg border border-violet-400/35 bg-violet-500/20 px-2.5 py-1 text-xs font-bold text-violet-200 shrink-0">
-                    {liveEvents[0].lowestPrice === 0 ? 'Free' : `₹${liveEvents[0].lowestPrice}`}
+                  <span className="rounded-lg border border-violet-400/35 bg-violet-500/20 px-2.5 py-1 text-xs font-bold text-violet-200 shrink-0 tabular-nums">
+                    {getPriceBadgeLabel(liveEvents[0].lowestPrice, liveEvents[0].hasPaidTier).label}
                   </span>
                 </Link>
               ) : (
@@ -480,6 +464,7 @@ export function LandingPage() {
                       title={ev.title}
                       eventDate={ev.eventDate}
                       lowestPrice={ev.lowestPrice}
+                      hasPaidTier={ev.hasPaidTier}
                       soldOut={soldOut}
                     />
                     <div className="flex flex-1 flex-col justify-between gap-4 p-5">
