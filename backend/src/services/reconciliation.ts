@@ -295,11 +295,11 @@ export async function getEventReconciliation(eventId: string, orgId: string) {
 
 function styleHeaderRow(row: ExcelJS.Row) {
   row.eachCell((cell) => {
-    cell.font = { bold: true, color: { argb: 'FFFFFFFF' } };
+    cell.font = { bold: true, color: { argb: 'FFFAFAF7' } };
     cell.fill = {
       type: 'pattern',
       pattern: 'solid',
-      fgColor: { argb: 'FF1E293B' },
+      fgColor: { argb: 'FF141412' },
     };
     cell.alignment = { vertical: 'middle' };
   });
@@ -477,7 +477,7 @@ function formatHumanStatus(status: string | null | undefined): string {
           cell.fill = {
             type: 'pattern',
             pattern: 'solid',
-            fgColor: { argb: 'FFFEE2E2' },
+            fgColor: { argb: 'FFEBEBE6' },
           };
         });
       }

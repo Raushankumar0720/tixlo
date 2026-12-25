@@ -196,12 +196,14 @@ export async function sendPasswordResetEmailDirect(data: PasswordResetEmailJob) 
     subject: 'Reset your Tixlo password',
     text: `Hi ${name},\n\nClick the link below to reset your Tixlo password (valid for 1 hour):\n${resetUrl}\n\nIf you didn't request this, you can safely ignore this email.`,
     html: `
-      <div style="font-family:sans-serif;max-width:520px;margin:0 auto;padding:20px;border:1px solid #e2e8f0;border-radius:12px;">
-        <h2 style="margin-top:0;color:#4f46e5;">Reset your Tixlo password</h2>
-        <p>Hi <strong>${name}</strong>,</p>
-        <p>We received a request to reset the password for your organiser account. This link is valid for <strong>1 hour</strong>.</p>
-        <p style="margin:20px 0;"><a href="${resetUrl}" style="display:inline-block;background:#7c3aed;color:#fff;padding:11px 20px;border-radius:8px;text-decoration:none;font-weight:600;">Reset Password</a></p>
-        <p style="font-size:12px;color:#64748b;">If you didn't request this, you can safely ignore this email.</p>
+      <div style="font-family:'Space Grotesk',sans-serif;max-width:520px;margin:0 auto;padding:24px;background:#0A0A0A;color:#FAFAF7;border:1px solid #2A2A26;border-radius:12px;">
+        <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:#A8A89E;margin-bottom:8px;">TIXLO</div>
+        <h2 style="margin:0 0 12px 0;color:#FAFAF7;font-size:22px;">Reset your password</h2>
+        <p style="color:#FAFAF7;font-size:14px;line-height:1.6;">Hi <strong>${name}</strong>,</p>
+        <p style="color:#A8A89E;font-size:14px;line-height:1.6;">We received a request to reset the password for your organiser account. This link is valid for <strong style="color:#FAFAF7;">1 hour</strong>.</p>
+        <p style="margin:24px 0;"><a href="${resetUrl}" style="display:inline-block;background:#C6F135;color:#0A0A0A;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:700;font-size:14px;">Reset Password</a></p>
+        <div style="border-top:2px dashed #2A2A26;margin:16px 0;"></div>
+        <p style="font-size:12px;color:#A8A89E;margin:0;">If you didn't request this, you can safely ignore this email.</p>
       </div>
     `,
   });
@@ -221,11 +223,12 @@ export async function sendWaitlistEmailDirect(data: WaitlistEmailJob) {
     subject: `A spot opened for ${eventTitle} (${tierName})!`,
     text: `Hi ${buyerName},\n\nGood news! A ticket spot just opened up for ${eventTitle} — ${tierName}.\n\nBook now before it sells out: ${link}`,
     html: `
-      <div style="font-family:sans-serif;max-width:520px;margin:0 auto;padding:20px;border:1px solid #e2e8f0;border-radius:12px;">
-        <h2 style="margin-top:0;color:#4f46e5;">Spot Available — ${eventTitle}</h2>
-        <p>Hi <strong>${buyerName}</strong>,</p>
-        <p>A ticket just became available for <strong>${tierName}</strong>.</p>
-        <p><a href="${link}" style="display:inline-block;background:#7c3aed;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:600;">Book Ticket Now</a></p>
+      <div style="font-family:'Space Grotesk',sans-serif;max-width:520px;margin:0 auto;padding:24px;background:#0A0A0A;color:#FAFAF7;border:1px solid #2A2A26;border-radius:12px;">
+        <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:#C6F135;margin-bottom:8px;">SPOT AVAILABLE</div>
+        <h2 style="margin:0 0 12px 0;color:#FAFAF7;font-size:22px;">${eventTitle}</h2>
+        <p style="color:#FAFAF7;font-size:14px;">Hi <strong>${buyerName}</strong>,</p>
+        <p style="color:#A8A89E;font-size:14px;">A ticket just became available for <strong style="color:#FAFAF7;">${tierName}</strong>.</p>
+        <p style="margin:24px 0;"><a href="${link}" style="display:inline-block;background:#C6F135;color:#0A0A0A;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:700;font-size:14px;">Book Ticket Now</a></p>
       </div>
     `,
   });
@@ -242,11 +245,13 @@ export async function sendBroadcastEmailDirect(data: BroadcastEmailJob) {
     subject: `[${eventTitle}] ${subject}`,
     text: `Hi ${buyerName},\n\n${message}\n\n— ${eventTitle} Team via Tixlo`,
     html: `
-      <div style="font-family:sans-serif;max-width:520px;margin:0 auto;padding:20px;border:1px solid #e2e8f0;border-radius:12px;">
-        <h2 style="margin-top:0;color:#4f46e5;">${eventTitle} — Update</h2>
-        <p>Hi <strong>${buyerName}</strong>,</p>
-        <p style="white-space:pre-line;color:#334155;font-size:14px;">${message.replace(/</g, '&lt;')}</p>
-        <p style="font-size:12px;color:#64748b;margin-top:16px;">Sent by the event organizer via Tixlo.</p>
+      <div style="font-family:'Space Grotesk',sans-serif;max-width:520px;margin:0 auto;padding:24px;background:#0A0A0A;color:#FAFAF7;border:1px solid #2A2A26;border-radius:12px;">
+        <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:#A8A89E;margin-bottom:8px;">EVENT UPDATE</div>
+        <h2 style="margin:0 0 12px 0;color:#FAFAF7;font-size:22px;">${eventTitle}</h2>
+        <p style="color:#FAFAF7;font-size:14px;">Hi <strong>${buyerName}</strong>,</p>
+        <p style="white-space:pre-line;color:#FAFAF7;font-size:14px;line-height:1.6;">${message.replace(/</g, '&lt;')}</p>
+        <div style="border-top:2px dashed #2A2A26;margin:16px 0;"></div>
+        <p style="font-size:12px;color:#A8A89E;margin:0;">Sent by the event organizer via Tixlo.</p>
       </div>
     `,
   });
@@ -268,7 +273,7 @@ export async function sendTicketEmailDirect(data: TicketEmailJob) {
     qrPngBuffer = await QRCode.toBuffer(qrPayload, {
       width: 260,
       margin: 2,
-      color: { dark: '#0f172a', light: '#ffffff' },
+      color: { dark: '#000000', light: '#FFFFFF' },
     });
   } catch {
     qrPngBuffer = null;
@@ -279,25 +284,27 @@ export async function sendTicketEmailDirect(data: TicketEmailJob) {
     subject: `Your Ticket for ${eventTitle} (${ticketName} x${quantity})`,
     text: `Hi ${buyerName},\n\nYour booking (${bookingId}) for ${eventTitle} - ${ticketName} (Quantity: ${quantity}, Total: ₹${amount}) is confirmed!\n\nOffline QR Token:\n${qrPayload}\n\nShow this QR at the gate.`,
     html: `
-      <div style="font-family:sans-serif;max-width:520px;margin:0 auto;padding:20px;border:1px solid #e2e8f0;border-radius:12px;">
-        <h2 style="margin-top:0;color:#4f46e5;">Tixlo — Ticket Confirmed</h2>
-        <p>Hi <strong>${buyerName}</strong>,</p>
-        <p>Your booking for <strong>${eventTitle}</strong> is confirmed:</p>
-        <ul style="padding-left:18px;color:#334155;font-size:14px;">
-          <li><strong>Tier:</strong> ${ticketName}</li>
-          <li><strong>Quantity:</strong> ${quantity} ticket${quantity > 1 ? 's' : ''}</li>
-          <li><strong>Total Paid:</strong> ₹${amount}</li>
-          <li><strong>Booking ID:</strong> <code>${bookingId}</code></li>
+      <div style="font-family:'Space Grotesk',sans-serif;max-width:520px;margin:0 auto;padding:24px;background:#0A0A0A;color:#FAFAF7;border:1px solid #2A2A26;border-radius:12px;">
+        <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:#C6F135;margin-bottom:8px;">ADMIT ONE · CONFIRMED</div>
+        <h2 style="margin:0 0 12px 0;color:#FAFAF7;font-size:22px;">${eventTitle}</h2>
+        <p style="color:#FAFAF7;font-size:14px;">Hi <strong>${buyerName}</strong>,</p>
+        <p style="color:#A8A89E;font-size:14px;">Your pass is confirmed:</p>
+        <ul style="padding-left:18px;color:#FAFAF7;font-size:14px;line-height:1.8;">
+          <li><span style="color:#A8A89E;">Tier:</span> <strong>${ticketName}</strong></li>
+          <li><span style="color:#A8A89E;">Quantity:</span> ${quantity} ticket${quantity > 1 ? 's' : ''}</li>
+          <li><span style="color:#A8A89E;">Total Paid:</span> ₹${amount}</li>
+          <li><span style="color:#A8A89E;">Booking ID:</span> <code style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:#C6F135;">${bookingId}</code></li>
         </ul>
+        <div style="border-top:2px dashed #2A2A26;margin:18px 0;"></div>
         ${
           qrPngBuffer
-            ? `<div style="text-align:center;margin:16px 0;"><img src="cid:tixlo-qr" alt="Gate QR Pass" style="width:200px;height:200px;border-radius:10px;border:1px solid #e2e8f0;" /></div>`
+            ? `<div style="text-align:center;margin:16px 0;"><img src="cid:tixlo-qr" alt="Gate QR Pass" style="width:200px;height:200px;border-radius:8px;border:1px solid #2A2A26;background:#FFFFFF;padding:8px;" /></div>`
             : ''
         }
-        <div style="background:#f8fafc;padding:12px;border-radius:8px;word-break:break-all;font-family:monospace;font-size:12px;margin-top:12px;">
+        <div style="background:#141412;border:1px solid #2A2A26;color:#A8A89E;padding:12px;border-radius:8px;word-break:break-all;font-family:'IBM Plex Mono',monospace;font-size:11px;margin-top:12px;">
           ${qrPayload}
         </div>
-        <p style="font-size:12px;color:#64748b;margin-top:16px;">Show your QR code or token at the event gate.</p>
+        <p style="font-size:12px;color:#A8A89E;margin-top:16px;margin-bottom:0;">Show your QR code or token at the event gate.</p>
       </div>
     `,
     qrPngBuffer,
