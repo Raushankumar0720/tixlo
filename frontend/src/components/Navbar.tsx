@@ -90,13 +90,9 @@ export function Navbar() {
   const isEventsActive = pathname === '/' && hash === '#events';
 
   const navLinkClass = (active: boolean, mobile = false) =>
-    `tixlo-nav-link inline-flex items-center rounded-xl border px-3 text-sm transition whitespace-nowrap ${
+    `tixlo-nav-link inline-flex items-center rounded-[8px] px-3 text-[14px] font-medium whitespace-nowrap ${
       mobile ? 'w-full min-h-[44px] py-2.5' : 'h-9 py-1.5'
-    } ${
-      active
-        ? 'bg-violet-50 text-violet-700 font-semibold border-violet-200'
-        : 'border-transparent text-slate-600 font-medium hover:bg-slate-100/80 hover:text-slate-900'
-    }`;
+    } ${active ? 'is-active font-semibold' : ''}`;
 
   const avatarInitial = getAvatarInitial(user);
   const displayName = getDisplayName(user);
@@ -140,7 +136,7 @@ export function Navbar() {
                   to={user.role === 'owner' ? '/dashboard' : '/gate'}
                   onMouseEnter={() => prefetchRoute(user.role === 'owner' ? '/dashboard' : '/gate')}
                   onFocus={() => prefetchRoute(user.role === 'owner' ? '/dashboard' : '/gate')}
-                  className="inline-flex h-9 items-center gap-1.5 rounded-[8px] border border-line bg-transparent px-3.5 text-[14px] font-medium text-ink transition hover:border-ink-muted whitespace-nowrap"
+                  className="btn-secondary !h-9 !py-0 !px-3.5 text-[14px] whitespace-nowrap"
                 >
                   {user.role === 'owner' ? 'Dashboard' : 'Gate Scanner'}
                 </Link>
@@ -238,7 +234,7 @@ export function Navbar() {
                 to="/auth"
                 onMouseEnter={() => prefetchRoute('/auth')}
                 onFocus={() => prefetchRoute('/auth')}
-                className="inline-flex h-9 items-center rounded-[8px] border border-line bg-transparent px-4 text-[14px] font-medium text-ink transition hover:border-ink-muted whitespace-nowrap"
+                className="btn-secondary !h-9 !py-0 !px-4 text-[14px] whitespace-nowrap"
               >
                 Organiser Login
               </Link>

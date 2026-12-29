@@ -100,10 +100,16 @@
   border-radius: 8px;
   padding: 12px 20px;
   border: 1px solid var(--brand);
-  transition: filter 150ms ease;
+  transition: filter 150ms ease, transform 120ms ease;
 }
 .btn-primary:hover:not(:disabled) {
-  filter: brightness(0.92);
+  filter: brightness(0.9);
+  color: var(--brand-ink);
+}
+.btn-primary:active:not(:disabled) {
+  filter: brightness(0.84);
+  transform: translateY(1px);
+  color: var(--brand-ink);
 }
 .btn-primary:disabled {
   opacity: 0.45;
@@ -121,10 +127,17 @@
   border-radius: 8px;
   padding: 12px 20px;
   border: 1px solid var(--line);
-  transition: border-color 150ms ease;
+  transition: border-color 150ms ease, color 150ms ease;
 }
-.btn-secondary:hover:not(:disabled) {
-  border-color: var(--ink-muted);
+.btn-secondary:hover:not(:disabled),
+.btn-secondary:focus-visible:not(:disabled) {
+  border-color: var(--brand);
+  color: var(--brand);
+}
+.btn-secondary:active:not(:disabled) {
+  border-color: var(--brand);
+  color: var(--brand);
+  background-color: color-mix(in srgb, var(--brand) 8%, transparent);
 }
 
 .ticket-card {
@@ -138,10 +151,60 @@
   background-color: var(--surface);
   border: 1px solid var(--line);
   border-radius: 12px;
-  transition: border-color 150ms ease;
+  cursor: pointer;
+  transition: border-color 150ms ease, transform 150ms ease;
 }
 .ticket-card-interactive:hover {
-  border-color: var(--ink-muted);
+  border-color: var(--brand);
+  transform: translateY(-2px);
+}
+.ticket-card-interactive:active {
+  border-color: var(--brand);
+  transform: translateY(0);
+}
+
+/* Interactive nav & text links */
+.tixlo-nav-link {
+  position: relative;
+  color: var(--ink-muted);
+  transition: color 150ms ease;
+}
+.tixlo-nav-link::after {
+  content: '';
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 4px;
+  height: 2px;
+  background-color: var(--brand);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 150ms ease;
+}
+.tixlo-nav-link:hover,
+.tixlo-nav-link:focus-visible,
+.tixlo-nav-link.is-active {
+  color: var(--brand) !important;
+}
+.tixlo-nav-link:hover::after,
+.tixlo-nav-link:focus-visible::after,
+.tixlo-nav-link.is-active::after {
+  transform: scaleX(1);
+}
+.tixlo-nav-link:active {
+  color: var(--brand) !important;
+  background-color: color-mix(in srgb, var(--brand) 10%, transparent);
+}
+
+a.tixlo-text-link,
+footer a:not(.btn-primary):not(.btn-secondary) {
+  transition: color 150ms ease;
+}
+a.tixlo-text-link:hover,
+a.tixlo-text-link:focus-visible,
+footer a:not(.btn-primary):not(.btn-secondary):hover,
+footer a:not(.btn-primary):not(.btn-secondary):focus-visible {
+  color: var(--brand) !important;
 }
 
 .badge-brand {
@@ -395,5 +458,11 @@ textarea:focus-visible {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+  .ticket-card-interactive:hover {
+    transform: none !important;
+  }
+  .tixlo-nav-link::after {
+    transition: none !important;
   }
 }

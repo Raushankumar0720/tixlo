@@ -1,6 +1,6 @@
 export function TixloLogo({
   size = 'md',
-  variant = 'mono',
+  variant = 'brand',
 }: {
   size?: 'sm' | 'md';
   variant?: 'brand' | 'mono';

@@ -126,21 +126,21 @@ function HeroGateIllustration() {
             <rect x="106" y="96" width="12" height="14" />
           </g>
 
-          {/* Real mono micro-text (replaces skeleton grey bars) */}
+          {/* Real mono micro-text (clearly separated from ADMITTED stamp) */}
           <text
-            x="16"
-            y="170"
+            x="14"
+            y="165"
             fill="#FAFAF7"
             fontFamily="'IBM Plex Mono', monospace"
-            fontSize="10"
+            fontSize="9.5"
             fontWeight="600"
-            letterSpacing="0.8"
+            letterSpacing="0.6"
           >
             GENERAL PASS
           </text>
           <text
-            x="16"
-            y="188"
+            x="14"
+            y="182"
             fill="#FAFAF7"
             opacity="0.65"
             fontFamily="'IBM Plex Mono', monospace"
@@ -150,18 +150,18 @@ function HeroGateIllustration() {
             GATE A
           </text>
 
-          {/* Rotated lime outline ADMITTED stamp */}
-          <g transform="translate(106, 178) rotate(-14)">
-            <rect x="-40" y="-12" width="80" height="24" rx="4" fill="none" stroke="#C6F135" strokeWidth="2" />
+          {/* Rotated lime outline ADMITTED stamp (shifted down-right so zero text overlap) */}
+          <g transform="translate(106, 194) rotate(-10)">
+            <rect x="-36" y="-10" width="72" height="20" rx="4" fill="#141412" stroke="#C6F135" strokeWidth="1.8" />
             <text
               x="0"
-              y="4"
+              y="3.5"
               textAnchor="middle"
               fill="#C6F135"
               fontFamily="'IBM Plex Mono', monospace"
-              fontSize="10"
+              fontSize="9.5"
               fontWeight="600"
-              letterSpacing="1.2"
+              letterSpacing="1"
               className="hidden sm:block"
             >
               ADMITTED
@@ -417,7 +417,7 @@ export function LandingPage() {
             </div>
             <Link
               to="/lookup"
-              className="text-[14px] font-medium text-ink underline underline-offset-4 hover:text-ink-muted whitespace-nowrap min-h-[44px] inline-flex items-center"
+              className="tixlo-text-link text-[14px] font-medium text-ink underline underline-offset-4 whitespace-nowrap min-h-[44px] inline-flex items-center"
             >
               Find existing pass →
             </Link>
@@ -562,7 +562,7 @@ export function LandingPage() {
             <h2 className="font-display text-[32px] font-bold text-ink">Quick Answers</h2>
             <Link
               to="/pricing"
-              className="text-[14px] font-medium text-ink underline underline-offset-4 hover:text-ink-muted whitespace-nowrap min-h-[44px] inline-flex items-center"
+              className="tixlo-text-link text-[14px] font-medium text-ink underline underline-offset-4 whitespace-nowrap min-h-[44px] inline-flex items-center"
             >
               See pricing &amp; calculator →
             </Link>

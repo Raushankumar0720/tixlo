@@ -194,27 +194,18 @@ export function TicketPurchasePage() {
 
   if (!event) {
     return (
-      <div className="mx-auto max-w-2xl px-4 py-8 space-y-5 animate-pulse">
-        <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
-          <div className="h-44 sm:h-52 w-full bg-slate-200" />
-          <div className="p-6 space-y-3">
-            <div className="h-5 w-28 rounded-full bg-slate-100" />
-            <div className="h-7 w-2/3 rounded-lg bg-slate-200" />
-            <div className="flex gap-4">
-              <div className="h-4 w-32 rounded bg-slate-100" />
-              <div className="h-4 w-40 rounded bg-slate-100" />
-            </div>
+      <div className="mx-auto max-w-5xl px-4 py-8">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
+          <div className="ticket-card lg:col-span-6 space-y-3 min-h-[260px]">
+            <span className="ticket-label text-ink-muted">Event Details</span>
+            <h1 className="font-display text-[28px] font-bold text-ink">Loading event…</h1>
+            <p className="text-[14px] text-ink-muted">Fetching pass availability and pricing.</p>
           </div>
-        </div>
-        <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm space-y-4">
-          <div className="h-5 w-36 rounded bg-slate-200" />
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div className="h-20 rounded-xl border border-slate-100 bg-slate-50" />
-            <div className="h-20 rounded-xl border border-slate-100 bg-slate-50" />
+          <div className="ticket-card lg:col-span-6 space-y-3 min-h-[340px]">
+            <span className="ticket-label text-ink-muted">Checkout</span>
+            <h2 className="font-display text-[20px] font-bold text-ink">Select a Pass</h2>
+            <p className="text-[14px] text-ink-muted">Ticket tiers will appear here in a moment.</p>
           </div>
-          <div className="h-11 rounded-xl bg-slate-100" />
-          <div className="h-11 rounded-xl bg-slate-100" />
-          <div className="h-11 rounded-xl bg-slate-200" />
         </div>
       </div>
     );
@@ -587,7 +578,13 @@ export function TicketPurchasePage() {
                         value={customAnswers[q.label] || ''}
                         onChange={(e) => setCustomAnswers((prev) => ({ ...prev, [q.label]: e.target.value }))}
                         required={q.required}
-                        placeholder={q.label}
+                        placeholder={
+                          /roll|student/i.test(q.label)
+                            ? 'Roll No / ID'
+                            : q.label.length > 18
+                              ? q.label.split('/')[0].trim()
+                              : q.label
+                        }
                       />
                       {fieldErrors[`custom_${q.label}`] && (
                         <p className="mt-1 text-xs text-rose-600">{fieldErrors[`custom_${q.label}`]}</p>

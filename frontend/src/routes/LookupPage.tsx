@@ -85,7 +85,7 @@ export function LookupPage() {
             onChange={(e) => setContact(e.target.value)}
             required
             minLength={5}
-            placeholder="Email or phone number"
+            placeholder="Email or phone"
             className="min-h-[44px]"
           />
           <button
@@ -238,13 +238,13 @@ export function LookupPage() {
                   onChange={(e) => setTransferName(e.target.value)}
                   required
                   minLength={2}
-                  placeholder="Recipient Full Name"
+                  placeholder="Recipient name"
                 />
                 <input
                   value={transferContact}
                   onChange={(e) => setTransferContact(e.target.value)}
                   required
-                  placeholder="Recipient Email or Phone"
+                  placeholder="Recipient email / phone"
                 />
               </div>
               <div className="flex justify-end gap-2">
@@ -279,7 +279,7 @@ export function LookupPage() {
                   onChange={(e) => setRefundReason(e.target.value)}
                   required
                   minLength={5}
-                  placeholder="e.g. Unable to attend due to exam clash"
+                  placeholder="Reason for refund"
                 />
               </label>
               <div className="flex justify-end gap-2">
