@@ -43,7 +43,7 @@ export function LookupPage() {
     setSubmittingRefund(true);
     try {
       await api.requestRefund(bookingId, contact, refundReason.trim());
-      toast.success('Refund request submitted to the organizer');
+      toast.success('Refund request submitted to the organiser');
       setBookings((prev) =>
         prev.map((b) =>
           b.id === bookingId
@@ -202,7 +202,7 @@ export function LookupPage() {
 
           {b.status === 'refund_requested' && (
             <div className="rounded-xl border border-purple-200 bg-purple-50 px-3 py-2 text-xs text-purple-800">
-              Refund request pending organizer approval{b.refundReason ? `: "${b.refundReason}"` : '.'}
+              Refund request pending organiser approval{b.refundReason ? `: "${b.refundReason}"` : '.'}
             </div>
           )}
 

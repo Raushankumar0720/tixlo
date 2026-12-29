@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Calculator, Check } from 'lucide-react';
-import { motion } from 'motion/react';
+import { Check } from 'lucide-react';
 
 export function PricingPage() {
   const [ticketPrice, setTicketPrice] = useState('299');
@@ -14,102 +13,102 @@ export function PricingPage() {
   const netPayout = Math.max(0, gross - gatewayFee);
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.25 }}
-      className="mx-auto max-w-5xl px-4 py-10 space-y-8"
-    >
-      <div className="text-center">
-        <h1 className="text-3xl font-extrabold tracking-tight text-slate-900">Transparent Pricing</h1>
-        <p className="mt-2 text-sm sm:text-base text-slate-600">
+    <div className="mx-auto max-w-5xl px-4 py-12 space-y-12">
+      <div className="max-w-2xl">
+        <span className="ticket-label text-ink-muted">Pricing</span>
+        <h1 className="mt-2 font-display text-[40px] font-bold tracking-[-0.02em] text-ink leading-[1.1]">
+          Transparent Pricing
+        </h1>
+        <p className="mt-3 text-[16px] text-ink-muted leading-[1.6]">
           Pay only when you sell paid tickets. Zero monthly fees, zero setup charges.
         </p>
       </div>
 
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-        <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm flex flex-col justify-between">
+        <div className="ticket-card flex flex-col justify-between">
           <div>
-            <span className="inline-block rounded-full border border-emerald-200 bg-emerald-50 px-3 py-0.5 text-xs font-semibold text-emerald-700">
+            <span className="ticket-label inline-block rounded-full border border-line bg-surface-2 px-3 py-1 text-ink-muted">
               Free Events
             </span>
-            <div className="mt-4 flex items-baseline gap-1">
-              <span className="text-3xl font-extrabold text-slate-900">₹0</span>
-              <span className="text-xs text-slate-500">/ ticket</span>
+            <div className="mt-4 flex items-baseline gap-2">
+              <span className="font-mono text-[40px] font-semibold text-ink tabular-nums">₹0</span>
+              <span className="font-mono text-[12px] text-ink-muted">/ ticket</span>
             </div>
-            <p className="mt-2 text-sm text-slate-600">
+            <p className="mt-3 text-[14px] text-ink-muted leading-[1.6]">
               Ideal for free college seminars, society orientations, and RSVP-only events.
             </p>
-            <ul className="mt-5 space-y-2.5 text-sm text-slate-700">
-              <li className="flex items-center gap-2">
-                <Check size={15} className="text-emerald-600 shrink-0" /> Instant signed QR pass + PNG download
+            <ul className="mt-6 space-y-3 text-[14px] text-ink">
+              <li className="flex items-center gap-2.5">
+                <Check size={16} strokeWidth={1.75} className="text-ink-muted shrink-0" />
+                Instant signed QR pass + PNG download
               </li>
-              <li className="flex items-center gap-2">
-                <Check size={15} className="text-emerald-600 shrink-0" /> Offline gate scanner (works in Airplane Mode)
+              <li className="flex items-center gap-2.5">
+                <Check size={16} strokeWidth={1.75} className="text-ink-muted shrink-0" />
+                Offline gate scanner (works in Airplane Mode)
               </li>
-              <li className="flex items-center gap-2">
-                <Check size={15} className="text-emerald-600 shrink-0" /> Volunteer accounts &amp; scan tracking
+              <li className="flex items-center gap-2.5">
+                <Check size={16} strokeWidth={1.75} className="text-ink-muted shrink-0" />
+                Volunteer accounts &amp; scan tracking
               </li>
             </ul>
           </div>
-          <Link
-            to="/auth"
-            className="mt-6 block rounded-xl border border-slate-200 bg-slate-50 py-2.5 text-center text-sm font-semibold text-slate-800 hover:bg-slate-100"
-          >
+          <Link to="/auth?next=/events/new" className="btn-secondary mt-8 w-full text-[14px] min-h-[44px]">
             Create Free Event
           </Link>
         </div>
 
-        <div className="rounded-2xl border-2 border-violet-600 bg-white p-6 shadow-sm flex flex-col justify-between">
+        <div className="rounded-[12px] border-[1.5px] border-brand bg-surface p-6 flex flex-col justify-between">
           <div>
-            <span className="inline-block rounded-full border border-violet-200 bg-violet-50 px-3 py-0.5 text-xs font-semibold text-violet-700">
+            <span className="ticket-label inline-block rounded-full border border-line bg-surface-2 px-3 py-1 text-ink">
               Paid Events
             </span>
-            <div className="mt-4 flex flex-wrap items-baseline gap-1.5">
-              <span className="text-3xl font-extrabold text-slate-900">2.36%</span>
-              <span className="text-xs text-slate-500">effective gateway fee (2% + 18% GST included)</span>
+            <div className="mt-4 flex flex-wrap items-baseline gap-2">
+              <span className="font-mono text-[40px] font-semibold text-ink tabular-nums">2.36%</span>
+              <span className="font-mono text-[12px] text-ink-muted">
+                effective gateway fee (2% + 18% GST included)
+              </span>
             </div>
-            <p className="mt-2 text-sm text-slate-600">
-              ₹0 Tixlo platform fee. Paid tickets only pass through Razorpay&apos;s standard domestic fee (UPI, Cards,
+            <p className="mt-3 text-[14px] text-ink-muted leading-[1.6]">
+              0% Tixlo platform fee. Paid tickets only pass through Razorpay&apos;s standard domestic fee (UPI, Cards,
               Netbanking, Wallets).
             </p>
-            <ul className="mt-5 space-y-2.5 text-sm text-slate-700">
-              <li className="flex items-center gap-2">
-                <Check size={15} className="text-violet-600 shrink-0" /> Everything in Free Events
+            <ul className="mt-6 space-y-3 text-[14px] text-ink">
+              <li className="flex items-center gap-2.5">
+                <Check size={16} strokeWidth={1.75} className="text-ink-muted shrink-0" />
+                Everything in Free Events
               </li>
-              <li className="flex items-center gap-2">
-                <Check size={15} className="text-violet-600 shrink-0" /> 10-minute unpaid seat hold + anti-oversell lock
+              <li className="flex items-center gap-2.5">
+                <Check size={16} strokeWidth={1.75} className="text-ink-muted shrink-0" />
+                10-minute unpaid ticket hold + zero-oversell lock
               </li>
-              <li className="flex items-center gap-2">
-                <Check size={15} className="text-violet-600 shrink-0" /> Scan-protected refunds &amp; .xlsx audit export
+              <li className="flex items-center gap-2.5">
+                <Check size={16} strokeWidth={1.75} className="text-ink-muted shrink-0" />
+                Scan-protected refunds &amp; .xlsx audit export
               </li>
             </ul>
           </div>
-          <Link
-            to="/auth"
-            className="mt-6 block rounded-xl bg-violet-600 py-2.5 text-center text-sm font-semibold text-white hover:bg-violet-500"
-          >
-            Get Started
+          <Link to="/auth?next=/events/new" className="btn-primary mt-8 w-full text-[14px] min-h-[44px]">
+            Create your event — free
           </Link>
         </div>
       </div>
 
       {/* Interactive Payout Calculator */}
-      <div className="rounded-2xl border border-slate-200/80 bg-white p-6 sm:p-8 shadow-sm">
-        <div className="flex items-center gap-2 text-base font-bold text-slate-900">
-          <Calculator size={18} className="text-violet-600" /> Event Payout Calculator
+      <div className="ticket-card space-y-6">
+        <div>
+          <h2 className="font-display text-[24px] font-bold text-ink">Event Payout Calculator</h2>
+          <p className="mt-1 text-[14px] text-ink-muted">
+            Estimate your payout after Razorpay&apos;s 2.36% effective fee (2% + 18% GST included). Tixlo charges ₹0 extra.
+          </p>
         </div>
-        <p className="mt-1 text-xs text-slate-500">
-          Estimate your payout after Razorpay&apos;s 2.36% effective fee (2% + 18% GST included). Tixlo charges ₹0 extra.
-        </p>
 
-        <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <label>
             Ticket Price (₹)
             <input
               type="text"
               inputMode="numeric"
-              className="mt-1 tabular-nums"
+              className="mt-2 min-h-[44px] tabular-nums font-mono"
               value={ticketPrice}
               onChange={(e) => {
                 const val = e.target.value.replace(/[^0-9]/g, '').replace(/^0+(\d)/, '$1');
@@ -126,7 +125,7 @@ export function PricingPage() {
             <input
               type="text"
               inputMode="numeric"
-              className="mt-1 tabular-nums"
+              className="mt-2 min-h-[44px] tabular-nums font-mono"
               value={ticketCount}
               onChange={(e) => {
                 const val = e.target.value.replace(/[^0-9]/g, '').replace(/^0+(\d)/, '$1');
@@ -140,27 +139,27 @@ export function PricingPage() {
           </label>
         </div>
 
-        <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
-            <div className="text-xs text-slate-500">Gross Ticket Sales</div>
-            <div className="mt-1 text-xl font-extrabold tabular-nums text-slate-900">
+        <div className="ticket-perforation pt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <div className="rounded-[8px] border border-line bg-surface-2 p-4">
+            <div className="ticket-label text-ink-muted">Gross Ticket Sales</div>
+            <div className="mt-2 font-mono text-[20px] font-semibold tabular-nums text-ink">
               ₹{gross.toLocaleString('en-IN')}
             </div>
           </div>
-          <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
-            <div className="text-xs text-slate-500">Gateway Fee (2.36%)</div>
-            <div className="mt-1 text-xl font-extrabold tabular-nums text-amber-700">
-              -₹{gatewayFee.toLocaleString('en-IN')}
+          <div className="rounded-[8px] border border-line bg-surface-2 p-4">
+            <div className="ticket-label text-ink-muted">Gateway Fee (2.36%)</div>
+            <div className="mt-2 font-mono text-[20px] font-semibold tabular-nums text-ink">
+              −₹{gatewayFee.toLocaleString('en-IN')}
             </div>
           </div>
-          <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4">
-            <div className="text-xs font-medium text-emerald-700">Net Payout You Receive</div>
-            <div className="mt-1 text-xl font-extrabold tabular-nums text-emerald-900">
+          <div className="rounded-[8px] border border-line bg-bg p-4">
+            <div className="ticket-label text-ink-muted">Net Payout You Receive</div>
+            <div className="mt-2 font-mono text-[20px] font-semibold tabular-nums text-ink">
               ₹{netPayout.toLocaleString('en-IN')}
             </div>
           </div>
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 }

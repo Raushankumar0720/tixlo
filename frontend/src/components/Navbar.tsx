@@ -240,7 +240,7 @@ export function Navbar() {
                 onFocus={() => prefetchRoute('/auth')}
                 className="inline-flex h-9 items-center rounded-xl bg-violet-600 px-4 text-sm font-semibold text-white shadow-sm shadow-violet-600/25 transition hover:bg-violet-500 whitespace-nowrap"
               >
-                Organizer Login
+                Organiser Login
               </Link>
             )}
           </div>
@@ -320,7 +320,7 @@ export function Navbar() {
                     to="/auth"
                     className="flex w-full min-h-[44px] items-center justify-center rounded-xl bg-violet-600 px-3.5 py-2.5 text-sm font-semibold text-white transition hover:bg-violet-500"
                   >
-                    Organizer Login
+                    Organiser Login
                   </Link>
                 )}
               </div>

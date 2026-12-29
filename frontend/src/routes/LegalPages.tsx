@@ -27,11 +27,11 @@ export function PrivacyPolicyPage() {
     <LegalShell title="Privacy Policy" updated="December 2026">
       <p>
         Tixlo collects only the information needed to issue event tickets, verify entry at the venue gate, and
-        process organizer refunds.
+        process organiser refunds.
       </p>
       <h2 className="text-base font-bold text-slate-900 pt-2">1. Information We Collect</h2>
       <p>
-        When you book a ticket, we collect your full name and email address or phone number. Organizers who register an
+        When you book a ticket, we collect your full name and email address or phone number. Organisers who register an
         account provide their name, email address, and organization/payout details.
       </p>
       <h2 className="text-base font-bold text-slate-900 pt-2">2. Payments</h2>
@@ -57,9 +57,9 @@ export function TermsPage() {
         Each QR pass is valid for single-entry verification up to the quantity printed on the booking. Duplicate or
         tampered QR codes are automatically rejected at the gate.
       </p>
-      <h2 className="text-base font-bold text-slate-900 pt-2">2. Organizer Responsibility</h2>
+      <h2 className="text-base font-bold text-slate-900 pt-2">2. Organiser Responsibility</h2>
       <p>
-        Event organizers are solely responsible for event execution, venue access, schedule changes, and approving
+        Event organisers are solely responsible for event execution, venue access, schedule changes, and approving
         eligible refund requests.
       </p>
       <h2 className="text-base font-bold text-slate-900 pt-2">3. Unpaid Holds</h2>
@@ -82,14 +82,14 @@ export function RefundPolicyPage() {
         </Link>{' '}
         page using their booking email or phone number.
       </p>
-      <h2 className="text-base font-bold text-slate-900 pt-2">2. Organizer Approval &amp; Gate-Scan Protection</h2>
+      <h2 className="text-base font-bold text-slate-900 pt-2">2. Organiser Approval &amp; Gate-Scan Protection</h2>
       <p>
-        Refund requests are reviewed by the event organizer. Tickets that have already been scanned and admitted at the
+        Refund requests are reviewed by the event organiser. Tickets that have already been scanned and admitted at the
         event gate are non-refundable.
       </p>
       <h2 className="text-base font-bold text-slate-900 pt-2">3. Settlement Timeline</h2>
       <p>
-        Once approved by the organizer, refunds are initiated via Razorpay to the original payment method and typically
+        Once approved by the organiser, refunds are initiated via Razorpay to the original payment method and typically
         reflect in 5–7 business days depending on your bank.
       </p>
     </LegalShell>

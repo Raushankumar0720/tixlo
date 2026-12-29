@@ -123,7 +123,7 @@ export function AuthPage() {
         ...res.user,
         orgName: res.user?.orgName ?? res.organization?.name ?? null,
       });
-      toast.success(mode === 'login' ? `Welcome back, ${res.user.name}` : 'Organizer account created!');
+      toast.success(mode === 'login' ? `Welcome back, ${res.user.name}` : 'Organiser account created!');
       const requestedNext = searchParams.get('next');
       const safeNext =
         requestedNext && requestedNext.startsWith('/') && !requestedNext.startsWith('//')
