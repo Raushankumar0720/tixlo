@@ -52,3 +52,11 @@ export function getAvatarInitial(
 ): string {
   return (getDisplayName(user)[0] || 'O').toUpperCase();
 }
+
+export function formatEventTitle(title: string | null | undefined): string {
+  if (!title) return '';
+  return title
+    .replace(/\s*(['’])\s*/g, '$1')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+}

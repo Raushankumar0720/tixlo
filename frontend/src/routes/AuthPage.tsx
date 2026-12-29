@@ -257,7 +257,7 @@ export function AuthPage() {
               <>
                 <label>
                   Your Name <span className="text-rose-500">*</span>
-                  <input className="mt-1" value={name} onChange={(e) => setName(e.target.value)} required placeholder="e.g. Aarav Sharma" />
+                  <input className="mt-1" value={name} onChange={(e) => setName(e.target.value)} required placeholder="Your name" />
                   {fieldErrors.name && <p className="mt-1 text-xs text-rose-600">{fieldErrors.name}</p>}
                 </label>
                 <label>
@@ -267,7 +267,7 @@ export function AuthPage() {
                     value={organizationName}
                     onChange={(e) => setOrganizationName(e.target.value)}
                     required
-                    placeholder="e.g. Synapse TechFest 2026"
+                    placeholder="Society or college"
                   />
                   {fieldErrors.organizationName && <p className="mt-1 text-xs text-rose-600">{fieldErrors.organizationName}</p>}
                 </label>
@@ -276,7 +276,7 @@ export function AuthPage() {
 
             <label>
               Email <span className="text-rose-500">*</span>
-              <input className="mt-1" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required placeholder="e.g. treasurer@college.edu" />
+              <input className="mt-1" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required placeholder="you@college.edu" />
               {fieldErrors.email && <p className="mt-1 text-xs text-rose-600">{fieldErrors.email}</p>}
             </label>
 
@@ -304,7 +304,7 @@ export function AuthPage() {
                   onChange={(e) => setPassword(e.target.value)}
                   required
                   minLength={6}
-                  placeholder="Enter your password"
+                  placeholder="Password"
                 />
                 <button
                   type="button"
@@ -331,7 +331,7 @@ export function AuthPage() {
                     type="email"
                     value={forgotEmail || email}
                     onChange={(e) => setForgotEmail(e.target.value)}
-                    placeholder="Enter your account email"
+                    placeholder="Account email"
                     className="flex-1 text-xs"
                   />
                   <button

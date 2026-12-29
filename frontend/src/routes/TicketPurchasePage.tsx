@@ -7,7 +7,7 @@ import { toast } from 'sonner';
 import { ApiError, api } from '../services/api';
 import { FieldErrors, validateBooking } from '../utils/validation';
 import { downloadTicketPdf, downloadTicketPng } from '../utils/ticketPng';
-import { formatInr } from '../utils/format';
+import { formatEventTitle, formatInr } from '../utils/format';
 
 declare global {
   interface Window {
@@ -242,7 +242,7 @@ export function TicketPurchasePage() {
         {event.bannerUrl ? (
           <img
             src={event.bannerUrl}
-            alt={event.title}
+            alt={formatEventTitle(event.title)}
             className="h-48 sm:h-56 w-full object-cover border-b border-slate-100"
           />
         ) : (
@@ -298,7 +298,7 @@ export function TicketPurchasePage() {
             </div>
           </div>
 
-          <h1 className="mt-3 text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">{event.title}</h1>
+          <h1 className="mt-3 text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">{formatEventTitle(event.title)}</h1>
           {event.description && (
             <p className="mt-2.5 whitespace-pre-line text-sm leading-relaxed text-slate-600">{event.description}</p>
           )}
@@ -349,7 +349,7 @@ export function TicketPurchasePage() {
               <input
                 value={unlockInput}
                 onChange={(e) => setUnlockInput(e.target.value.toUpperCase())}
-                placeholder="Have a hidden tier unlock code?"
+                placeholder="Unlock code"
                 className="font-mono text-xs uppercase"
               />
               <button
@@ -469,7 +469,7 @@ export function TicketPurchasePage() {
                   value={buyerName}
                   onChange={(e) => setBuyerName(e.target.value)}
                   required
-                  placeholder="e.g. Rohan Verma"
+                  placeholder="Full name"
                 />
                 {fieldErrors.buyerName && <p className="mt-1 text-xs text-rose-600">{fieldErrors.buyerName}</p>}
               </label>
@@ -482,7 +482,7 @@ export function TicketPurchasePage() {
                     value={buyerContact}
                     onChange={(e) => setBuyerContact(e.target.value)}
                     required
-                    placeholder="Email or phone number"
+                    placeholder="Email or phone"
                   />
                   <span className="mt-1 block text-[11px] text-slate-500">Used to send &amp; recover your QR pass.</span>
                   {fieldErrors.buyerContact && <p className="mt-1 text-xs text-rose-600">{fieldErrors.buyerContact}</p>}
@@ -587,7 +587,7 @@ export function TicketPurchasePage() {
                         value={customAnswers[q.label] || ''}
                         onChange={(e) => setCustomAnswers((prev) => ({ ...prev, [q.label]: e.target.value }))}
                         required={q.required}
-                        placeholder={`Enter ${q.label.toLowerCase()}`}
+                        placeholder={q.label}
                       />
                       {fieldErrors[`custom_${q.label}`] && (
                         <p className="mt-1 text-xs text-rose-600">{fieldErrors[`custom_${q.label}`]}</p>
@@ -611,7 +611,7 @@ export function TicketPurchasePage() {
                       setPromoInput(e.target.value.toUpperCase());
                       if (promoError) setPromoError('');
                     }}
-                    placeholder="e.g. FEST20"
+                    placeholder="Promo code"
                     className="font-mono text-xs uppercase min-h-[44px]"
                     disabled={Boolean(appliedPromo)}
                   />

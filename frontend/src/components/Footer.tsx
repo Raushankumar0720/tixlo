@@ -112,7 +112,7 @@ export function Footer() {
 
         {/* Bottom Bar */}
         <div className="mt-10 border-t border-line pt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between text-[12px] text-ink-muted">
-          <span>© {new Date().getFullYear()} Tixlo · India. All rights reserved.</span>
+          <span>© {new Date().getFullYear()} Tixlo · Ahmedabad, India. All rights reserved.</span>
           <div className="flex flex-wrap items-center gap-3 text-[12px] text-ink-muted">
             <span>UPI · Cards · Netbanking</span>
             <span>·</span>

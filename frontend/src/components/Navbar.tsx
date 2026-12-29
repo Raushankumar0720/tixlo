@@ -140,7 +140,7 @@ export function Navbar() {
                   to={user.role === 'owner' ? '/dashboard' : '/gate'}
                   onMouseEnter={() => prefetchRoute(user.role === 'owner' ? '/dashboard' : '/gate')}
                   onFocus={() => prefetchRoute(user.role === 'owner' ? '/dashboard' : '/gate')}
-                  className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-violet-600 px-3.5 text-sm font-semibold text-white shadow-sm shadow-violet-600/25 transition hover:bg-violet-500 whitespace-nowrap"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-[8px] border border-line bg-transparent px-3.5 text-[14px] font-medium text-ink transition hover:border-ink-muted whitespace-nowrap"
                 >
                   {user.role === 'owner' ? 'Dashboard' : 'Gate Scanner'}
                 </Link>
@@ -152,13 +152,13 @@ export function Navbar() {
                     aria-haspopup="menu"
                     aria-expanded={accountOpen}
                     title={displayName}
-                    className="inline-flex h-9 items-center gap-2 rounded-xl border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+                    className="inline-flex h-9 items-center gap-2 rounded-[8px] border border-line bg-surface px-2.5 text-[12px] font-medium text-ink transition hover:border-ink-muted"
                   >
-                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-violet-600 text-[11px] font-bold text-white">
+                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-[4px] border border-line bg-surface-2 text-[11px] font-mono font-semibold text-ink">
                       {avatarInitial}
                     </span>
                     <span className="hidden lg:inline max-w-[120px] truncate">{displayName}</span>
-                    <ChevronDown size={13} className={`shrink-0 text-slate-400 transition ${accountOpen ? 'rotate-180' : ''}`} />
+                    <ChevronDown size={13} className={`shrink-0 text-ink-muted transition ${accountOpen ? 'rotate-180' : ''}`} />
                   </button>
 
                   <AnimatePresence>
@@ -238,7 +238,7 @@ export function Navbar() {
                 to="/auth"
                 onMouseEnter={() => prefetchRoute('/auth')}
                 onFocus={() => prefetchRoute('/auth')}
-                className="inline-flex h-9 items-center rounded-xl bg-violet-600 px-4 text-sm font-semibold text-white shadow-sm shadow-violet-600/25 transition hover:bg-violet-500 whitespace-nowrap"
+                className="inline-flex h-9 items-center rounded-[8px] border border-line bg-transparent px-4 text-[14px] font-medium text-ink transition hover:border-ink-muted whitespace-nowrap"
               >
                 Organiser Login
               </Link>

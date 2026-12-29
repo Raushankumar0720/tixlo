@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { ArrowRight, Calendar, ChevronDown, MapPin } from 'lucide-react';
 import { api, getStoredUser } from '../services/api';
+import { formatEventTitle } from '../utils/format';
 
 const OTHER_CAPABILITIES = [
   {
@@ -14,7 +15,7 @@ const OTHER_CAPABILITIES = [
   },
   {
     title: 'Organiser payouts',
-    detail: '0% Tixlo platform fee. Paid ticket funds settle T+2/T+3 business days after your event to verified accounts.',
+    detail: 'Paid ticket funds settle T+2/T+3 business days after your event with automated reconciliation and 1-click Excel audit export.',
   },
 ];
 
@@ -54,7 +55,7 @@ const FAQS = [
 ];
 
 function getInitials(title: string): string {
-  const words = title.trim().split(/\s+/).filter(Boolean);
+  const words = formatEventTitle(title).split(/\s+/).filter(Boolean);
   if (words.length === 0) return 'EV';
   if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
   return `${words[0][0]}${words[1][0]}`.toUpperCase();
@@ -67,73 +68,91 @@ function getPriceBadgeLabel(lowestPrice: number, hasPaidTier?: boolean): string 
 }
 
 /**
- * Illustration 1 — Hero gate-scene (inline SVG, 4:3, flat 3 colours: #C6F135, #FAFAF7, #0A0A0A).
- * Objects-only composition (phone + perforated QR stub + scan line + ADMITTED outline stamp).
+ * Illustration 1 — Hero gate-scene (inline SVG, tightened 4:3 composition, 3 colours: #C6F135, #FAFAF7, #0A0A0A).
+ * Objects-only: perforated QR stub with real mono micro-text + ADMITTED outline stamp + scan line + phone with clear no-signal icon.
  */
 function HeroGateIllustration() {
   return (
-    <div className="relative mx-auto w-full max-w-[460px]">
+    <div className="relative mx-auto w-full max-w-[480px]">
       <svg
-        viewBox="0 0 400 300"
+        viewBox="0 0 400 280"
         className="w-full h-auto block rounded-[12px] border border-line bg-bg"
         role="img"
-        aria-label="Smartphone checking in a perforated QR ticket stub offline with an admitted stamp and scan line"
+        aria-label="Offline smartphone with slashed signal icon checking in a perforated QR ticket stub with an ADMITTED stamp"
       >
-        {/* Faint fest-gate arch outline in background */}
-        <g aria-hidden="true" opacity="0.16" stroke="#FAFAF7" fill="none" strokeWidth="1.5">
-          <path d="M 38 265 L 38 118 A 162 110 0 0 1 362 118 L 362 265" />
-          <path d="M 64 265 L 64 128 A 136 92 0 0 1 336 128 L 336 265" strokeDasharray="5 6" />
-          <line x1="20" y1="265" x2="380" y2="265" />
+        {/* Subtle fest-gate arch tucked tightly behind foreground */}
+        <g aria-hidden="true" opacity="0.14" stroke="#FAFAF7" fill="none" strokeWidth="1.5">
+          <path d="M 28 262 L 28 84 A 172 72 0 0 1 372 84 L 372 262" />
+          <line x1="16" y1="262" x2="384" y2="262" />
         </g>
 
-        {/* Perforated QR Ticket Stub (midground left) */}
-        <g transform="translate(36, 62)">
-          <rect width="142" height="176" rx="10" fill="#141412" stroke="#FAFAF7" strokeWidth="1.5" />
-          {/* Torn/dashed perforation line */}
-          <line x1="0" y1="126" x2="142" y2="126" stroke="#FAFAF7" strokeWidth="1.5" strokeDasharray="5 5" opacity="0.55" />
-          <circle cx="0" cy="126" r="6" fill="#0A0A0A" stroke="#FAFAF7" strokeWidth="1.2" />
-          <circle cx="142" cy="126" r="6" fill="#0A0A0A" stroke="#FAFAF7" strokeWidth="1.2" />
+        {/* Perforated QR Ticket Stub (scaled up, tighter spacing) */}
+        <g transform="translate(22, 32)">
+          <rect width="156" height="214" rx="10" fill="#141412" stroke="#FAFAF7" strokeWidth="1.5" />
+          {/* Dashed perforation line + notches */}
+          <line x1="0" y1="146" x2="156" y2="146" stroke="#FAFAF7" strokeWidth="1.5" strokeDasharray="5 5" opacity="0.55" />
+          <circle cx="0" cy="146" r="6" fill="#0A0A0A" stroke="#FAFAF7" strokeWidth="1.2" />
+          <circle cx="156" cy="146" r="6" fill="#0A0A0A" stroke="#FAFAF7" strokeWidth="1.2" />
 
           {/* Black-on-white QR block with quiet zone */}
-          <rect x="26" y="18" width="90" height="90" rx="4" fill="#FAFAF7" />
+          <rect x="28" y="20" width="100" height="100" rx="4" fill="#FAFAF7" />
           <g fill="#0A0A0A">
-            {/* Top-left finder */}
-            <rect x="34" y="26" width="22" height="22" />
-            <rect x="38" y="30" width="14" height="14" fill="#FAFAF7" />
-            <rect x="42" y="34" width="6" height="6" />
-            {/* Top-right finder */}
-            <rect x="86" y="26" width="22" height="22" />
-            <rect x="90" y="30" width="14" height="14" fill="#FAFAF7" />
-            <rect x="94" y="34" width="6" height="6" />
-            {/* Bottom-left finder */}
-            <rect x="34" y="78" width="22" height="22" />
-            <rect x="38" y="82" width="14" height="14" fill="#FAFAF7" />
-            <rect x="42" y="86" width="6" height="6" />
-            {/* Data modules */}
-            <rect x="62" y="26" width="6" height="6" />
-            <rect x="74" y="26" width="6" height="6" />
-            <rect x="62" y="38" width="12" height="6" />
-            <rect x="62" y="54" width="6" height="6" />
-            <rect x="74" y="54" width="12" height="6" />
-            <rect x="92" y="54" width="10" height="6" />
-            <rect x="34" y="56" width="6" height="6" />
-            <rect x="46" y="56" width="10" height="6" />
-            <rect x="62" y="66" width="18" height="6" />
-            <rect x="86" y="66" width="6" height="12" />
-            <rect x="98" y="72" width="10" height="6" />
-            <rect x="62" y="80" width="6" height="14" />
-            <rect x="74" y="84" width="6" height="16" />
-            <rect x="86" y="88" width="10" height="6" />
-            <rect x="98" y="88" width="10" height="12" />
+            <rect x="36" y="28" width="24" height="24" />
+            <rect x="40" y="32" width="16" height="16" fill="#FAFAF7" />
+            <rect x="45" y="37" width="6" height="6" />
+
+            <rect x="96" y="28" width="24" height="24" />
+            <rect x="100" y="32" width="16" height="16" fill="#FAFAF7" />
+            <rect x="105" y="37" width="6" height="6" />
+
+            <rect x="36" y="88" width="24" height="24" />
+            <rect x="40" y="92" width="16" height="16" fill="#FAFAF7" />
+            <rect x="45" y="97" width="6" height="6" />
+
+            <rect x="66" y="28" width="6" height="6" />
+            <rect x="80" y="28" width="6" height="6" />
+            <rect x="66" y="42" width="14" height="6" />
+            <rect x="66" y="58" width="6" height="6" />
+            <rect x="80" y="58" width="14" height="6" />
+            <rect x="100" y="58" width="12" height="6" />
+            <rect x="36" y="60" width="6" height="6" />
+            <rect x="48" y="60" width="12" height="6" />
+            <rect x="66" y="72" width="20" height="6" />
+            <rect x="94" y="72" width="6" height="14" />
+            <rect x="106" y="78" width="12" height="6" />
+            <rect x="66" y="88" width="6" height="16" />
+            <rect x="80" y="92" width="6" height="18" />
+            <rect x="94" y="96" width="12" height="6" />
+            <rect x="106" y="96" width="12" height="14" />
           </g>
 
-          {/* Abstract mono text bars (no invented names) */}
-          <rect x="20" y="140" width="68" height="6" rx="2" fill="#FAFAF7" opacity="0.35" />
-          <rect x="20" y="152" width="44" height="5" rx="2" fill="#FAFAF7" opacity="0.2" />
+          {/* Real mono micro-text (replaces skeleton grey bars) */}
+          <text
+            x="16"
+            y="170"
+            fill="#FAFAF7"
+            fontFamily="'IBM Plex Mono', monospace"
+            fontSize="10"
+            fontWeight="600"
+            letterSpacing="0.8"
+          >
+            GENERAL PASS
+          </text>
+          <text
+            x="16"
+            y="188"
+            fill="#FAFAF7"
+            opacity="0.65"
+            fontFamily="'IBM Plex Mono', monospace"
+            fontSize="9"
+            letterSpacing="1"
+          >
+            GATE A
+          </text>
 
           {/* Rotated lime outline ADMITTED stamp */}
-          <g transform="translate(86, 148) rotate(-14)">
-            <rect x="-38" y="-12" width="76" height="24" rx="4" fill="none" stroke="#C6F135" strokeWidth="2" />
+          <g transform="translate(106, 178) rotate(-14)">
+            <rect x="-40" y="-12" width="80" height="24" rx="4" fill="none" stroke="#C6F135" strokeWidth="2" />
             <text
               x="0"
               y="4"
@@ -152,48 +171,78 @@ function HeroGateIllustration() {
 
         {/* Single thin lime scan line with corner brackets */}
         <g stroke="#C6F135" fill="none" strokeWidth="2">
-          <line x1="172" y1="150" x2="226" y2="150" />
-          <path d="M 184 134 L 178 134 L 178 140" />
-          <path d="M 184 166 L 178 166 L 178 160" />
-          <path d="M 214 134 L 220 134 L 220 140" />
-          <path d="M 214 166 L 220 166 L 220 160" />
+          <line x1="176" y1="138" x2="226" y2="138" />
+          <path d="M 188 120 L 181 120 L 181 127" />
+          <path d="M 188 156 L 181 156 L 181 149" />
+          <path d="M 214 120 L 221 120 L 221 127" />
+          <path d="M 214 156 L 221 156 L 221 149" />
         </g>
 
-        {/* Foreground Right: Smartphone showing offline check-in */}
-        <g transform="translate(226, 36)">
-          <rect width="138" height="228" rx="18" fill="#141412" stroke="#FAFAF7" strokeWidth="2" />
-          {/* Screen */}
-          <rect x="8" y="16" width="122" height="196" rx="10" fill="#0A0A0A" stroke="#FAFAF7" strokeOpacity="0.2" strokeWidth="1" />
-          {/* Top notch */}
-          <rect x="52" y="7" width="34" height="4" rx="2" fill="#FAFAF7" opacity="0.35" />
-          {/* Airplane mode / no-signal icon in top corner */}
-          <g transform="translate(102, 26)" stroke="#FAFAF7" strokeWidth="1.4" fill="none" opacity="0.75">
-            <path d="M 0 10 L 14 2" />
-            <path d="M 2 4 Q 8 0 14 4" />
-            <path d="M 4 8 Q 8 5.5 12 8" />
+        {/* Foreground Right: Smartphone with crisp slashed signal bars + OFFLINE label */}
+        <g transform="translate(226, 20)">
+          <rect width="152" height="240" rx="18" fill="#141412" stroke="#FAFAF7" strokeWidth="2" />
+          <rect x="8" y="14" width="136" height="212" rx="10" fill="#0A0A0A" stroke="#FAFAF7" strokeOpacity="0.22" strokeWidth="1" />
+          {/* Top speaker pill */}
+          <rect x="58" y="6" width="36" height="4" rx="2" fill="#FAFAF7" opacity="0.35" />
+
+          {/* Clear OFFLINE status pill + slashed signal bars */}
+          <g transform="translate(20, 26)">
+            <text
+              x="0"
+              y="12"
+              fill="#FAFAF7"
+              opacity="0.8"
+              fontFamily="'IBM Plex Mono', monospace"
+              fontSize="9"
+              fontWeight="600"
+              letterSpacing="1"
+            >
+              OFFLINE
+            </text>
+            {/* 4 signal bars + bold diagonal slash */}
+            <g transform="translate(88, 0)">
+              <rect x="0" y="9" width="3" height="5" fill="#FAFAF7" opacity="0.45" />
+              <rect x="5" y="6" width="3" height="8" fill="#FAFAF7" opacity="0.45" />
+              <rect x="10" y="3" width="3" height="11" fill="#FAFAF7" opacity="0.45" />
+              <rect x="15" y="0" width="3" height="14" fill="#FAFAF7" opacity="0.45" />
+              <line x1="-2" y1="15" x2="20" y2="-1" stroke="#C6F135" strokeWidth="2.2" strokeLinecap="round" />
+            </g>
           </g>
+
           {/* Large lime tick inside circle */}
-          <circle cx="69" cy="106" r="32" fill="none" stroke="#C6F135" strokeWidth="3" />
-          <path d="M 55 106 L 65 116 L 84 95" fill="none" stroke="#C6F135" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
-          {/* Label under tick */}
+          <circle cx="76" cy="108" r="34" fill="none" stroke="#C6F135" strokeWidth="3" />
+          <path d="M 60 108 L 71 119 L 92 96" fill="none" stroke="#C6F135" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+
+          {/* Real labels */}
           <text
-            x="69"
-            y="162"
+            x="76"
+            y="168"
             textAnchor="middle"
             fill="#FAFAF7"
             fontFamily="'Space Grotesk', sans-serif"
-            fontSize="14"
+            fontSize="15"
             fontWeight="700"
             className="hidden sm:block"
           >
             Checked in
           </text>
-          <rect x="41" y="176" width="56" height="5" rx="2" fill="#FAFAF7" opacity="0.25" />
+          <text
+            x="76"
+            y="188"
+            textAnchor="middle"
+            fill="#FAFAF7"
+            opacity="0.65"
+            fontFamily="'IBM Plex Mono', monospace"
+            fontSize="9"
+            letterSpacing="0.8"
+          >
+            Gate A · 342 in
+          </text>
         </g>
       </svg>
 
       {/* HTML overlay chip (outside SVG) */}
-      <div className="mt-3 sm:mt-0 sm:absolute sm:-bottom-4 sm:-left-4 inline-flex items-center gap-2 rounded-[8px] border border-brand bg-bg px-3 py-2 text-[12px] font-mono text-ink">
+      <div className="mt-3 sm:mt-0 sm:absolute sm:-bottom-4 sm:-left-4 inline-flex items-center rounded-[8px] border border-brand bg-bg px-3 py-2 text-[12px] font-mono text-ink">
         <span>Duplicate scan blocked · Already checked in</span>
       </div>
     </div>
@@ -219,96 +268,37 @@ function OfflineFlowDiagram() {
         <line x1="2" y1="2" x2="26" y2="26" />
       </g>
 
-      {/* Box 1 */}
       <rect x="8" y="48" width="180" height="68" rx="8" fill="#0A0A0A" stroke="#FAFAF7" strokeOpacity="0.35" strokeWidth="1.5" />
-      <text
-        x="98"
-        y="79"
-        textAnchor="middle"
-        fill="#FAFAF7"
-        fontFamily="'IBM Plex Mono', monospace"
-        fontSize="11"
-        fontWeight="600"
-        letterSpacing="1.2"
-      >
+      <text x="98" y="79" textAnchor="middle" fill="#FAFAF7" fontFamily="'IBM Plex Mono', monospace" fontSize="11" fontWeight="600" letterSpacing="1.2">
         DOWNLOAD
       </text>
-      <text
-        x="98"
-        y="96"
-        textAnchor="middle"
-        fill="#FAFAF7"
-        fontFamily="'IBM Plex Mono', monospace"
-        fontSize="11"
-        fontWeight="600"
-        letterSpacing="1.2"
-      >
+      <text x="98" y="96" textAnchor="middle" fill="#FAFAF7" fontFamily="'IBM Plex Mono', monospace" fontSize="11" fontWeight="600" letterSpacing="1.2">
         MANIFEST
       </text>
 
-      {/* Arrow 1 */}
       <g stroke="#FAFAF7" strokeOpacity="0.6" strokeWidth="1.5" fill="none">
         <line x1="196" y1="82" x2="222" y2="82" />
         <path d="M 216 76 L 222 82 L 216 88" />
       </g>
 
-      {/* Box 2 (lime border) */}
       <rect x="230" y="48" width="180" height="68" rx="8" fill="#0A0A0A" stroke="#C6F135" strokeWidth="2" />
-      <text
-        x="320"
-        y="79"
-        textAnchor="middle"
-        fill="#FAFAF7"
-        fontFamily="'IBM Plex Mono', monospace"
-        fontSize="11"
-        fontWeight="600"
-        letterSpacing="1.2"
-      >
+      <text x="320" y="79" textAnchor="middle" fill="#FAFAF7" fontFamily="'IBM Plex Mono', monospace" fontSize="11" fontWeight="600" letterSpacing="1.2">
         SCAN
       </text>
-      <text
-        x="320"
-        y="96"
-        textAnchor="middle"
-        fill="#FAFAF7"
-        fontFamily="'IBM Plex Mono', monospace"
-        fontSize="11"
-        fontWeight="600"
-        letterSpacing="1.2"
-      >
+      <text x="320" y="96" textAnchor="middle" fill="#FAFAF7" fontFamily="'IBM Plex Mono', monospace" fontSize="11" fontWeight="600" letterSpacing="1.2">
         OFFLINE
       </text>
 
-      {/* Arrow 2 */}
       <g stroke="#FAFAF7" strokeOpacity="0.6" strokeWidth="1.5" fill="none">
         <line x1="418" y1="82" x2="444" y2="82" />
         <path d="M 438 76 L 444 82 L 438 88" />
       </g>
 
-      {/* Box 3 */}
       <rect x="452" y="48" width="180" height="68" rx="8" fill="#0A0A0A" stroke="#FAFAF7" strokeOpacity="0.35" strokeWidth="1.5" />
-      <text
-        x="542"
-        y="79"
-        textAnchor="middle"
-        fill="#FAFAF7"
-        fontFamily="'IBM Plex Mono', monospace"
-        fontSize="11"
-        fontWeight="600"
-        letterSpacing="1.2"
-      >
+      <text x="542" y="79" textAnchor="middle" fill="#FAFAF7" fontFamily="'IBM Plex Mono', monospace" fontSize="11" fontWeight="600" letterSpacing="1.2">
         SYNC ON
       </text>
-      <text
-        x="542"
-        y="96"
-        textAnchor="middle"
-        fill="#FAFAF7"
-        fontFamily="'IBM Plex Mono', monospace"
-        fontSize="11"
-        fontWeight="600"
-        letterSpacing="1.2"
-      >
+      <text x="542" y="96" textAnchor="middle" fill="#FAFAF7" fontFamily="'IBM Plex Mono', monospace" fontSize="11" fontWeight="600" letterSpacing="1.2">
         RECONNECT
       </text>
     </svg>
@@ -388,22 +378,16 @@ export function LandingPage() {
                 <Link to={primaryHref} className="btn-primary w-full sm:w-auto min-h-[44px] text-[14px]">
                   {primaryLabel} <ArrowRight size={16} strokeWidth={1.75} />
                 </Link>
-                {liveEvents.length > 0 ? (
-                  <a
-                    href="#events"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      document.getElementById('events')?.scrollIntoView({ behavior: 'smooth' });
-                    }}
-                    className="btn-secondary w-full sm:w-auto min-h-[44px] text-[14px]"
-                  >
-                    Find an event
-                  </a>
-                ) : (
-                  <Link to="/lookup" className="btn-secondary w-full sm:w-auto min-h-[44px] text-[14px]">
-                    Find My Ticket
-                  </Link>
-                )}
+                <a
+                  href="#events"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    document.getElementById('events')?.scrollIntoView({ behavior: 'smooth' });
+                  }}
+                  className="btn-secondary w-full sm:w-auto min-h-[44px] text-[14px]"
+                >
+                  Find an event
+                </a>
               </div>
 
               <div className="ticket-perforation pt-5 space-y-1">
@@ -422,24 +406,39 @@ export function LandingPage() {
           </div>
         </section>
 
-        {/* Live Upcoming Events (sits on page background, no outer panel, branded stub placeholder) */}
-        {!eventsLoading && liveEvents.length > 0 && (
-          <section id="events" className="space-y-6 scroll-mt-20">
-            <div className="flex flex-wrap items-end justify-between gap-3">
-              <div>
-                <span className="ticket-label text-ink-muted">Live Directory</span>
-                <h2 className="font-display text-[32px] sm:text-[36px] font-bold text-ink mt-1">
-                  Upcoming Live Events
-                </h2>
-              </div>
-              <Link
-                to="/lookup"
-                className="text-[14px] font-medium text-ink underline underline-offset-4 hover:text-ink-muted whitespace-nowrap min-h-[44px] inline-flex items-center"
-              >
-                Find existing pass →
-              </Link>
+        {/* Live Upcoming Events (always rendered to prevent layout shift) */}
+        <section id="events" className="space-y-6 scroll-mt-20 min-h-[300px]">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <span className="ticket-label text-ink-muted">Live Directory</span>
+              <h2 className="font-display text-[32px] sm:text-[36px] font-bold text-ink mt-1">
+                Upcoming Live Events
+              </h2>
             </div>
+            <Link
+              to="/lookup"
+              className="text-[14px] font-medium text-ink underline underline-offset-4 hover:text-ink-muted whitespace-nowrap min-h-[44px] inline-flex items-center"
+            >
+              Find existing pass →
+            </Link>
+          </div>
 
+          {eventsLoading ? (
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+              {[0, 1].map((i) => (
+                <div
+                  key={i}
+                  className="rounded-[12px] border border-line bg-surface h-[292px] p-6 flex items-end"
+                >
+                  <span className="ticket-label text-ink-muted">Loading event…</span>
+                </div>
+              ))}
+            </div>
+          ) : liveEvents.length === 0 ? (
+            <div className="rounded-[12px] border-2 border-dashed border-line bg-surface p-8 text-center">
+              <p className="text-[15px] text-ink-muted">No live events right now. Check back soon or create your own.</p>
+            </div>
+          ) : (
             <div
               className={`grid grid-cols-1 gap-6 ${
                 liveEvents.length === 1
@@ -452,33 +451,39 @@ export function LandingPage() {
               {liveEvents.slice(0, 6).map((ev) => {
                 const soldOut = ev.totalRemaining <= 0;
                 const priceLabel = getPriceBadgeLabel(ev.lowestPrice, ev.hasPaidTier);
+                const cleanTitle = formatEventTitle(ev.title);
                 return (
                   <Link
                     key={ev.id}
                     to={`/e/${ev.slug}`}
                     className="ticket-card-interactive overflow-hidden flex flex-col"
                   >
-                    {/* Branded ticket-stub placeholder (no stock photos) */}
-                    <div className="relative h-36 w-full border-b border-line bg-bg p-5 flex flex-col justify-between">
-                      <div className="flex items-start justify-between gap-2">
-                        <span className="inline-flex h-7 w-7 items-center justify-center rounded-[6px] border border-line bg-surface font-mono text-[11px] font-semibold text-ink">
-                          {getInitials(ev.title)}
-                        </span>
-                        <span className="rounded-full border border-line bg-surface px-2.5 py-1 font-mono text-[11px] font-semibold text-ink tabular-nums">
-                          {soldOut ? 'Sold out' : priceLabel}
-                        </span>
-                      </div>
-                      <div className="border-t-2 border-dashed border-line pt-3">
-                        <span className="text-[12px] text-ink-muted font-sans">
+                    {/* Designed dashed ticket-stub placeholder (no stock photos, no lime) */}
+                    <div className="relative h-40 w-full border-b border-line bg-bg p-4">
+                      <div className="h-full w-full rounded-[8px] border-2 border-dashed border-line bg-surface p-4 flex flex-col justify-between">
+                        <div className="flex items-start justify-between gap-2">
+                          <span className="ticket-label text-ink-muted">TIXLO PASS</span>
+                          <span className="rounded-full border border-line bg-bg px-2.5 py-0.5 font-mono text-[11px] font-semibold text-ink tabular-nums">
+                            {soldOut ? 'Sold out' : priceLabel}
+                          </span>
+                        </div>
+                        <div className="flex items-center justify-between gap-3">
+                          <span className="font-mono text-[28px] font-semibold text-ink tracking-[-0.02em]">
+                            {getInitials(cleanTitle)}
+                          </span>
+                          {/* Subtle off-white scan-line accent */}
+                          <div aria-hidden="true" className="h-[1px] flex-1 bg-ink/25 max-w-[120px]" />
+                        </div>
+                        <div className="text-[12px] text-ink-muted font-sans truncate">
                           {ev.orgName}
-                        </span>
+                        </div>
                       </div>
                     </div>
 
                     <div className="flex flex-1 flex-col justify-between gap-4 p-6">
                       <div className="space-y-2">
                         <h3 className="font-display text-[18px] font-bold text-ink">
-                          {ev.title}
+                          {cleanTitle}
                         </h3>
                         <div className="space-y-1 text-[14px] text-ink-muted font-sans">
                           <div className="flex items-center gap-2">
@@ -510,10 +515,10 @@ export function LandingPage() {
                 );
               })}
             </div>
-          </section>
-        )}
+          )}
+        </section>
 
-        {/* Capabilities (breaks 4-equal-cards grid: 1 wide offline diagram + plain hairline list) */}
+        {/* Capabilities */}
         <section className="space-y-8">
           <div>
             <span className="ticket-label text-ink-muted">Capabilities</span>
@@ -551,9 +556,9 @@ export function LandingPage() {
           </div>
         </section>
 
-        {/* FAQ (keeps its panel, line length capped ~75ch) */}
-        <section className="ticket-card space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+        {/* FAQ (compact 2-column grid on desktop so expanded answers never leave a large empty void) */}
+        <section className="ticket-card space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="font-display text-[32px] font-bold text-ink">Quick Answers</h2>
             <Link
               to="/pricing"
@@ -562,31 +567,33 @@ export function LandingPage() {
               See pricing &amp; calculator →
             </Link>
           </div>
-          {FAQS.map((item, idx) => {
-            const isOpen = openFaq === idx;
-            return (
-              <div key={item.q} className="rounded-[8px] border border-line overflow-hidden">
-                <button
-                  type="button"
-                  aria-expanded={isOpen}
-                  onClick={() => setOpenFaq(isOpen ? null : idx)}
-                  className="flex w-full min-h-[48px] items-center justify-between gap-3 bg-surface-2 px-4 py-3.5 text-left text-[15px] font-medium text-ink transition hover:border-ink-muted"
-                >
-                  <span>{item.q}</span>
-                  <ChevronDown
-                    size={16}
-                    strokeWidth={1.75}
-                    className={`shrink-0 text-ink-muted transition ${isOpen ? 'rotate-180' : ''}`}
-                  />
-                </button>
-                {isOpen && (
-                  <div className="border-t border-line bg-bg px-4 py-4 text-[14px] leading-[1.6] text-ink-muted max-w-[75ch]">
-                    {item.a}
-                  </div>
-                )}
-              </div>
-            );
-          })}
+          <div className="grid grid-cols-1 gap-3 lg:grid-cols-2 lg:items-start">
+            {FAQS.map((item, idx) => {
+              const isOpen = openFaq === idx;
+              return (
+                <div key={item.q} className="rounded-[8px] border border-line overflow-hidden">
+                  <button
+                    type="button"
+                    aria-expanded={isOpen}
+                    onClick={() => setOpenFaq(isOpen ? null : idx)}
+                    className="flex w-full min-h-[48px] items-center justify-between gap-3 bg-surface-2 px-4 py-3.5 text-left text-[15px] font-medium text-ink transition hover:border-ink-muted"
+                  >
+                    <span>{item.q}</span>
+                    <ChevronDown
+                      size={16}
+                      strokeWidth={1.75}
+                      className={`shrink-0 text-ink-muted transition ${isOpen ? 'rotate-180' : ''}`}
+                    />
+                  </button>
+                  {isOpen && (
+                    <div className="border-t border-line bg-bg px-4 py-4 text-[14px] leading-[1.6] text-ink-muted max-w-[75ch]">
+                      {item.a}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
         </section>
       </div>
 
