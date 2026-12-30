@@ -314,7 +314,7 @@ export function Navbar() {
                 ) : (
                   <Link
                     to="/auth"
-                    className="flex w-full min-h-[44px] items-center justify-center rounded-xl bg-violet-600 px-3.5 py-2.5 text-sm font-semibold text-white transition hover:bg-violet-500"
+                    className="flex w-full min-h-[44px] items-center justify-center rounded-xl bg-brand text-brand-ink px-3.5 py-2.5 text-sm font-semibold text-white transition hover:brightness-90"
                   >
                     Organiser Login
                   </Link>
@@ -347,8 +347,8 @@ export function Navbar() {
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-2.5">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-violet-200 bg-violet-50">
-                    <LogOut size={18} className="text-violet-600" />
+                  <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-line bg-surface-2">
+                    <LogOut size={18} className="text-brand" />
                   </div>
                   <h3 id="logout-dialog-title" className="text-base font-bold text-slate-900">
                     Sign out?
@@ -386,7 +386,7 @@ export function Navbar() {
                 <button
                   type="button"
                   onClick={handleConfirmLogout}
-                  className="rounded-xl bg-violet-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-violet-500"
+                  className="rounded-xl bg-brand text-brand-ink px-4 py-2 text-sm font-semibold text-white transition hover:brightness-90"
                 >
                   Sign Out
                 </button>

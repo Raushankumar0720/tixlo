@@ -341,7 +341,7 @@ export function CheckInPage() {
           </button>
           <button
             type="button"
-            className="inline-flex min-h-[44px] sm:min-h-0 items-center justify-center gap-1.5 rounded-lg bg-violet-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-violet-500 disabled:opacity-50"
+            className="inline-flex min-h-[44px] sm:min-h-0 items-center justify-center gap-1.5 rounded-lg bg-brand text-brand-ink px-3.5 py-2 text-xs font-semibold text-white hover:brightness-90 disabled:opacity-50"
             onClick={handleSyncNow}
             disabled={!online || pendingCount === 0}
           >
@@ -368,7 +368,7 @@ export function CheckInPage() {
           {online && (events.find((e) => e.id === eventId)?.ticketTypes?.length ?? 0) > 0 && (
             <button
               type="button"
-              className="inline-flex min-h-[44px] sm:min-h-0 items-center justify-center gap-1.5 rounded-lg border border-violet-200 bg-violet-50 px-3 py-2 text-xs font-semibold text-violet-700 hover:bg-violet-100"
+              className="inline-flex min-h-[44px] sm:min-h-0 items-center justify-center gap-1.5 rounded-lg border border-line bg-surface-2 px-3 py-2 text-xs font-semibold text-brand hover:bg-surface-2"
               onClick={() => setBoxOfficeOpen((v) => !v)}
             >
               {boxOfficeOpen ? 'Close Box Office' : 'Box Office (Walk-In)'}
@@ -378,7 +378,7 @@ export function CheckInPage() {
       </div>
 
       {boxOfficeOpen && online && (
-        <div className="rounded-2xl border border-violet-200 bg-white p-6 shadow-sm space-y-3">
+        <div className="rounded-2xl border border-line bg-white p-6 shadow-sm space-y-3">
           <h3 className="text-base font-bold text-slate-900">Box Office — Issue Walk-In Pass</h3>
           <form
             onSubmit={async (e) => {
@@ -450,7 +450,7 @@ export function CheckInPage() {
               <label className="!flex items-center gap-2 text-xs text-slate-700 cursor-pointer pb-2">
                 <input
                   type="checkbox"
-                  className="h-4 w-4 w-auto accent-violet-600"
+                  className="h-4 w-4 w-auto accent-[#C6F135]"
                   checked={boAutoAdmit}
                   onChange={(e) => setBoAutoAdmit(e.target.checked)}
                 />
@@ -459,7 +459,7 @@ export function CheckInPage() {
               <button
                 type="submit"
                 disabled={boSaving}
-                className="rounded-xl bg-violet-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-violet-500 disabled:opacity-50"
+                className="rounded-xl bg-brand text-brand-ink px-4 py-2.5 text-xs font-semibold text-white hover:brightness-90 disabled:opacity-50"
               >
                 {boSaving ? 'Issuing...' : 'Issue Pass'}
               </button>
@@ -471,7 +471,7 @@ export function CheckInPage() {
       <div
         className={
           cameraActive
-            ? 'overflow-hidden rounded-2xl border border-violet-200 bg-white p-4 shadow-sm'
+            ? 'overflow-hidden rounded-2xl border border-line bg-white p-4 shadow-sm'
             : 'hidden'
         }
       >
@@ -489,7 +489,7 @@ export function CheckInPage() {
             autoFocus
           />
           <button
-            className="shrink-0 min-h-[44px] rounded-lg bg-violet-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-violet-500"
+            className="shrink-0 min-h-[44px] rounded-lg bg-brand text-brand-ink px-4 py-2.5 text-sm font-semibold text-white hover:brightness-90"
             type="submit"
           >
             Verify & Admit
@@ -500,7 +500,7 @@ export function CheckInPage() {
       <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm space-y-3">
         <div className="flex items-center justify-between">
           <h3 className="flex items-center gap-2 text-base font-bold text-slate-900">
-            <Search size={16} className="text-violet-600" /> Search Attendee (Offline Fallback)
+            <Search size={16} className="text-brand" /> Search Attendee (Offline Fallback)
           </h3>
           <span className="text-[11px] text-slate-500">{manifestCount} saved</span>
         </div>
@@ -522,7 +522,7 @@ export function CheckInPage() {
                 >
                   <div className="min-w-0">
                     <div className="text-xs font-bold text-slate-900 truncate">
-                      {a.buyerName} · <span className="text-violet-700">{a.ticketTypeName}</span> ({a.quantity ?? 1})
+                      {a.buyerName} · <span className="text-brand">{a.ticketTypeName}</span> ({a.quantity ?? 1})
                     </div>
                     <div className="text-[11px] text-slate-500 truncate">{a.buyerContact}</div>
                   </div>

@@ -89,7 +89,7 @@ export function LookupPage() {
             className="min-h-[44px]"
           />
           <button
-            className="inline-flex shrink-0 min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-violet-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-violet-500"
+            className="inline-flex shrink-0 min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-brand text-brand-ink px-5 py-2.5 text-sm font-semibold text-white hover:brightness-90"
             type="submit"
           >
             <Search size={16} /> Find
@@ -133,11 +133,11 @@ export function LookupPage() {
             <span
               className={`shrink-0 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
                 b.isCheckedIn
-                  ? 'border-cyan-200 bg-cyan-50 text-cyan-700'
+                  ? 'border-line bg-surface-2 text-brand'
                   : b.status === 'confirmed'
                     ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
                     : b.status === 'refund_requested'
-                      ? 'border-purple-200 bg-purple-50 text-purple-700'
+                      ? 'border-line bg-surface-2 text-brand'
                       : 'border-amber-200 bg-amber-50 text-amber-700'
               }`}
             >
@@ -161,7 +161,7 @@ export function LookupPage() {
               <>
                 <button
                   type="button"
-                  className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-violet-200 bg-violet-50 px-2.5 py-1.5 text-xs font-medium text-violet-700 hover:bg-violet-100"
+                  className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-line bg-surface-2 px-2.5 py-1.5 text-xs font-medium text-brand hover:bg-surface-2"
                   onClick={() => {
                     setTransferBookingId(transferBookingId === b.id ? null : b.id);
                     setRefundBookingId(null);
@@ -187,7 +187,7 @@ export function LookupPage() {
           </div>
 
           {b.isCheckedIn && (
-            <div className="rounded-xl border border-cyan-200 bg-cyan-50 px-3 py-2 text-xs text-cyan-800">
+            <div className="rounded-xl border border-line bg-surface-2 px-3 py-2 text-xs text-brand">
               Checked in at the gate
               {b.firstCheckedInAt
                 ? ` on ${new Date(b.firstCheckedInAt).toLocaleString('en-IN', {
@@ -201,7 +201,7 @@ export function LookupPage() {
           )}
 
           {b.status === 'refund_requested' && (
-            <div className="rounded-xl border border-purple-200 bg-purple-50 px-3 py-2 text-xs text-purple-800">
+            <div className="rounded-xl border border-line bg-surface-2 px-3 py-2 text-xs text-brand">
               Refund request pending organiser approval{b.refundReason ? `: "${b.refundReason}"` : '.'}
             </div>
           )}
@@ -227,9 +227,9 @@ export function LookupPage() {
                   setSubmittingTransfer(false);
                 }
               }}
-              className="rounded-xl border border-violet-200 bg-violet-50/50 p-3.5 space-y-2.5"
+              className="rounded-xl border border-line bg-surface-2 p-3.5 space-y-2.5"
             >
-              <div className="text-xs font-semibold text-violet-900">
+              <div className="text-xs font-semibold text-brand">
                 Transfer Pass to Another Attendee (Old QR will stop working)
               </div>
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -258,7 +258,7 @@ export function LookupPage() {
                 <button
                   type="submit"
                   disabled={submittingTransfer}
-                  className="rounded-lg bg-violet-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-violet-500 disabled:opacity-50"
+                  className="rounded-lg bg-brand text-brand-ink px-3 py-1.5 text-xs font-semibold text-white hover:brightness-90 disabled:opacity-50"
                 >
                   {submittingTransfer ? 'Transferring...' : 'Confirm Transfer'}
                 </button>
@@ -338,7 +338,7 @@ export function LookupPage() {
                   </button>
                   <button
                     type="button"
-                    className="inline-flex items-center gap-1 rounded-lg bg-violet-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-violet-500"
+                    className="inline-flex items-center gap-1 rounded-lg bg-brand text-brand-ink px-2.5 py-1 text-xs font-semibold text-white hover:brightness-90"
                     onClick={() => copyText(b.qrPayload, `qr-${b.id}`, 'QR Token')}
                   >
                     {copiedId === `qr-${b.id}` ? <Check size={12} /> : <Copy size={12} />}

@@ -196,15 +196,18 @@ export function TicketPurchasePage() {
     return (
       <div className="mx-auto max-w-5xl px-4 py-8">
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
-          <div className="ticket-card lg:col-span-6 space-y-3 min-h-[260px]">
-            <span className="ticket-label text-ink-muted">Event Details</span>
+          <div className="ticket-card lg:col-span-6 space-y-4 min-h-[420px]">
+            <div className="h-48 sm:h-56 w-full rounded-[8px] border border-dashed border-line bg-bg flex items-center justify-center">
+              <span className="ticket-label text-ink-muted">Event Banner</span>
+            </div>
+            <span className="ticket-label text-ink-muted block">Event Details</span>
             <h1 className="font-display text-[28px] font-bold text-ink">Loading event…</h1>
             <p className="text-[14px] text-ink-muted">Fetching pass availability and pricing.</p>
           </div>
-          <div className="ticket-card lg:col-span-6 space-y-3 min-h-[340px]">
+          <div className="ticket-card lg:col-span-6 space-y-4 min-h-[620px]">
             <span className="ticket-label text-ink-muted">Checkout</span>
             <h2 className="font-display text-[20px] font-bold text-ink">Select a Pass</h2>
-            <p className="text-[14px] text-ink-muted">Ticket tiers will appear here in a moment.</p>
+            <p className="text-[14px] text-ink-muted">Ticket tiers and booking form will appear here in a moment.</p>
           </div>
         </div>
       </div>
@@ -237,15 +240,15 @@ export function TicketPurchasePage() {
             className="h-48 sm:h-56 w-full object-cover border-b border-slate-100"
           />
         ) : (
-          <div className="relative flex items-center justify-between bg-gradient-to-r from-violet-600 via-indigo-600 to-violet-500 px-6 py-5 text-white">
+          <div className="relative flex items-center justify-between bg-surface-2 px-6 py-5 text-white">
             <div>
-              <div className="text-[11px] font-semibold uppercase tracking-wider text-violet-100">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
                 {event.org?.name || 'Featured Event'}
               </div>
               <div className="text-sm font-bold text-white/95 mt-0.5">{event.venue}</div>
             </div>
             <div className="flex flex-col items-center justify-center rounded-xl bg-white/15 backdrop-blur-sm border border-white/25 px-3 py-1.5 text-center">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-violet-100">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-ink-muted">
                 {eventDateObj.toLocaleString(undefined, { month: 'short' })}
               </span>
               <span className="text-lg font-extrabold leading-none">{eventDateObj.getDate()}</span>
@@ -254,7 +257,7 @@ export function TicketPurchasePage() {
         )}
         <div className="p-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-violet-200 bg-violet-50 px-3 py-0.5 text-xs font-semibold text-violet-700">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface-2 px-3 py-0.5 text-xs font-semibold text-brand">
               <Sparkles size={12} /> {event.org?.name}
             </span>
             <div className="flex items-center gap-2">
@@ -296,7 +299,7 @@ export function TicketPurchasePage() {
 
           <div className="mt-4 flex flex-wrap gap-3 text-xs sm:text-sm text-slate-600">
             <div className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5">
-              <Calendar size={14} className="text-violet-600" />
+              <Calendar size={14} className="text-brand" />
               <span>
                 {eventDateObj.toLocaleString('en-IN', {
                   day: 'numeric',
@@ -310,7 +313,7 @@ export function TicketPurchasePage() {
               </span>
             </div>
             <div className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5">
-              <MapPin size={14} className="text-violet-600" />
+              <MapPin size={14} className="text-brand" />
               <span>
                 {event.venue}
                 {event.org?.name ? ` · ${event.org.name}` : ''}
@@ -328,7 +331,7 @@ export function TicketPurchasePage() {
         <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm lg:col-span-6 lg:sticky lg:top-20">
           <div className="flex items-center justify-between mb-4">
             <h3 className="flex items-center gap-2 text-base font-bold text-slate-900">
-              <Ticket size={18} className="text-violet-600" /> Choose Your Pass
+              <Ticket size={18} className="text-brand" /> Choose Your Pass
             </h3>
             <span className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-500">
               <ShieldCheck size={13} className="text-emerald-600" /> Instant Offline QR
@@ -366,7 +369,7 @@ export function TicketPurchasePage() {
                     setUnlockLoading(false);
                   }
                 }}
-                className="shrink-0 rounded-xl border border-violet-200 bg-violet-50 px-3.5 py-2 text-xs font-semibold text-violet-700 hover:bg-violet-100 disabled:opacity-50"
+                className="shrink-0 rounded-xl border border-line bg-surface-2 px-3.5 py-2 text-xs font-semibold text-brand hover:bg-surface-2 disabled:opacity-50"
               >
                 {unlockLoading ? 'Checking...' : 'Unlock'}
               </button>
@@ -629,7 +632,7 @@ export function TicketPurchasePage() {
                       type="button"
                       onClick={handleApplyPromo}
                       disabled={promoLoading || !promoInput.trim()}
-                      className="shrink-0 min-h-[44px] rounded-xl border border-violet-200 bg-violet-50 px-4 py-2 text-xs font-semibold text-violet-700 hover:bg-violet-100 disabled:opacity-45 disabled:cursor-not-allowed"
+                      className="shrink-0 min-h-[44px] rounded-xl border border-line bg-surface-2 px-4 py-2 text-xs font-semibold text-brand hover:bg-surface-2 disabled:opacity-45 disabled:cursor-not-allowed"
                     >
                       {promoLoading ? 'Checking...' : 'Apply'}
                     </button>
@@ -721,7 +724,7 @@ export function TicketPurchasePage() {
               </div>
             ) : (
               <button
-                className="w-full min-h-[48px] rounded-xl bg-violet-600 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-violet-500 disabled:opacity-45 disabled:cursor-not-allowed"
+                className="w-full min-h-[48px] rounded-xl bg-brand text-brand-ink py-3.5 text-sm font-semibold text-white shadow-sm transition hover:brightness-90 disabled:opacity-45 disabled:cursor-not-allowed"
                 type="submit"
                 disabled={loading || !selectedTierId || event.status !== 'live' || isQtyInvalid}
               >
@@ -849,7 +852,7 @@ export function TicketPurchasePage() {
             ) : (
               <div className="space-y-2 text-left">
                 <p className="text-sm text-slate-700">
-                  Razorpay Order: <code className="font-mono font-semibold text-violet-700">{result.payment?.orderId}</code>
+                  Razorpay Order: <code className="font-mono font-semibold text-brand">{result.payment?.orderId}</code>
                 </p>
                 <p className="text-xs text-slate-500">
                   Amount: ₹{(result.payment?.amount || 0) / 100} ({result.payment?.currency}). Complete payment within 10 minutes before the hold expires.
@@ -861,7 +864,7 @@ export function TicketPurchasePage() {
                 ) : (
                   <button
                     type="button"
-                    className="mt-2 rounded-lg bg-violet-600 px-4 py-2 text-sm font-semibold text-white hover:bg-violet-500"
+                    className="mt-2 rounded-lg bg-brand text-brand-ink px-4 py-2 text-sm font-semibold text-white hover:brightness-90"
                     onClick={() => {
                       if (!window.Razorpay) return;
                       const rzp = new window.Razorpay({

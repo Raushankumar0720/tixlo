@@ -281,7 +281,7 @@ export function EventCreatePage() {
                       key={period}
                       type="button"
                       className={`flex-1 rounded-lg text-xs font-semibold transition ${
-                        meridiem === period ? 'bg-violet-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'
+                        meridiem === period ? 'bg-brand text-brand-ink text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'
                       }`}
                       onClick={() => setMeridiem(period)}
                     >
@@ -298,7 +298,7 @@ export function EventCreatePage() {
             <div className="flex flex-wrap gap-1.5">
               <button
                 type="button"
-                className="rounded-lg border border-violet-200 bg-violet-50 px-2.5 py-1 text-xs font-medium text-violet-700 hover:bg-violet-100"
+                className="rounded-lg border border-line bg-surface-2 px-2.5 py-1 text-xs font-medium text-brand hover:bg-surface-2"
                 onClick={() =>
                   setTiers([
                     { name: 'Free Entry', price: '0', quantityCap: '300', maxPerUser: '2' },
@@ -311,7 +311,7 @@ export function EventCreatePage() {
               </button>
               <button
                 type="button"
-                className="rounded-lg border border-violet-200 bg-violet-50 px-2.5 py-1 text-xs font-medium text-violet-700 hover:bg-violet-100"
+                className="rounded-lg border border-line bg-surface-2 px-2.5 py-1 text-xs font-medium text-brand hover:bg-surface-2"
                 onClick={() =>
                   setTiers([
                     { name: 'Workshop Seat', price: '299', quantityCap: '60', maxPerUser: '1' },
@@ -322,7 +322,7 @@ export function EventCreatePage() {
               </button>
               <button
                 type="button"
-                className="rounded-lg border border-violet-200 bg-violet-50 px-2.5 py-1 text-xs font-medium text-violet-700 hover:bg-violet-100"
+                className="rounded-lg border border-line bg-surface-2 px-2.5 py-1 text-xs font-medium text-brand hover:bg-surface-2"
                 onClick={() =>
                   setTiers([
                     { name: 'Regular', price: '249', quantityCap: '120', maxPerUser: '6' },
@@ -487,7 +487,7 @@ export function EventCreatePage() {
                   <button
                     type="button"
                     onClick={() => setCustomQuestions((prev) => [...prev, { label: '', required: false }])}
-                    className="inline-flex items-center gap-1 rounded-lg border border-violet-200 bg-violet-50 px-2.5 py-1 text-[11px] font-semibold text-violet-700 hover:bg-violet-100"
+                    className="inline-flex items-center gap-1 rounded-lg border border-line bg-surface-2 px-2.5 py-1 text-[11px] font-semibold text-brand hover:bg-surface-2"
                   >
                     <Plus size={12} /> Custom
                   </button>
@@ -508,7 +508,7 @@ export function EventCreatePage() {
                 <label className="!flex items-center gap-1.5 text-xs text-slate-700 cursor-pointer shrink-0">
                   <input
                     type="checkbox"
-                    className="h-4 w-4 w-auto accent-violet-600"
+                    className="h-4 w-4 w-auto accent-[#C6F135]"
                     checked={q.required}
                     onChange={(e) =>
                       setCustomQuestions((prev) =>
@@ -530,8 +530,8 @@ export function EventCreatePage() {
           </div>
 
           {hasPaidTier && (
-            <div className="rounded-xl border border-violet-200 bg-violet-50 p-3.5 text-xs text-slate-700 space-y-1">
-              <div className="font-semibold text-violet-800">Paid event fee preview</div>
+            <div className="rounded-xl border border-line bg-surface-2 p-3.5 text-xs text-slate-700 space-y-1">
+              <div className="font-semibold text-brand">Paid event fee preview</div>
               <p>
                 On a {formatInr(samplePaidPrice)} ticket: Razorpay fee is ~{formatInr(sampleGatewayFee)} (2.36%
                 effective including GST). Tixlo charges <strong>₹0</strong> platform fee. Ensure your payout account is
@@ -550,7 +550,7 @@ export function EventCreatePage() {
               Save as Draft
             </button>
             <button
-              className="flex-1 min-h-[46px] rounded-xl bg-violet-600 py-3 text-sm font-semibold text-white shadow-sm shadow-violet-600/20 transition hover:bg-violet-500 disabled:opacity-50"
+              className="flex-1 min-h-[46px] rounded-xl bg-brand text-brand-ink py-3 text-sm font-semibold text-white shadow-sm transition hover:brightness-90 disabled:opacity-50"
               type="submit"
               disabled={saving}
             >

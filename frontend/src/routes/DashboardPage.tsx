@@ -45,7 +45,7 @@ function ProgressRing({ percent, color }: { percent: number; color: string }) {
   return (
     <div className="relative flex h-16 w-16 shrink-0 items-center justify-center">
       <svg className="h-16 w-16 -rotate-90" viewBox="0 0 60 60">
-        <circle cx="30" cy="30" r={r} fill="none" stroke="#EDE9FE" strokeWidth="5" />
+        <circle cx="30" cy="30" r={r} fill="none" stroke="#2A2A26" strokeWidth="5" />
         <circle
           cx="30"
           cy="30"
@@ -467,10 +467,10 @@ export function DashboardPage() {
 
   const chartData = reconciliation
     ? [
-        { name: 'Matched', count: reconciliation.summary.matched, color: '#7C3AED' },
-        { name: 'Pending', count: reconciliation.summary.pending, color: '#F59E0B' },
-        { name: 'Refunded', count: reconciliation.summary.refunded, color: '#FB923C' },
-        { name: 'Flags', count: reconciliation.flaggedRows.length, color: '#EF4444' },
+        { name: 'Matched', count: reconciliation.summary.matched, color: '#C6F135' },
+        { name: 'Pending', count: reconciliation.summary.pending, color: '#E8B84B' },
+        { name: 'Refunded', count: reconciliation.summary.refunded, color: '#A8A89E' },
+        { name: 'Flags', count: reconciliation.flaggedRows.length, color: '#E5484D' },
       ]
     : [];
 
@@ -489,13 +489,13 @@ export function DashboardPage() {
       : 0;
 
   const lightInputCls =
-    'bg-white text-slate-900 border-slate-200 placeholder-slate-400 focus:border-violet-500 focus:ring-violet-500/20';
+    'bg-white text-slate-900 border-slate-200 placeholder-slate-400 focus:border-brand focus:ring-0';
 
   const chartTooltipStyle = {
-    backgroundColor: resolvedTheme === 'dark' ? '#0f172a' : '#ffffff',
-    border: resolvedTheme === 'dark' ? '1px solid #334155' : '1px solid #e2e8f0',
+    backgroundColor: resolvedTheme === 'dark' ? '#141412' : '#ffffff',
+    border: resolvedTheme === 'dark' ? '1px solid #2A2A26' : '1px solid #e2e8f0',
     borderRadius: 12,
-    color: resolvedTheme === 'dark' ? '#f8fafc' : '#0f172a',
+    color: resolvedTheme === 'dark' ? '#FAFAF7' : '#141412',
   };
 
   const sidebarNavItem = (
@@ -509,7 +509,7 @@ export function DashboardPage() {
       onClick={onClick}
       className={`flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition ${
         active
-          ? 'bg-violet-50 text-violet-700 font-semibold border-r-2 border-violet-600'
+          ? 'bg-surface-2 text-brand font-semibold border-r-2 border-brand'
           : 'text-slate-500 hover:bg-slate-50 hover:text-slate-900'
       }`}
     >
@@ -519,7 +519,7 @@ export function DashboardPage() {
   );
 
   return (
-    <div className="min-h-screen lg:h-screen lg:overflow-hidden bg-[#F5F6FA] text-slate-900 flex">
+    <div className="min-h-screen lg:h-screen lg:overflow-hidden bg-[#0A0A0A] text-slate-900 flex">
       {/* Mobile / 1024px Backdrop when either drawer is open */}
       {(leftOpen || rightOpen) && (
         <div
@@ -544,7 +544,7 @@ export function DashboardPage() {
             <div className="space-y-6">
               <div className="flex items-center justify-between px-1">
                 <Link to="/" className="flex items-center gap-2 text-lg font-extrabold tracking-tight text-slate-900">
-                  <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-violet-600 to-indigo-600 text-white shadow-sm">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-surface-2 text-white shadow-sm">
                     <Ticket size={16} />
                   </div>
                   <span>Tixlo</span>
@@ -593,19 +593,19 @@ export function DashboardPage() {
             </div>
 
             {/* Bottom Promo/Audit Card (Applify style) */}
-            <div className="rounded-2xl bg-gradient-to-br from-violet-600 to-indigo-600 p-4 text-white shadow-lg shadow-violet-600/20">
+            <div className="rounded-2xl bg-surface-2 p-4 text-white shadow-lg">
               <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/20 mb-2.5">
                 <FileSpreadsheet size={16} />
               </div>
               <div className="text-sm font-bold">Faculty Audit</div>
-              <p className="mt-0.5 text-[11px] text-violet-100">
+              <p className="mt-0.5 text-[11px] text-ink-muted">
                 1-click 3-sheet Excel report ready for college sign-off.
               </p>
               <button
                 type="button"
                 onClick={handleExport}
                 disabled={!selectedEventId}
-                className="mt-3 w-full rounded-xl bg-white py-2 text-xs font-bold text-violet-700 shadow-sm transition hover:bg-violet-50 disabled:opacity-50"
+                className="mt-3 w-full rounded-xl bg-white py-2 text-xs font-bold text-brand shadow-sm transition hover:bg-surface-2 disabled:opacity-50"
               >
                 Export Excel
               </button>
@@ -654,7 +654,7 @@ export function DashboardPage() {
                 placeholder="Search buyer, contact, ID..."
                 className="!border-0 !bg-transparent text-slate-800 placeholder-slate-400 !ring-0 py-2 px-3 text-xs flex-1"
               />
-              <span className="flex h-9 w-10 items-center justify-center bg-violet-600 text-white">
+              <span className="flex h-9 w-10 items-center justify-center bg-brand text-brand-ink text-white">
                 <Search size={15} />
               </span>
             </div>
@@ -704,7 +704,7 @@ export function DashboardPage() {
               title={displayName}
               className="hidden sm:inline-flex h-9 items-center gap-2 rounded-xl border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-50"
             >
-              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-violet-600 text-[11px] font-bold text-white">
+              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-brand text-brand-ink text-[11px] font-bold text-white">
                 {avatarInitial}
               </span>
               <span className="max-w-[110px] truncate">{displayName}</span>
@@ -734,8 +734,8 @@ export function DashboardPage() {
           <div className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm space-y-5">
             <h2 className="text-xl font-bold text-slate-900">Welcome to Tixlo — Get Started in 3 Steps</h2>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-              <div className="rounded-xl border border-violet-200 bg-violet-50 p-4">
-                <div className="text-xs font-bold uppercase text-violet-700">Step 1</div>
+              <div className="rounded-xl border border-line bg-surface-2 p-4">
+                <div className="text-xs font-bold uppercase text-brand">Step 1</div>
                 <div className="mt-1 font-semibold text-slate-900">Create Event & Tiers</div>
                 <p className="mt-1 text-xs text-slate-600">Add ₹0 free passes or paid tiers with per-user caps.</p>
               </div>
@@ -752,7 +752,7 @@ export function DashboardPage() {
             </div>
             <Link
               to="/events/new"
-              className="inline-flex items-center gap-2 rounded-xl bg-violet-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-violet-500"
+              className="inline-flex items-center gap-2 rounded-xl bg-brand text-brand-ink px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:brightness-90"
             >
               <Plus size={16} /> Create Your First Event
             </Link>
@@ -776,11 +776,11 @@ export function DashboardPage() {
                   <div className="mt-1 text-2xl font-extrabold tabular-nums text-slate-900">
                     {totalSold} <span className="text-sm font-normal text-slate-400">/ {totalCap}</span>
                   </div>
-                  <div className="mt-1 text-xs font-medium text-violet-600 tabular-nums">
+                  <div className="mt-1 text-xs font-medium text-brand tabular-nums">
                     {formatInr(reconciliation.summary.receivedRevenue)} collected
                   </div>
                 </div>
-                <ProgressRing percent={soldPct} color="#7C3AED" />
+                <ProgressRing percent={soldPct} color="#C6F135" />
               </div>
 
               <div className="flex items-center justify-between rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
@@ -793,7 +793,7 @@ export function DashboardPage() {
                     {reconciliation.flaggedRows.length} flagged · {reconciliation.summary.refundRequests ?? 0} pending
                   </div>
                 </div>
-                <ProgressRing percent={matchPct} color="#F59E0B" />
+                <ProgressRing percent={matchPct} color="#E8B84B" />
               </div>
 
               <div className="flex items-center justify-between rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
@@ -802,11 +802,11 @@ export function DashboardPage() {
                   <div className="mt-1 text-2xl font-extrabold tabular-nums text-slate-900">
                     {reconciliation.summary.checkedIn}
                   </div>
-                  <div className="mt-1 text-xs font-medium text-orange-500 tabular-nums">
+                  <div className="mt-1 text-xs font-medium text-ink-muted tabular-nums">
                     {reconciliation.summary.refunded} refunded (₹{reconciliation.summary.refundedAmount ?? 0})
                   </div>
                 </div>
-                <ProgressRing percent={checkinPct} color="#FB923C" />
+                <ProgressRing percent={checkinPct} color="#A8A89E" />
               </div>
             </div>
 
@@ -843,7 +843,7 @@ export function DashboardPage() {
                     <button
                       type="button"
                       onClick={() => setActiveTab('tiers')}
-                      className="text-xs font-semibold text-violet-600 hover:underline"
+                      className="text-xs font-semibold text-brand hover:underline"
                     >
                       Manage
                     </button>
@@ -851,7 +851,7 @@ export function DashboardPage() {
                   <div className="space-y-3.5">
                     {reconciliation.event.ticketTypes.map((tt: any, idx: number) => {
                       const pct = tt.quantityCap > 0 ? Math.min(100, Math.round(((tt.reserved ?? 0) / tt.quantityCap) * 100)) : 0;
-                      const barColors = ['bg-violet-600', 'bg-amber-400', 'bg-orange-400', 'bg-emerald-500'];
+                      const barColors = ['bg-brand text-brand-ink', 'bg-amber-400', 'text-ink-muted', 'bg-emerald-500'];
                       return (
                         <div key={tt.id}>
                           <div className="flex justify-between text-xs mb-1">
@@ -936,7 +936,7 @@ export function DashboardPage() {
                     onClick={() => setGroupByBuyer((v) => !v)}
                     className={`rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition ${
                       groupByBuyer
-                        ? 'border-violet-600 bg-violet-50 text-violet-700'
+                        ? 'border-brand bg-surface-2 text-brand'
                         : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
                     }`}
                   >
@@ -958,7 +958,7 @@ export function DashboardPage() {
                       onClick={() => setFilter(key)}
                       className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
                         filter === key
-                          ? 'bg-violet-600 text-white'
+                          ? 'bg-brand text-brand-ink text-white'
                           : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                       }`}
                     >
@@ -987,7 +987,7 @@ export function DashboardPage() {
                             <div className="text-xs text-slate-500 break-all">{buyer.buyerContact}</div>
                           </div>
                           <div className="flex items-center gap-3 text-xs">
-                            <span className="rounded-full bg-violet-50 px-2.5 py-0.5 font-semibold text-violet-700 tabular-nums">
+                            <span className="rounded-full bg-surface-2 px-2.5 py-0.5 font-semibold text-brand tabular-nums">
                               {buyer.totalQty} ticket{buyer.totalQty !== 1 ? 's' : ''} · {buyer.orders.length} order{buyer.orders.length !== 1 ? 's' : ''}
                             </span>
                             <span className="font-bold tabular-nums text-slate-900">₹{buyer.totalAmount}</span>
@@ -1201,7 +1201,7 @@ export function DashboardPage() {
                   onClick={() =>
                     setTierModal({ mode: 'add', name: '', price: '0', quantityCap: '100', maxPerUser: '10' })
                   }
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-violet-600 px-4 py-2 text-xs font-semibold text-white hover:bg-violet-500"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-brand text-brand-ink px-4 py-2 text-xs font-semibold text-white hover:brightness-90"
                 >
                   <Plus size={14} /> Add New Tier
                 </button>
@@ -1341,7 +1341,7 @@ export function DashboardPage() {
                   <button
                     type="submit"
                     disabled={promoSaving || !promoCodeInput.trim()}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-violet-600 px-4 py-2 text-xs font-semibold text-white hover:bg-violet-500 disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-brand text-brand-ink px-4 py-2 text-xs font-semibold text-white hover:brightness-90 disabled:opacity-50"
                   >
                     <Plus size={14} /> {promoSaving ? 'Creating...' : 'Create Promo Code'}
                   </button>
@@ -1357,7 +1357,7 @@ export function DashboardPage() {
                     >
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
-                          <span className="font-mono text-xs font-bold text-violet-700">{p.code}</span>
+                          <span className="font-mono text-xs font-bold text-brand">{p.code}</span>
                           <span className="rounded-full border border-slate-200 bg-white px-2 py-0.5 text-[10px] font-semibold text-slate-700">
                             {p.discountType === 'percent' ? `${p.discountValue}% off` : `₹${p.discountValue} off`}
                           </span>
@@ -1439,7 +1439,7 @@ export function DashboardPage() {
                 <input className={`mt-1 ${lightInputCls}`} type="password" value={volPass} onChange={(e) => setVolPass(e.target.value)} required minLength={6} placeholder="••••••" />
               </label>
               <button
-                className="h-[42px] rounded-xl bg-violet-600 px-4 text-sm font-semibold text-white hover:bg-violet-500"
+                className="h-[42px] rounded-xl bg-brand text-brand-ink px-4 text-sm font-semibold text-white hover:brightness-90"
                 type="submit"
               >
                 Add Volunteer
@@ -1509,7 +1509,7 @@ export function DashboardPage() {
 
             {/* Organizer Profile Card */}
             <div className="flex flex-col items-center text-center pt-1">
-              <div className="flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-violet-500 to-orange-400 text-xl font-extrabold text-white shadow-md">
+              <div className="flex h-16 w-16 items-center justify-center rounded-full bg-surface-2 text-xl font-extrabold text-white shadow-md">
                 {avatarInitial}
               </div>
               <div className="mt-3 max-w-full truncate font-bold text-slate-900" title={displayName}>
@@ -1520,13 +1520,13 @@ export function DashboardPage() {
               </div>
             </div>
 
-            {/* Events Posted (Applify Coral + Violet Cards with Toggle) */}
+            {/* Events Posted (Event Cards with Toggle) */}
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <h3 className="text-sm font-bold text-slate-800">Your Events</h3>
                 <Link
                   to="/events/new"
-                  className="inline-flex items-center gap-1 rounded-lg bg-violet-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-violet-500"
+                  className="inline-flex items-center gap-1 rounded-lg bg-brand text-brand-ink px-2.5 py-1 text-xs font-semibold text-white hover:brightness-90"
                 >
                   <Plus size={12} /> Add
                 </Link>
@@ -1541,9 +1541,9 @@ export function DashboardPage() {
                     onClick={() => setSelectedEventId(ev.id)}
                     className={`cursor-pointer rounded-2xl border p-3.5 transition ${
                       isLive
-                        ? 'border-violet-500/40 bg-gradient-to-r from-violet-600 to-indigo-600 text-white'
+                        ? 'border-brand bg-surface-2 text-white'
                         : 'border-slate-300 bg-slate-100 text-slate-800'
-                    } ${isSelected ? 'ring-2 ring-offset-2 ring-cyan-400' : 'opacity-90 hover:opacity-100'}`}
+                    } ${isSelected ? 'ring-2 ring-offset-2 ring-brand' : 'opacity-90 hover:opacity-100'}`}
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0 space-y-0.5">
@@ -1648,7 +1648,7 @@ export function DashboardPage() {
                   <button
                     type="button"
                     onClick={() => setBroadcastModal({ subject: '', message: '' })}
-                    className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl border border-violet-200 bg-violet-50 py-2 text-xs font-semibold text-violet-700 hover:bg-violet-100"
+                    className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl border border-line bg-surface-2 py-2 text-xs font-semibold text-brand hover:bg-surface-2"
                   >
                     Message All Attendees
                   </button>
@@ -1794,7 +1794,7 @@ export function DashboardPage() {
                   <button type="button" onClick={() => setTierModal(null)} className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
                     Cancel
                   </button>
-                  <button type="submit" className="rounded-xl bg-violet-600 px-4 py-2 text-sm font-semibold text-white hover:bg-violet-500">
+                  <button type="submit" className="rounded-xl bg-brand text-brand-ink px-4 py-2 text-sm font-semibold text-white hover:brightness-90">
                     Save
                   </button>
                 </div>
@@ -1943,7 +1943,7 @@ export function DashboardPage() {
                     toast.success('Signed out');
                     navigate('/auth');
                   }}
-                  className="rounded-xl bg-violet-600 px-4 py-2 text-sm font-semibold text-white hover:bg-violet-500"
+                  className="rounded-xl bg-brand text-brand-ink px-4 py-2 text-sm font-semibold text-white hover:brightness-90"
                 >
                   Sign Out
                 </button>
@@ -2012,7 +2012,7 @@ export function DashboardPage() {
                           'Thank you for being part of the event! We would love your quick feedback and hope to see you at our next edition.',
                       })
                     }
-                    className="rounded-lg border border-violet-200 bg-violet-50 px-2.5 py-1 text-[11px] font-semibold text-violet-700 hover:bg-violet-100"
+                    className="rounded-lg border border-line bg-surface-2 px-2.5 py-1 text-[11px] font-semibold text-brand hover:bg-surface-2"
                   >
                     Use Post-Event Thank You Template
                   </button>
@@ -2050,7 +2050,7 @@ export function DashboardPage() {
                   <button
                     type="submit"
                     disabled={broadcastSending}
-                    className="rounded-xl bg-violet-600 px-4 py-2 text-xs font-semibold text-white hover:bg-violet-500 disabled:opacity-50"
+                    className="rounded-xl bg-brand text-brand-ink px-4 py-2 text-xs font-semibold text-white hover:brightness-90 disabled:opacity-50"
                   >
                     {broadcastSending ? 'Sending...' : 'Send Announcement'}
                   </button>
@@ -2209,7 +2209,7 @@ export function DashboardPage() {
                   <button
                     type="submit"
                     disabled={editEventSaving}
-                    className="rounded-xl bg-violet-600 px-4 py-2 text-xs font-semibold text-white hover:bg-violet-500 disabled:opacity-50"
+                    className="rounded-xl bg-brand text-brand-ink px-4 py-2 text-xs font-semibold text-white hover:brightness-90 disabled:opacity-50"
                   >
                     {editEventSaving ? 'Saving...' : 'Save Changes'}
                   </button>
@@ -2228,7 +2228,7 @@ export function DashboardPage() {
 
 function IndianRupeeIcon() {
   return (
-    <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-violet-100 text-violet-700 text-xs font-bold">
+    <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-surface-2 text-brand text-xs font-bold">
       ₹
     </div>
   );

@@ -77,7 +77,7 @@ export function RefundPolicyPage() {
       <h2 className="text-base font-bold text-slate-900">1. Requesting a Refund</h2>
       <p>
         Attendees can request a refund anytime before gate check-in via the{' '}
-        <Link to="/lookup" className="font-semibold text-violet-600 hover:underline">
+        <Link to="/lookup" className="font-semibold text-brand hover:underline">
           Find My Ticket
         </Link>{' '}
         page using their booking email or phone number.
@@ -106,21 +106,21 @@ export function ContactPage() {
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 pt-2">
         <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-1">
           <div className="flex items-center gap-2 font-semibold text-slate-900">
-            <Mail size={15} className="text-violet-600" /> Support Email
+            <Mail size={15} className="text-brand" /> Support Email
           </div>
-          <a href="mailto:team.coreops@gmail.com" className="inline-block text-xs font-medium text-violet-600 hover:underline">
+          <a href="mailto:team.coreops@gmail.com" className="inline-block text-xs font-medium text-brand hover:underline">
             team.coreops@gmail.com
           </a>
         </div>
         <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-1">
           <div className="flex items-center gap-2 font-semibold text-slate-900">
-            <Phone size={15} className="text-violet-600" /> Phone / WhatsApp
+            <Phone size={15} className="text-brand" /> Phone / WhatsApp
           </div>
           <a
             href="https://wa.me/919431654508?text=Hi%20Tixlo%20Support%2C%20I%20need%20help"
             target="_blank"
             rel="noreferrer"
-            className="inline-block text-xs font-medium text-violet-600 hover:underline"
+            className="inline-block text-xs font-medium text-brand hover:underline"
           >
             +91 94316 54508 (Mon–Sat, 10 AM – 6 PM IST)
           </a>
@@ -128,7 +128,7 @@ export function ContactPage() {
       </div>
       <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-1">
         <div className="flex items-center gap-2 font-semibold text-slate-900">
-          <MapPin size={15} className="text-violet-600" /> Operating Address
+          <MapPin size={15} className="text-brand" /> Operating Address
         </div>
         <p className="text-xs text-slate-600">Tixlo Events Tech, Ahmedabad, Gujarat, India</p>
       </div>
@@ -140,7 +140,7 @@ export function NotFoundPage() {
   return (
     <div className="mx-auto max-w-lg px-4 py-16 text-center">
       <div className="rounded-2xl border border-slate-200/80 bg-white p-8 shadow-sm space-y-4">
-        <span className="inline-block rounded-full bg-violet-50 border border-violet-200 px-3 py-1 text-xs font-bold text-violet-700">
+        <span className="inline-block rounded-full bg-surface-2 border border-line px-3 py-1 text-xs font-bold text-brand">
           404
         </span>
         <h1 className="text-2xl font-extrabold text-slate-900">Page not found</h1>
@@ -150,7 +150,7 @@ export function NotFoundPage() {
         <div className="flex flex-wrap justify-center gap-3 pt-2">
           <Link
             to="/"
-            className="rounded-xl bg-violet-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-violet-500"
+            className="rounded-xl bg-brand text-brand-ink px-5 py-2.5 text-sm font-semibold text-white hover:brightness-90"
           >
             Back Home
           </Link>
