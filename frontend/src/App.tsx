@@ -89,6 +89,29 @@ function ScrollToTop() {
   return null;
 }
 
+const ROUTE_TITLES: Record<string, string> = {
+  '/': 'Tixlo — Event Ticketing & Offline Gate',
+  '/pricing': 'Pricing — Tixlo',
+  '/auth': 'Sign in — Tixlo',
+  '/lookup': 'Find Ticket — Tixlo',
+  '/dashboard': 'Dashboard — Tixlo',
+  '/gate': 'Gate Scanner — Tixlo',
+  '/events/new': 'Create Event — Tixlo',
+  '/contact': 'Contact — Tixlo',
+  '/privacy-policy': 'Privacy Policy — Tixlo',
+  '/terms': 'Terms — Tixlo',
+  '/refund-policy': 'Refund Policy — Tixlo',
+};
+
+function RouteTitle() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    if (pathname.startsWith('/e/')) return; // Dynamic event title handled by TicketPurchasePage
+    document.title = ROUTE_TITLES[pathname] || 'Tixlo — Event Ticketing & Offline Gate';
+  }, [pathname]);
+  return null;
+}
+
 function AppShell() {
   const { pathname } = useLocation();
   const hideTopNav = pathname.startsWith('/dashboard');
@@ -156,6 +179,7 @@ export function App() {
     <ThemeProvider>
       <BrowserRouter>
         <ScrollToTop />
+        <RouteTitle />
         <ThemedToaster />
         <AppShell />
       </BrowserRouter>

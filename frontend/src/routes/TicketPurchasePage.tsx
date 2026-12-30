@@ -71,6 +71,12 @@ export function TicketPurchasePage() {
   }, [slug]);
 
   useEffect(() => {
+    if (event?.title) {
+      document.title = `${formatEventTitle(event.title)} — Tixlo`;
+    }
+  }, [event?.title]);
+
+  useEffect(() => {
     if (!slug || result) return;
     try {
       sessionStorage.setItem(
