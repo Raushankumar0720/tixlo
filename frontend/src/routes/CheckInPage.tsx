@@ -341,7 +341,7 @@ export function CheckInPage() {
           </button>
           <button
             type="button"
-            className="inline-flex min-h-[44px] sm:min-h-0 items-center justify-center gap-1.5 rounded-lg bg-brand text-brand-ink px-3.5 py-2 text-xs font-semibold text-white hover:brightness-90 disabled:opacity-50"
+            className="inline-flex min-h-[44px] sm:min-h-0 items-center justify-center gap-1.5 rounded-lg bg-brand text-brand-ink px-3.5 py-2 text-xs font-semibold hover:brightness-90 disabled:opacity-50"
             onClick={handleSyncNow}
             disabled={!online || pendingCount === 0}
           >
@@ -459,7 +459,7 @@ export function CheckInPage() {
               <button
                 type="submit"
                 disabled={boSaving}
-                className="rounded-xl bg-brand text-brand-ink px-4 py-2.5 text-xs font-semibold text-white hover:brightness-90 disabled:opacity-50"
+                className="rounded-xl bg-brand text-brand-ink px-4 py-2.5 text-xs font-semibold hover:brightness-90 disabled:opacity-50"
               >
                 {boSaving ? 'Issuing...' : 'Issue Pass'}
               </button>
@@ -489,7 +489,7 @@ export function CheckInPage() {
             autoFocus
           />
           <button
-            className="shrink-0 min-h-[44px] rounded-lg bg-brand text-brand-ink px-4 py-2.5 text-sm font-semibold text-white hover:brightness-90"
+            className="shrink-0 min-h-[44px] rounded-lg bg-brand text-brand-ink px-4 py-2.5 text-sm font-semibold hover:brightness-90"
             type="submit"
           >
             Verify & Admit

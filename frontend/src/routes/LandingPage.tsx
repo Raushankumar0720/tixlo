@@ -322,16 +322,14 @@ export function LandingPage() {
             {HOW_IT_WORKS_STEPS.map((step, idx) => (
               <div
                 key={step.num}
-                className={`rounded-[20px] border p-6 space-y-3 ${
-                  idx === 1 ? 'border-brand bg-surface' : 'border-line bg-surface'
-                }`}
+                className="rounded-[20px] border border-line bg-surface p-6 space-y-3"
               >
                 <div className="flex items-center justify-between">
                   <span className="font-mono text-[12px] font-semibold text-ink-muted">
                     Step {step.num}
                   </span>
                   {idx === 1 && (
-                    <span className="inline-flex items-center gap-1 rounded-full border border-brand px-2.5 py-0.5 font-mono text-[11px] font-semibold text-brand">
+                    <span className="inline-flex items-center gap-1 rounded-full border border-line bg-surface-2 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-ink">
                       <Plane size={11} strokeWidth={1.75} /> No signal
                     </span>
                   )}

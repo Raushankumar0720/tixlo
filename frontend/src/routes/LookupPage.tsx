@@ -89,8 +89,9 @@ export function LookupPage() {
             className="min-h-[44px]"
           />
           <button
-            className="inline-flex shrink-0 min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-brand text-brand-ink px-5 py-2.5 text-sm font-semibold text-white hover:brightness-90"
+            className="btn-primary shrink-0 min-h-[44px] px-5 text-[14px] disabled:bg-surface-2 disabled:border-line disabled:text-ink-muted disabled:opacity-100 disabled:cursor-not-allowed"
             type="submit"
+            disabled={loading || contact.trim().length < 5}
           >
             <Search size={16} /> Find
           </button>
@@ -258,7 +259,7 @@ export function LookupPage() {
                 <button
                   type="submit"
                   disabled={submittingTransfer}
-                  className="rounded-lg bg-brand text-brand-ink px-3 py-1.5 text-xs font-semibold text-white hover:brightness-90 disabled:opacity-50"
+                  className="rounded-lg bg-brand text-brand-ink px-3 py-1.5 text-xs font-semibold hover:brightness-90 disabled:opacity-50"
                 >
                   {submittingTransfer ? 'Transferring...' : 'Confirm Transfer'}
                 </button>
@@ -338,7 +339,7 @@ export function LookupPage() {
                   </button>
                   <button
                     type="button"
-                    className="inline-flex items-center gap-1 rounded-lg bg-brand text-brand-ink px-2.5 py-1 text-xs font-semibold text-white hover:brightness-90"
+                    className="inline-flex items-center gap-1 rounded-lg bg-brand text-brand-ink px-2.5 py-1 text-xs font-semibold hover:brightness-90"
                     onClick={() => copyText(b.qrPayload, `qr-${b.id}`, 'QR Token')}
                   >
                     {copiedId === `qr-${b.id}` ? <Check size={12} /> : <Copy size={12} />}

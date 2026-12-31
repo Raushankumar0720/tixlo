@@ -215,7 +215,7 @@ export function ProfileSettingsModal({ open, onClose }: ProfileSettingsModalProp
                 <button
                   type="submit"
                   disabled={saving}
-                  className="rounded-xl bg-brand text-brand-ink px-4 py-2 text-sm font-semibold text-white hover:brightness-90 disabled:opacity-50"
+                  className="rounded-xl bg-brand text-brand-ink px-4 py-2 text-sm font-semibold hover:brightness-90 disabled:opacity-50"
                 >
                   {saving ? 'Saving...' : 'Save Profile'}
                 </button>

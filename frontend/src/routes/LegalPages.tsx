@@ -150,7 +150,7 @@ export function NotFoundPage() {
         <div className="flex flex-wrap justify-center gap-3 pt-2">
           <Link
             to="/"
-            className="rounded-xl bg-brand text-brand-ink px-5 py-2.5 text-sm font-semibold text-white hover:brightness-90"
+            className="rounded-xl bg-brand text-brand-ink px-5 py-2.5 text-sm font-semibold hover:brightness-90"
           >
             Back Home
           </Link>

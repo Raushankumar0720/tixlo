@@ -156,7 +156,7 @@ export function AuthPage() {
           </span>
           <Link
             to={currentUser.role === 'volunteer' ? '/gate' : '/dashboard'}
-            className="rounded-xl bg-brand text-brand-ink px-4 py-1.5 text-xs font-semibold text-white hover:brightness-90"
+            className="rounded-xl bg-brand text-brand-ink px-4 py-1.5 text-xs font-semibold hover:brightness-90"
           >
             {currentUser.role === 'volunteer' ? 'Go to Gate Scanner' : 'Go to Dashboard'}
           </Link>
@@ -197,7 +197,7 @@ export function AuthPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full min-h-[44px] rounded-xl bg-brand text-brand-ink py-2.5 text-sm font-semibold text-white shadow-sm transition hover:brightness-90 disabled:opacity-50"
+                className="w-full min-h-[44px] rounded-xl bg-brand text-brand-ink py-2.5 text-sm font-semibold transition hover:brightness-90 disabled:opacity-50"
               >
                 {loading ? 'Updating...' : 'Update Password'}
               </button>
@@ -227,7 +227,7 @@ export function AuthPage() {
             <button
               type="button"
               className={`flex-1 rounded-lg py-2 text-sm font-semibold transition ${
-                mode === 'login' ? 'bg-brand text-brand-ink text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'
+                mode === 'login' ? 'bg-brand text-brand-ink' : 'text-slate-600 hover:text-slate-900'
               }`}
               onClick={() => {
                 setMode('login');
@@ -240,7 +240,7 @@ export function AuthPage() {
             <button
               type="button"
               className={`flex-1 rounded-lg py-2 text-sm font-semibold transition ${
-                mode === 'register' ? 'bg-brand text-brand-ink text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'
+                mode === 'register' ? 'bg-brand text-brand-ink' : 'text-slate-600 hover:text-slate-900'
               }`}
               onClick={() => {
                 setMode('register');
@@ -338,7 +338,7 @@ export function AuthPage() {
                     type="button"
                     disabled={forgotSending}
                     onClick={handleForgotSubmit}
-                    className="shrink-0 rounded-xl bg-brand text-brand-ink px-3.5 py-2 text-xs font-semibold text-white hover:brightness-90 disabled:opacity-50"
+                    className="shrink-0 rounded-xl bg-brand text-brand-ink px-3.5 py-2 text-xs font-semibold hover:brightness-90 disabled:opacity-50"
                   >
                     {forgotSending ? 'Sending...' : 'Send Link'}
                   </button>
@@ -350,7 +350,7 @@ export function AuthPage() {
             )}
 
             <button
-              className="w-full min-h-[44px] rounded-xl bg-brand text-brand-ink py-2.5 text-sm font-semibold text-white shadow-sm transition hover:brightness-90 disabled:opacity-50"
+              className="w-full min-h-[44px] rounded-xl bg-brand text-brand-ink py-2.5 text-sm font-semibold transition hover:brightness-90 disabled:opacity-50"
               type="submit"
               disabled={loading}
             >

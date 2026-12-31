@@ -281,7 +281,7 @@ export function EventCreatePage() {
                       key={period}
                       type="button"
                       className={`flex-1 rounded-lg text-xs font-semibold transition ${
-                        meridiem === period ? 'bg-brand text-brand-ink text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'
+                        meridiem === period ? 'bg-brand text-brand-ink' : 'text-slate-600 hover:text-slate-900'
                       }`}
                       onClick={() => setMeridiem(period)}
                     >
@@ -550,7 +550,7 @@ export function EventCreatePage() {
               Save as Draft
             </button>
             <button
-              className="flex-1 min-h-[46px] rounded-xl bg-brand text-brand-ink py-3 text-sm font-semibold text-white shadow-sm transition hover:brightness-90 disabled:opacity-50"
+              className="flex-1 min-h-[46px] rounded-xl bg-brand text-brand-ink py-3 text-sm font-semibold transition hover:brightness-90 disabled:opacity-50"
               type="submit"
               disabled={saving}
             >

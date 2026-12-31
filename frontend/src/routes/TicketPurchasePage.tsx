@@ -200,17 +200,17 @@ export function TicketPurchasePage() {
 
   if (!event) {
     return (
-      <div className="mx-auto max-w-5xl px-4 py-8">
+      <div className="mx-auto max-w-5xl px-4 py-8 scroll-mt-20">
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
-          <div className="ticket-card lg:col-span-6 space-y-4 min-h-[420px]">
-            <div className="h-48 sm:h-56 w-full rounded-[8px] border border-dashed border-line bg-bg flex items-center justify-center">
+          <div className="ticket-card lg:col-span-6 space-y-4 min-h-[520px]">
+            <div className="h-48 sm:h-56 w-full rounded-[12px] border border-dashed border-line bg-bg flex items-center justify-center">
               <span className="ticket-label text-ink-muted">Event Banner</span>
             </div>
             <span className="ticket-label text-ink-muted block">Event Details</span>
             <h1 className="font-display text-[28px] font-bold text-ink">Loading event…</h1>
             <p className="text-[14px] text-ink-muted">Fetching pass availability and pricing.</p>
           </div>
-          <div className="ticket-card lg:col-span-6 space-y-4 min-h-[620px]">
+          <div className="ticket-card lg:col-span-6 space-y-4 min-h-[760px]">
             <span className="ticket-label text-ink-muted">Checkout</span>
             <h2 className="font-display text-[20px] font-bold text-ink">Select a Pass</h2>
             <p className="text-[14px] text-ink-muted">Ticket tiers and booking form will appear here in a moment.</p>
@@ -228,7 +228,7 @@ export function TicketPurchasePage() {
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.25 }}
-      className="mx-auto max-w-5xl px-4 py-8 space-y-5"
+      className="mx-auto max-w-5xl px-4 pt-10 pb-12 space-y-5 scroll-mt-20"
     >
       {fromWaitlist && (
         <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs sm:text-sm font-semibold text-emerald-800 flex items-center gap-2">
@@ -730,7 +730,7 @@ export function TicketPurchasePage() {
               </div>
             ) : (
               <button
-                className="w-full min-h-[48px] rounded-xl bg-brand text-brand-ink py-3.5 text-sm font-semibold text-white shadow-sm transition hover:brightness-90 disabled:opacity-45 disabled:cursor-not-allowed"
+                className="w-full min-h-[48px] rounded-xl bg-brand text-brand-ink py-3.5 text-sm font-semibold transition hover:brightness-90 disabled:opacity-45 disabled:cursor-not-allowed"
                 type="submit"
                 disabled={loading || !selectedTierId || event.status !== 'live' || isQtyInvalid}
               >
@@ -870,7 +870,7 @@ export function TicketPurchasePage() {
                 ) : (
                   <button
                     type="button"
-                    className="mt-2 rounded-lg bg-brand text-brand-ink px-4 py-2 text-sm font-semibold text-white hover:brightness-90"
+                    className="mt-2 rounded-lg bg-brand text-brand-ink px-4 py-2 text-sm font-semibold hover:brightness-90"
                     onClick={() => {
                       if (!window.Razorpay) return;
                       const rzp = new window.Razorpay({

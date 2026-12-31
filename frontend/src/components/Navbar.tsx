@@ -129,7 +129,7 @@ export function Navbar() {
               </Link>
             </div>
 
-            <div className="hidden md:flex shrink-0 items-center gap-2">
+            <div className="hidden md:flex shrink-0 items-center justify-end gap-2 min-w-[140px]">
               {user && user.role === 'owner' ? (
                 <Link
                   to="/dashboard"
@@ -412,7 +412,7 @@ export function Navbar() {
                 ) : (
                   <Link
                     to="/auth"
-                    className="flex w-full min-h-[44px] items-center justify-center rounded-xl bg-brand text-brand-ink px-3.5 py-2.5 text-sm font-semibold text-white transition hover:brightness-90"
+                    className="flex w-full min-h-[44px] items-center justify-center rounded-xl bg-brand text-brand-ink px-3.5 py-2.5 text-sm font-semibold transition hover:brightness-90"
                   >
                     Organiser Login
                   </Link>
@@ -484,7 +484,7 @@ export function Navbar() {
                 <button
                   type="button"
                   onClick={handleConfirmLogout}
-                  className="rounded-xl bg-brand text-brand-ink px-4 py-2 text-sm font-semibold text-white transition hover:brightness-90"
+                  className="rounded-xl bg-brand text-brand-ink px-4 py-2 text-sm font-semibold transition hover:brightness-90"
                 >
                   Sign Out
                 </button>
