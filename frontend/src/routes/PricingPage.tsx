@@ -13,7 +13,8 @@ export function PricingPage() {
   const netPayout = Math.max(0, gross - gatewayFee);
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-12 space-y-12">
+    <div>
+      <div className="mx-auto max-w-[1140px] px-4 sm:px-6 py-12 sm:py-16 space-y-12">
       <div className="max-w-2xl">
         <span className="ticket-label text-ink-muted">Pricing</span>
         <h1 className="mt-2 font-display text-[40px] font-bold tracking-[-0.02em] text-ink leading-[1.1]">
@@ -160,6 +161,27 @@ export function PricingPage() {
           </div>
         </div>
       </div>
+      </div>
+
+      {/* Closing lime band */}
+      <section className="w-full bg-brand text-brand-ink">
+        <div className="mx-auto max-w-[1140px] px-4 sm:px-6 py-14 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="space-y-1.5">
+            <h2 className="text-[28px] sm:text-[36px] font-bold text-brand-ink tracking-[-0.02em] leading-[1.1]">
+              Your next gate does not need Wi-Fi.
+            </h2>
+            <p className="text-[15px] text-brand-ink/80">
+              Free events ₹0 · Paid tickets: 0% Tixlo fee + Razorpay ~2% + GST
+            </p>
+          </div>
+          <Link
+            to="/auth?next=/events/new"
+            className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-bg px-6 py-3 text-[15px] font-bold text-ink transition hover:opacity-90 shrink-0"
+          >
+            Create your event — free
+          </Link>
+        </div>
+      </section>
     </div>
   );
 }

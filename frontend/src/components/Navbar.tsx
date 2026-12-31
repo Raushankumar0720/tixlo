@@ -87,20 +87,118 @@ export function Navbar() {
     }
   };
 
+  const isMarketingPage = ['/', '/pricing', '/contact', '/privacy-policy', '/terms', '/refund-policy'].includes(pathname);
   const isEventsActive = pathname === '/' && hash === '#events';
 
   const navLinkClass = (active: boolean, mobile = false) =>
-    `tixlo-nav-link inline-flex items-center rounded-[8px] px-3 text-[14px] font-medium whitespace-nowrap ${
+    `tixlo-nav-link inline-flex items-center rounded-full px-3 text-[14px] font-medium whitespace-nowrap ${
       mobile ? 'w-full min-h-[44px] py-2.5' : 'h-9 py-1.5'
     } ${active ? 'is-active font-semibold' : ''}`;
 
   const avatarInitial = getAvatarInitial(user);
   const displayName = getDisplayName(user);
 
+  if (isMarketingPage) {
+    return (
+      <>
+        <header className="sticky top-0 z-30 px-4 pt-3 pb-2 bg-bg">
+          <nav className="tixlo-floating-nav mx-auto flex h-14 max-w-[1140px] items-center justify-between gap-4 px-4 sm:px-5">
+            <Link to="/" className="flex shrink-0 items-center">
+              <TixloLogo size="sm" />
+            </Link>
+
+            <div className="hidden md:flex items-center gap-1">
+              <Link to="/#events" className={navLinkClass(isEventsActive)} onClick={handleEventsClick}>
+                Events
+              </Link>
+              <Link
+                to="/pricing"
+                className={navLinkClass(pathname === '/pricing')}
+                onMouseEnter={() => prefetchRoute('/pricing')}
+                onFocus={() => prefetchRoute('/pricing')}
+              >
+                Pricing
+              </Link>
+              <Link
+                to="/lookup"
+                className={navLinkClass(pathname === '/lookup')}
+                onMouseEnter={() => prefetchRoute('/lookup')}
+                onFocus={() => prefetchRoute('/lookup')}
+              >
+                Find Ticket
+              </Link>
+            </div>
+
+            <div className="hidden md:flex shrink-0 items-center gap-2">
+              {user && user.role === 'owner' ? (
+                <Link
+                  to="/dashboard"
+                  className="btn-secondary !h-9 !py-0 !px-3.5 text-[13px] whitespace-nowrap"
+                >
+                  Dashboard
+                </Link>
+              ) : null}
+              <Link
+                to={user?.role === 'volunteer' ? '/gate' : user ? '/events/new' : '/auth?next=/events/new'}
+                className="btn-primary !h-9 !py-0 !px-4 text-[13px] whitespace-nowrap"
+              >
+                {user?.role === 'volunteer' ? 'Gate Scanner' : 'Create event'}
+              </Link>
+            </div>
+
+            <div className="flex md:hidden items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setMobileOpen((v) => !v)}
+                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-line bg-surface-2 p-2 text-ink"
+                aria-label="Toggle navigation menu"
+                aria-expanded={mobileOpen}
+              >
+                {mobileOpen ? <X size={18} /> : <Menu size={18} />}
+              </button>
+            </div>
+          </nav>
+
+          <AnimatePresence>
+            {mobileOpen && (
+              <motion.div
+                initial={{ height: 0, opacity: 0 }}
+                animate={{ height: 'auto', opacity: 1 }}
+                exit={{ height: 0, opacity: 0 }}
+                transition={{ duration: 0.16 }}
+                className="mx-auto mt-2 max-w-[1140px] overflow-hidden rounded-[20px] border border-line bg-surface md:hidden"
+              >
+                <div className="space-y-1 p-3">
+                  <Link to="/#events" className={navLinkClass(isEventsActive, true)} onClick={handleEventsClick}>
+                    Events
+                  </Link>
+                  <Link to="/pricing" className={navLinkClass(pathname === '/pricing', true)}>
+                    Pricing
+                  </Link>
+                  <Link to="/lookup" className={navLinkClass(pathname === '/lookup', true)}>
+                    Find Ticket
+                  </Link>
+                  <div className="my-2 border-t border-line" />
+                  <Link
+                    to={user?.role === 'volunteer' ? '/gate' : user ? '/events/new' : '/auth?next=/events/new'}
+                    className="btn-primary w-full min-h-[44px] text-[14px]"
+                  >
+                    {user?.role === 'volunteer' ? 'Gate Scanner' : 'Create your event — free'}
+                  </Link>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </header>
+        <ProfileSettingsModal open={profileOpen} onClose={() => setProfileOpen(false)} />
+      </>
+    );
+  }
+
   return (
     <>
       <nav className="tixlo-navbar sticky top-0 z-30">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4">
+        <div className="mx-auto flex h-14 max-w-[1140px] items-center justify-between gap-4 px-4">
           <Link to="/" className="flex shrink-0 items-center">
             <TixloLogo />
           </Link>

@@ -5,20 +5,20 @@ import { motion } from 'motion/react';
 
 function LegalShell({ title, updated, children }: { title: string; updated?: string; children: ReactNode }) {
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.25 }}
-      className="mx-auto max-w-3xl px-4 py-10"
-    >
-      <div className="rounded-2xl border border-slate-200/80 bg-white p-6 sm:p-8 shadow-sm space-y-4">
-        <div className="border-b border-slate-100 pb-4">
-          <h1 className="text-2xl font-extrabold text-slate-900">{title}</h1>
-          {updated && <p className="mt-1 text-xs text-slate-500">Last updated: {updated}</p>}
-        </div>
-        <div className="space-y-4 text-sm leading-relaxed text-slate-600">{children}</div>
+    <div className="mx-auto max-w-[720px] px-4 sm:px-6 py-12 sm:py-16">
+      <div className="mb-4 text-[13px] text-ink-muted">
+        <Link to="/" className="tixlo-text-link hover:text-brand">Home</Link>
+        <span className="mx-2">/</span>
+        <span className="text-ink">{title}</span>
       </div>
-    </motion.div>
+      <div className="ticket-card space-y-5">
+        <div className="border-b border-line pb-5">
+          <h1 className="text-[32px] sm:text-[38px] font-bold text-ink tracking-[-0.02em] leading-[1.1]">{title}</h1>
+          {updated && <p className="mt-2 text-[13px] text-ink-muted">Last updated: {updated}</p>}
+        </div>
+        <div className="space-y-4 text-[15px] leading-[1.65] text-ink-muted">{children}</div>
+      </div>
+    </div>
   );
 }
 

@@ -4,11 +4,11 @@
 
 :root {
   --bg: #0A0A0A;
-  --surface: #141412;
-  --surface-2: #1C1C19;
+  --surface: #121212;
+  --surface-2: #181818;
   --ink: #FAFAF7;
   --ink-muted: #A8A89E;
-  --line: #2A2A26;
+  --line: #262626;
   --brand: #C6F135;
   --brand-ink: #0A0A0A;
   --danger: #E5484D;
@@ -39,10 +39,10 @@
   select,
   textarea {
     width: 100%;
-    border-radius: 8px;
+    border-radius: 12px;
     border: 1px solid var(--line);
     background-color: var(--surface-2);
-    padding: 10px 14px;
+    padding: 12px 14px;
     font-size: 14px;
     color: var(--ink);
     outline: none;
@@ -97,8 +97,8 @@
   background-color: var(--brand);
   color: var(--brand-ink);
   font-weight: 700;
-  border-radius: 8px;
-  padding: 12px 20px;
+  border-radius: 999px;
+  padding: 12px 22px;
   border: 1px solid var(--brand);
   transition: filter 150ms ease, transform 120ms ease;
 }
@@ -124,8 +124,8 @@
   background-color: transparent;
   color: var(--ink);
   font-weight: 500;
-  border-radius: 8px;
-  padding: 12px 20px;
+  border-radius: 999px;
+  padding: 12px 22px;
   border: 1px solid var(--line);
   transition: border-color 150ms ease, color 150ms ease;
 }
@@ -143,14 +143,14 @@
 .ticket-card {
   background-color: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 20px;
   padding: 24px;
 }
 
 .ticket-card-interactive {
   background-color: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 20px;
   cursor: pointer;
   transition: border-color 150ms ease, transform 150ms ease;
 }
@@ -256,6 +256,11 @@ footer a:not(.btn-primary):not(.btn-secondary):focus-visible {
 .tixlo-navbar {
   background-color: var(--bg);
   border-bottom: 1px solid var(--line);
+}
+.tixlo-floating-nav {
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 999px;
 }
 .tixlo-drawer {
   background-color: var(--surface);
