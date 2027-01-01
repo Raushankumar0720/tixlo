@@ -46,6 +46,8 @@ export interface TicketEmailJob {
   quantity: number;
   amount: string;
   qrPayload: string;
+  eventDate?: string;
+  venue?: string;
 }
 
 export interface BroadcastEmailJob {

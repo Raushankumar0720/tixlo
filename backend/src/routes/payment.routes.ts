@@ -168,6 +168,8 @@ async function confirmCapturedPayment(
     quantity: booking.quantity,
     amount: booking.amount.toString(),
     qrPayload,
+    eventDate: booking.ticketType.event.eventDate?.toISOString(),
+    venue: booking.ticketType.event.venue,
   });
 
   await logAudit({

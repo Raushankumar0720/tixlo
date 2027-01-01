@@ -102,6 +102,8 @@ export async function transferBookingTicket(params: {
     quantity: updated.quantity,
     amount: updated.amount.toString(),
     qrPayload: freshQrPayload,
+    eventDate: booking.ticketType.event.eventDate?.toISOString(),
+    venue: booking.ticketType.event.venue,
   });
 
   await logAudit({
@@ -365,6 +367,8 @@ export async function createBooking(input: CreateBookingInput, idempotencyKey: s
         quantity: booking.quantity,
         amount: booking.amount.toString(),
         qrPayload: booking.qrPayload!,
+        eventDate: ticketType.event.eventDate?.toISOString(),
+        venue: ticketType.event.venue,
       });
     } catch {
       // Non-fatal queue failure: buyer still receives QR directly in response & /lookup

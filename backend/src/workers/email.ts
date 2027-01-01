@@ -258,11 +258,24 @@ export async function sendBroadcastEmailDirect(data: BroadcastEmailJob) {
 }
 
 export async function sendTicketEmailDirect(data: TicketEmailJob) {
-  const { bookingId, buyerName, buyerContact, eventTitle, ticketName, quantity = 1, amount, qrPayload } = data;
+  const {
+    bookingId,
+    buyerName,
+    buyerContact,
+    eventTitle,
+    ticketName,
+    quantity = 1,
+    amount,
+    qrPayload,
+    eventDate,
+    venue,
+  } = data;
+
+  const cleanEventTitle = eventTitle.replace(/\s*(['’])\s*/g, '$1').replace(/\s{2,}/g, ' ').trim();
 
   if (!buyerContact.includes('@')) {
     logger.info(
-      { bookingId, buyerContact, eventTitle, ticketName, quantity, amount, qrPayload },
+      { bookingId, buyerContact, eventTitle: cleanEventTitle, ticketName, quantity, amount, qrPayload },
       '📧 [Console Ticket Delivery] Ticket confirmed',
     );
     return { deliveredVia: 'console' };
@@ -279,14 +292,36 @@ export async function sendTicketEmailDirect(data: TicketEmailJob) {
     qrPngBuffer = null;
   }
 
+  const apiPublicUrl = (process.env.API_PUBLIC_URL || 'https://ticketforge-vejh.onrender.com').replace(/\/+$/, '');
+  const qrImageUrl = `${apiPublicUrl}/api/bookings/qr.png?token=${encodeURIComponent(qrPayload)}`;
+
+  let calendarUrl: string | null = null;
+  if (eventDate) {
+    const start = new Date(eventDate);
+    if (!Number.isNaN(start.getTime())) {
+      const end = new Date(start.getTime() + 2 * 60 * 60 * 1000);
+      const fmt = (d: Date) => d.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+      calendarUrl =
+        `https://calendar.google.com/calendar/render?action=TEMPLATE` +
+        `&text=${encodeURIComponent(cleanEventTitle)}` +
+        `&dates=${fmt(start)}/${fmt(end)}` +
+        (venue ? `&location=${encodeURIComponent(venue)}` : '') +
+        `&details=${encodeURIComponent(`Booking ID: ${bookingId}\nTier: ${ticketName} (x${quantity})`)}`;
+    }
+  }
+
   const result = await deliverMail({
     to: buyerContact,
-    subject: `Your Ticket for ${eventTitle} (${ticketName} x${quantity})`,
-    text: `Hi ${buyerName},\n\nYour booking (${bookingId}) for ${eventTitle} - ${ticketName} (Quantity: ${quantity}, Total: ₹${amount}) is confirmed!\n\nOffline QR Token:\n${qrPayload}\n\nShow this QR at the gate.`,
+    subject: `Your Ticket for ${cleanEventTitle} (${ticketName} x${quantity})`,
+    text:
+      `Hi ${buyerName},\n\nYour booking (${bookingId}) for ${cleanEventTitle} - ${ticketName} (Quantity: ${quantity}, Total: ₹${amount}) is confirmed!\n\n` +
+      `View QR Pass: ${qrImageUrl}\n` +
+      (calendarUrl ? `Add to Google Calendar: ${calendarUrl}\n` : '') +
+      `\nOffline QR Token:\n${qrPayload}\n\nShow this QR at the gate.`,
     html: `
       <div style="font-family:'Space Grotesk',sans-serif;max-width:520px;margin:0 auto;padding:24px;background:#0A0A0A;color:#FAFAF7;border:1px solid #2A2A26;border-radius:12px;">
         <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:#C6F135;margin-bottom:8px;">ADMIT ONE · CONFIRMED</div>
-        <h2 style="margin:0 0 12px 0;color:#FAFAF7;font-size:22px;">${eventTitle}</h2>
+        <h2 style="margin:0 0 12px 0;color:#FAFAF7;font-size:22px;">${cleanEventTitle}</h2>
         <p style="color:#FAFAF7;font-size:14px;">Hi <strong>${buyerName}</strong>,</p>
         <p style="color:#A8A89E;font-size:14px;">Your pass is confirmed:</p>
         <ul style="padding-left:18px;color:#FAFAF7;font-size:14px;line-height:1.8;">
@@ -296,15 +331,20 @@ export async function sendTicketEmailDirect(data: TicketEmailJob) {
           <li><span style="color:#A8A89E;">Booking ID:</span> <code style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:#C6F135;">${bookingId}</code></li>
         </ul>
         <div style="border-top:2px dashed #2A2A26;margin:18px 0;"></div>
+        <div style="text-align:center;margin:16px 0;">
+          <img src="${qrImageUrl}" alt="Gate QR Pass" width="200" height="200" style="display:inline-block;width:200px;height:200px;border-radius:8px;border:1px solid #2A2A26;background:#FFFFFF;padding:8px;" />
+        </div>
         ${
-          qrPngBuffer
-            ? `<div style="text-align:center;margin:16px 0;"><img src="cid:tixlo-qr" alt="Gate QR Pass" style="width:200px;height:200px;border-radius:8px;border:1px solid #2A2A26;background:#FFFFFF;padding:8px;" /></div>`
+          calendarUrl
+            ? `<div style="text-align:center;margin:16px 0;">
+                <a href="${calendarUrl}" target="_blank" rel="noopener noreferrer" style="display:inline-block;background:#C6F135;color:#0A0A0A;padding:11px 20px;border-radius:999px;text-decoration:none;font-weight:700;font-size:13px;">Add to Google Calendar</a>
+              </div>`
             : ''
         }
         <div style="background:#141412;border:1px solid #2A2A26;color:#A8A89E;padding:12px;border-radius:8px;word-break:break-all;font-family:'IBM Plex Mono',monospace;font-size:11px;margin-top:12px;">
           ${qrPayload}
         </div>
-        <p style="font-size:12px;color:#A8A89E;margin-top:16px;margin-bottom:0;">Show your QR code or token at the event gate.</p>
+        <p style="font-size:12px;color:#A8A89E;margin-top:16px;margin-bottom:0;">Show your QR code or token at the event gate. A PNG copy is also attached for offline access.</p>
       </div>
     `,
     qrPngBuffer,

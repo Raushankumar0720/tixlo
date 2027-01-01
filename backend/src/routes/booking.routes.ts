@@ -1,6 +1,8 @@
 import { Router, Request, Response, NextFunction } from 'express';
 import { z } from 'zod';
+import QRCode from 'qrcode';
 import { prisma } from '../lib/prisma';
+import { verifyQrPayload } from '../lib/qrSigner';
 import { validate } from '../middleware/validate';
 import { bookingLimiter, lookupLimiter } from '../middleware/rateLimiter';
 import { AppError } from '../middleware/errorHandler';
@@ -8,6 +10,32 @@ import { calculatePromoDiscount, createBooking, transferBookingTicket } from '..
 import { logAudit } from '../services/auditService';
 
 const router = Router();
+
+// Signed inline QR image for emails (works reliably in Gmail, Outlook, Brevo, Apps Script)
+router.get('/qr.png', async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const token = String(req.query.token || '').trim();
+    if (!token) {
+      throw new AppError(400, 'QR token is required');
+    }
+    const verified = verifyQrPayload(token);
+    if (!verified.valid) {
+      throw new AppError(400, 'Invalid QR token');
+    }
+
+    const png = await QRCode.toBuffer(token, {
+      width: 260,
+      margin: 2,
+      color: { dark: '#000000', light: '#FFFFFF' },
+    });
+
+    res.setHeader('Content-Type', 'image/png');
+    res.setHeader('Cache-Control', 'public, max-age=86400, immutable');
+    res.send(png);
+  } catch (err) {
+    next(err);
+  }
+});
 
 const createBookingSchema = z.object({
   ticketTypeId: z.string().uuid('Please select a valid ticket tier'),
