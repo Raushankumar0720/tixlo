@@ -293,13 +293,13 @@ export function PricingPage() {
             </div>
             <div className="rounded-[12px] border border-line bg-surface-2 p-4">
               <div className="ticket-label text-ink-muted">Razorpay (2%)</div>
-              <div className="mt-2 font-mono text-[20px] font-semibold tabular-nums text-ink">
+              <div className="mt-2 font-mono text-[20px] font-semibold tabular-nums text-ink-muted">
                 {isPassToBuyer ? `₹${fmt(razorpayBaseFee)}` : `−₹${fmt(razorpayBaseFee)}`}
               </div>
             </div>
             <div className="rounded-[12px] border border-line bg-surface-2 p-4">
               <div className="ticket-label text-ink-muted">GST (18% on fee)</div>
-              <div className="mt-2 font-mono text-[20px] font-semibold tabular-nums text-ink">
+              <div className="mt-2 font-mono text-[20px] font-semibold tabular-nums text-ink-muted">
                 {isPassToBuyer ? `₹${fmt(gstOnFee)}` : `−₹${fmt(gstOnFee)}`}
               </div>
             </div>
