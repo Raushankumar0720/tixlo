@@ -200,3 +200,39 @@ model AuditLog {
   @@map("audit_log")
 }
 
+enum EmailKind {
+  TICKET
+  BROADCAST
+  WAITLIST
+  PASSWORD_RESET
+}
+
+enum EmailStatus {
+  PENDING
+  SENDING
+  SENT
+  FAILED
+}
+
+model EmailOutbox {
+  id           String      @id @default(cuid())
+  kind         EmailKind
+  status       EmailStatus @default(PENDING)
+  to           String
+  payload      Json
+  bookingId    String?
+  attempts     Int         @default(0)
+  maxAttempts  Int         @default(8)
+  nextRetryAt  DateTime    @default(now())
+  lastError    String?
+  deliveredVia String?
+  messageId    String?
+  sentAt       DateTime?
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  @@index([status, nextRetryAt])
+  @@index([bookingId])
+  @@map("email_outbox")
+}
+

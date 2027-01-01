@@ -324,20 +324,139 @@ export async function sendTicketEmailDirect(data: TicketEmailJob) {
   return result;
 }
 
+import { prisma } from '../lib/prisma';
+import { getBackoffMs } from '../services/emailOutbox';
+
+export type DeliverOutboxResult =
+  | { skipped: true }
+  | { skipped: false; status: 'SENT'; deliveredVia: string; messageId?: string }
+  | { skipped: false; status: 'PENDING' | 'FAILED'; error: string };
+
+/**
+ * Atomically claim an EmailOutbox row and attempt delivery.
+ * Safe against concurrent workers / duplicate BullMQ jobs.
+ */
+export async function deliverOutboxRow(
+  id: string,
+  deps: {
+    client?: typeof prisma;
+    senders?: {
+      TICKET?: (p: TicketEmailJob) => Promise<{ deliveredVia: string; messageId?: string }>;
+      BROADCAST?: (p: BroadcastEmailJob) => Promise<{ deliveredVia: string; messageId?: string }>;
+      WAITLIST?: (p: WaitlistEmailJob) => Promise<{ deliveredVia: string; messageId?: string }>;
+      PASSWORD_RESET?: (p: PasswordResetEmailJob) => Promise<{ deliveredVia: string; messageId?: string }>;
+    };
+    now?: Date;
+  } = {},
+): Promise<DeliverOutboxResult> {
+  const client = deps.client ?? prisma;
+  const now = deps.now ?? new Date();
+
+  const claim = await client.emailOutbox.updateMany({
+    where: {
+      id,
+      status: { in: ['PENDING', 'FAILED'] },
+      nextRetryAt: { lte: now },
+    },
+    data: {
+      status: 'SENDING',
+      attempts: { increment: 1 },
+    },
+  });
+
+  if (claim.count === 0) {
+    return { skipped: true };
+  }
+
+  const row = await client.emailOutbox.findUnique({ where: { id } });
+  if (!row) {
+    return { skipped: true };
+  }
+
+  try {
+    let result: { deliveredVia: string; messageId?: string };
+    switch (row.kind) {
+      case 'TICKET':
+        result = await (deps.senders?.TICKET ?? sendTicketEmailDirect)(row.payload as unknown as TicketEmailJob);
+        break;
+      case 'BROADCAST':
+        result = await (deps.senders?.BROADCAST ?? sendBroadcastEmailDirect)(
+          row.payload as unknown as BroadcastEmailJob,
+        );
+        break;
+      case 'WAITLIST':
+        result = await (deps.senders?.WAITLIST ?? sendWaitlistEmailDirect)(row.payload as unknown as WaitlistEmailJob);
+        break;
+      case 'PASSWORD_RESET':
+        result = await (deps.senders?.PASSWORD_RESET ?? sendPasswordResetEmailDirect)(
+          row.payload as unknown as PasswordResetEmailJob,
+        );
+        break;
+      default:
+        throw new Error(`Unsupported email kind: ${String(row.kind)}`);
+    }
+
+    await client.emailOutbox.update({
+      where: { id: row.id },
+      data: {
+        status: 'SENT',
+        sentAt: now,
+        deliveredVia: result.deliveredVia,
+        messageId: result.messageId ?? null,
+        lastError: null,
+      },
+    });
+
+    logger.info(
+      {
+        outboxId: row.id,
+        kind: row.kind,
+        bookingId: row.bookingId,
+        attempts: row.attempts,
+        deliveredVia: result.deliveredVia,
+        status: 'SENT',
+      },
+      'Email outbox delivered',
+    );
+
+    return { skipped: false, status: 'SENT', deliveredVia: result.deliveredVia, messageId: result.messageId };
+  } catch (err: any) {
+    const errorMsg = String(err?.message || 'Unknown email delivery error').slice(0, 500);
+    const isFinal = row.attempts >= row.maxAttempts;
+    const nextStatus = isFinal ? 'FAILED' : 'PENDING';
+    const nextRetryAt = isFinal ? now : new Date(now.getTime() + getBackoffMs(row.attempts));
+
+    await client.emailOutbox.update({
+      where: { id: row.id },
+      data: {
+        status: nextStatus,
+        lastError: errorMsg,
+        nextRetryAt,
+      },
+    });
+
+    logger.warn(
+      {
+        outboxId: row.id,
+        kind: row.kind,
+        bookingId: row.bookingId,
+        attempts: row.attempts,
+        status: nextStatus,
+        nextRetryAt: nextRetryAt.toISOString(),
+        err: errorMsg,
+      },
+      isFinal ? 'Email outbox exhausted maxAttempts' : 'Email outbox delivery failed; scheduled retry',
+    );
+
+    return { skipped: false, status: nextStatus, error: errorMsg };
+  }
+}
+
 export function startEmailWorker() {
-  const worker = new Worker<TicketEmailJob | BroadcastEmailJob | WaitlistEmailJob | PasswordResetEmailJob>(
+  const worker = new Worker<{ outboxId: string }>(
     EMAIL_QUEUE,
-    async (job: Job<TicketEmailJob | BroadcastEmailJob | WaitlistEmailJob | PasswordResetEmailJob>) => {
-      if (job.name === 'send-password-reset') {
-        return sendPasswordResetEmailDirect(job.data as PasswordResetEmailJob);
-      }
-      if (job.name === 'send-waitlist') {
-        return sendWaitlistEmailDirect(job.data as WaitlistEmailJob);
-      }
-      if (job.name === 'send-broadcast') {
-        return sendBroadcastEmailDirect(job.data as BroadcastEmailJob);
-      }
-      return sendTicketEmailDirect(job.data as TicketEmailJob);
+    async (job: Job<{ outboxId: string }>) => {
+      return deliverOutboxRow(job.data.outboxId);
     },
     {
       connection: redis,

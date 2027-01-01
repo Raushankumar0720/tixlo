@@ -12,6 +12,7 @@ import bookingRouter from './booking.routes';
 import paymentRouter from './payment.routes';
 import organizerRouter from './organizer.routes';
 import gateRouter from './gate.routes';
+import adminRouter from './admin.routes';
 
 const router = Router();
 
@@ -33,6 +34,7 @@ router.use('/', eventRouter); // /events, /ticket-types, /e/:slug
 router.use('/bookings', bookingRouter);
 router.use('/', paymentRouter); // /payments/razorpay/order, /webhooks/razorpay
 router.use('/organizer', organizerRouter);
+router.use('/admin', adminRouter);
 router.use('/gate', gateRouter);
 if (env.NODE_ENV === 'production') {
   router.use('/queues', authenticate, requireRole('owner'), serverAdapter.getRouter());

@@ -6,6 +6,7 @@ import { redis } from './config/redis';
 import { startHoldExpiryWorker } from './workers/holdExpiry';
 import { startEmailWorker } from './workers/email';
 import { startSettlementWorker } from './workers/settlement';
+import { startOutboxSweeper } from './services/emailOutbox';
 
 function logRegisteredRoutes() {
   const routes: Array<{ method: string; path: string }> = [];
@@ -40,6 +41,8 @@ const inProcessWorkers: Array<{ close: () => Promise<void> }> = [];
 const server = app.listen(env.PORT, async () => {
   logRegisteredRoutes();
   logger.info(`🚀 Tixlo API running on http://localhost:${env.PORT}`);
+  // Always run the Redis-independent PostgreSQL email outbox sweeper
+  inProcessWorkers.push(startOutboxSweeper());
   if (env.RUN_WORKERS_IN_PROCESS === 'true') {
     try {
       await redis.ping();
